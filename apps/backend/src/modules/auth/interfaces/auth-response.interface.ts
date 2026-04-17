@@ -8,7 +8,7 @@ export interface AuthProfile {
   firstName?: string;
   lastName?: string;
   country?: string;
-  phone?: string;
+  phone?: string | null;
 }
 
 export interface AuthResponse {

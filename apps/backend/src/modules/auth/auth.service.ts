@@ -1,27 +1,25 @@
-import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { User } from '@prisma/client';
-import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
-import * as argon2 from 'argon2';
-import { UserRole } from '../../shared/enums/user-role.enum';
-import { UsersService } from '../users/users.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { PasswordHasherService } from "../../shared/services/password-hasher.service";
+import { UsersService } from "../users/users.service";
+import { TokenService } from "./token.service";
+import { LoginDto } from "./dto/login.dto";
+import { RegisterDto } from "./dto/register.dto";
 import {
   AuthPayload,
   AuthProfile,
   AuthResponse,
-} from './interfaces/auth-response.interface';
+} from "./interfaces/auth-response.interface";
+import { UserRole } from "../../shared/enums/user-role.enum";
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
-    private readonly jwtService: JwtService,
-    private readonly configService: ConfigService,
+    private readonly tokenService: TokenService,
+    private readonly passwordHasher: PasswordHasherService,
   ) {}
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthResponse> {
     const user = await this.usersService.create({
       ...dto,
       role: dto.role ?? UserRole.CLIENT,
@@ -29,18 +27,18 @@ export class AuthService {
     return this.issueSessionForUser(user);
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthResponse> {
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
-    await this.assertValidCredentials(user?.passwordHash, dto.password);
+    await this.assertValidCredentials(user.passwordHash, dto.password);
     return this.issueSessionForUser(user);
   }
 
-  async refreshToken(refreshToken: string) {
+  async refreshToken(refreshToken: string): Promise<AuthResponse> {
     try {
-      const payload = await this.verifyRefreshTokenSignature(refreshToken);
+      const payload = await this.tokenService.verifyRefreshToken(refreshToken);
       const user = await this.loadUserForRefresh(payload.sub);
       await this.assertStoredRefreshTokenMatches(
         user.refreshTokenHash,
@@ -48,19 +46,25 @@ export class AuthService {
       );
       return this.issueSessionForUser(user);
     } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException("Invalid refresh token");
     }
   }
 
-  async logout(userId: string, refreshToken: string) {
+  async logout(
+    userId: string,
+    refreshToken: string,
+  ): Promise<{ success: true }> {
     const user = await this.usersService.findWithSecretsById(userId);
     if (!user?.refreshTokenHash) {
-      throw new ForbiddenException('Already logged out');
+      throw new UnauthorizedException("Already logged out");
     }
 
-    const matches = await argon2.verify(user.refreshTokenHash, refreshToken);
+    const matches = await this.passwordHasher.verify(
+      user.refreshTokenHash,
+      refreshToken,
+    );
     if (!matches) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException("Invalid refresh token");
     }
 
     await this.usersService.updateRefreshTokenHash(userId, null);
@@ -74,17 +78,21 @@ export class AuthService {
     firstName?: string;
     lastName?: string;
     country?: string;
-    phone?: string;
+    phone?: string | null;
   }): Promise<AuthResponse> {
-    const authResponse = this.buildAuthResponse(
-      this.buildAuthPayload(user),
-      this.buildAuthProfile(user),
-    );
-    await this.usersService.updateRefreshTokenHash(
-      user.id,
-      authResponse.refreshToken,
-    );
-    return authResponse;
+    const payload = this.buildAuthPayload(user);
+    const profile = this.buildAuthProfile(user);
+
+    const accessToken = this.tokenService.generateAccessToken(payload);
+    const refreshToken = this.tokenService.generateRefreshToken(payload);
+
+    await this.usersService.updateRefreshTokenHash(user.id, refreshToken);
+
+    return {
+      accessToken,
+      refreshToken,
+      user: { ...payload, ...profile },
+    };
   }
 
   private async assertValidCredentials(
@@ -92,24 +100,18 @@ export class AuthService {
     password: string,
   ): Promise<void> {
     if (!passwordHash) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
-    const isValid = await argon2.verify(passwordHash, password);
+    const isValid = await this.passwordHasher.verify(passwordHash, password);
     if (!isValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
-  }
-
-  private verifyRefreshTokenSignature(refreshToken: string): Promise<AuthPayload> {
-    return this.jwtService.verifyAsync<AuthPayload>(refreshToken, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-    });
   }
 
   private async loadUserForRefresh(userId: string) {
     const user = await this.usersService.findWithSecretsById(userId);
     if (!user) {
-      throw new UnauthorizedException('User no longer exists');
+      throw new UnauthorizedException("User no longer exists");
     }
     return user;
   }
@@ -119,11 +121,14 @@ export class AuthService {
     refreshToken: string,
   ): Promise<void> {
     if (!refreshTokenHash) {
-      throw new UnauthorizedException('Refresh token revoked');
+      throw new UnauthorizedException("Refresh token revoked");
     }
-    const matches = await argon2.verify(refreshTokenHash, refreshToken);
+    const matches = await this.passwordHasher.verify(
+      refreshTokenHash,
+      refreshToken,
+    );
     if (!matches) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException("Invalid refresh token");
     }
   }
 
@@ -139,35 +144,17 @@ export class AuthService {
     };
   }
 
-  private buildAuthProfile(user: AuthProfile): AuthProfile {
+  private buildAuthProfile(user: {
+    firstName?: string;
+    lastName?: string;
+    country?: string;
+    phone?: string | null;
+  }): AuthProfile {
     return {
       firstName: user.firstName,
       lastName: user.lastName,
       country: user.country,
       phone: user.phone,
-    };
-  }
-
-  private buildAuthResponse(
-    payload: AuthPayload,
-    profile?: AuthProfile,
-  ): AuthResponse {
-    const accessToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
-      expiresIn: this.configService.get<string>('JWT_ACCESS_EXPIRES_IN'),
-    });
-    const refreshToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRES_IN'),
-    });
-
-    return {
-      accessToken,
-      refreshToken,
-      user: {
-        ...payload,
-        ...profile,
-      },
     };
   }
 }

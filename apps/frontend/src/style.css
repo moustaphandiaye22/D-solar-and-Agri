@@ -4,14 +4,13 @@
 
 :root {
   color: #0f172a;
-  background:
-    radial-gradient(circle at top left, rgba(21, 164, 109, 0.18), transparent 30%),
-    linear-gradient(180deg, #f6f0e6 0%, #ffffff 60%, #eefbf5 100%);
+  background-color: #f5f4f0;
 }
 
 body {
   font-family: 'Manrope', sans-serif;
   min-height: 100vh;
+  background-color: #f5f4f0;
 }
 
 #app {
@@ -19,6 +18,27 @@ body {
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+}
+
+/* Dropdown animation */
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Fade page transition */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }

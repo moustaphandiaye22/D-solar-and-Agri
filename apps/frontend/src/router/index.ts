@@ -5,6 +5,7 @@ import ProductDetailPage from '../views/public/ProductDetailPage.vue';
 import VendorStorePage from '../views/public/VendorStorePage.vue';
 import LoginPage from '../views/public/LoginPage.vue';
 import RegisterPage from '../views/public/RegisterPage.vue';
+import ContactPage from '../views/public/ContactPage.vue';
 import UserDashboardPage from '../views/client/UserDashboardPage.vue';
 import CartPage from '../views/client/CartPage.vue';
 import OrdersHistoryPage from '../views/client/OrdersHistoryPage.vue';
@@ -19,6 +20,7 @@ const routes = [
   { path: '/vendors/:id', component: VendorStorePage },
   { path: '/login', component: LoginPage, meta: { guestOnly: true } },
   { path: '/register', component: RegisterPage, meta: { guestOnly: true } },
+  { path: '/contact', component: ContactPage },
   { path: '/dashboard', component: UserDashboardPage, meta: { requiresAuth: true } },
   { path: '/cart', component: CartPage, meta: { requiresAuth: true } },
   { path: '/orders', component: OrdersHistoryPage, meta: { requiresAuth: true } },

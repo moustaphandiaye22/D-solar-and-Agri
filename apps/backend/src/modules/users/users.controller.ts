@@ -8,19 +8,23 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   async findAll() {
-    const users = await this.usersService.findAll();
-    return users.map((user) => this.usersService.sanitize(user));
+    const result = await this.usersService.findAll();
+    return {
+      ...result,
+      data: result.data.map((user) => this.usersService.sanitize(user)),
+    };
   }
 
   @Get('me')
-  async me(@CurrentUser() user: { sub: string }) {
+  me(@CurrentUser() user: { sub: string }) {
     return this.usersService.findById(user.sub);
   }
 

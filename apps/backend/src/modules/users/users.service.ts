@@ -1,4 +1,7 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import * as crypto from 'crypto';
+import { IUserRepository } from '../../domain/users/repositories/user.repository.interface';
+import { UserEntity } from '../../domain/users/entities/user.entity';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PasswordHasherService } from '../../shared/services/password-hasher.service';
@@ -11,29 +14,36 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwordHasher: PasswordHasherService,
+    @Inject('IUserRepository')
+    private readonly userRepository: IUserRepository,
   ) {}
 
   async create(dto: CreateUserDto) {
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
+    const existingUser = await this.userRepository.findByEmail(dto.email);
     if (existingUser) {
       throw new ConflictException('Email already in use');
     }
 
     const passwordHash = await this.passwordHasher.hash(dto.password);
+    
+    // Domain modeling
+    const userId = crypto.randomUUID();
+    const user = UserEntity.create(
+      userId,
+      dto.firstName,
+      dto.lastName,
+      dto.email,
+      passwordHash,
+      dto.role ?? UserRole.CLIENT,
+      dto.country ?? 'Senegal',
+      dto.phone
+    );
 
-    return this.prisma.user.create({
-      data: {
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        email: dto.email,
-        passwordHash,
-        role: dto.role ?? UserRole.CLIENT,
-        country: dto.country ?? 'Senegal',
-        phone: dto.phone,
-      },
-    });
+    await this.userRepository.save(user);
+
+    const created = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!created) throw new Error('Failed to create user');
+    return created;
   }
 
   async findAll(page = 1, pageSize = 20) {
@@ -79,18 +89,24 @@ export class UsersService {
   }
 
   async updateProfile(id: string, dto: UpdateProfileDto) {
-    await this.getUserOrThrow(id);
+    const user = await this.getUserOrThrow(id);
 
-    return this.prisma.user.update({
+    // Apply domain rules
+    user.updateProfile({
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      country: dto.country,
+      phone: dto.phone,
+    });
+
+    await this.userRepository.save(user);
+
+    const updated = await this.prisma.user.findUnique({
       where: { id },
-      data: {
-        ...(dto.firstName && { firstName: dto.firstName }),
-        ...(dto.lastName && { lastName: dto.lastName }),
-        ...(dto.country && { country: dto.country }),
-        ...(dto.phone && { phone: dto.phone }),
-      },
       select: this.baseUserSelect(),
     });
+    if (!updated) throw new Error('Failed to update user profile');
+    return updated;
   }
 
   async updateRefreshTokenHash(
@@ -133,8 +149,8 @@ export class UsersService {
     };
   }
 
-  private async getUserOrThrow(id: string) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+  private async getUserOrThrow(id: string): Promise<UserEntity> {
+    const user = await this.userRepository.findById(id);
     if (!user) {
       throw new NotFoundException('User not found');
     }
