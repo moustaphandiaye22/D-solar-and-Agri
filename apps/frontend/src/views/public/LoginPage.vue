@@ -37,7 +37,8 @@
           <input 
             v-model="form.password" 
             type="password" 
-            required
+            autocomplete="current-password"
+            required 
             placeholder="••••••••" 
             class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
           />
