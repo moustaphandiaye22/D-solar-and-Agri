@@ -6,7 +6,7 @@
       <div>
         <p class="section-label mb-2">Espace client</p>
         <h1 class="font-display text-4xl font-extrabold text-slate-900">
-          Bonjour, {{ auth.user?.firstName || 'Client' }} 👋
+          Bonjour, {{ auth.user?.firstName || 'Client' }} 
         </h1>
       </div>
       <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
