@@ -165,7 +165,20 @@ import {
 import ProductCard from '../../components/ProductCard.vue';
 import SectionHeader from '../../components/SectionHeader.vue';
 import SolarCalculator from '../../components/SolarCalculator.vue';
-import { featuredProducts } from '../../data/mock';
+import { ref, onMounted } from 'vue';
+import { api } from '../../lib/axios';
+
+const featuredProducts = ref<any[]>([]);
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get('/products');
+    const productsList = Array.isArray(data) ? data : data.data;
+    featuredProducts.value = productsList.slice(0, 3);
+  } catch (error) {
+    console.error('Failed to load featured products', error);
+  }
+});
 
 const trustBadges = [
   { label: 'Paiement sécurisé', icon: ShieldCheckIcon },
