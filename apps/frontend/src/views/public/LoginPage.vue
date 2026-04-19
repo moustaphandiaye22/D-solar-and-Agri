@@ -1,28 +1,110 @@
 <template>
-  <div class="mx-auto max-w-lg rounded-[2rem] bg-white p-8 shadow-soft">
-    <h1 class="font-display text-3xl font-extrabold">Connexion</h1>
-    <form class="mt-8 space-y-5" @submit.prevent="submit">
-      <input v-model="form.email" type="email" placeholder="Email" class="w-full rounded-2xl border border-slate-200 px-4 py-3" />
-      <input v-model="form.password" type="password" placeholder="Mot de passe" class="w-full rounded-2xl border border-slate-200 px-4 py-3" />
-      <button class="w-full rounded-2xl bg-brand-500 px-4 py-3 font-bold text-white" :disabled="auth.loading">Se connecter</button>
-    </form>
-  </div>
+  <main class="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-20">
+    <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 p-8 md:p-12 border border-slate-100">
+      <div class="mb-10 text-center">
+        <div class="mx-auto h-12 w-12 bg-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-100">
+          <KeyIcon class="h-6 w-6 text-white" />
+        </div>
+        <h1 class="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Connexion</h1>
+        <p class="mt-3 text-slate-500 font-medium">Bon retour sur SolarMarket.</p>
+      </div>
+
+      <!-- Inline error -->
+      <Transition name="fade">
+        <div v-if="errorMsg" class="mb-6 flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3.5">
+          <AlertCircleIcon class="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <p class="text-sm font-semibold text-rose-700">{{ errorMsg }}</p>
+        </div>
+      </Transition>
+
+      <form @submit.prevent="submit" class="space-y-6">
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email</label>
+          <input 
+            v-model="form.email" 
+            type="email" 
+            required
+            placeholder="votre@email.com" 
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe</label>
+            <a href="#" class="text-[10px] font-bold text-brand-600 hover:underline uppercase tracking-wider">Oublié ?</a>
+          </div>
+          <input 
+            v-model="form.password" 
+            type="password" 
+            required
+            placeholder="••••••••" 
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
+          />
+        </div>
+
+        <div class="pt-4">
+          <button 
+            type="submit"
+            :disabled="loading"
+            class="group relative w-full overflow-hidden rounded-2xl bg-slate-900 py-4 text-sm font-bold text-white transition hover:bg-slate-800 shadow-lg shadow-slate-100 active:scale-[0.98]"
+          >
+            <span v-if="!loading" class="flex items-center justify-center gap-2">
+              Se connecter
+              <ArrowRightIcon class="h-4 w-4 transition group-hover:translate-x-1" />
+            </span>
+            <span v-else class="flex items-center justify-center gap-2">
+              <Loader2Icon class="h-4 w-4 animate-spin" />
+              Authentification...
+            </span>
+          </button>
+        </div>
+
+        <p class="text-center text-sm text-slate-500 pt-2">
+          Pas encore de compte ? 
+          <RouterLink to="/register" class="font-bold text-brand-600 hover:underline">Inscrivez-vous</RouterLink>
+        </p>
+      </form>
+    </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import { reactive, ref } from 'vue';
+import { useRouter, RouterLink } from 'vue-router';
+import { 
+  ArrowRightIcon, 
+  Loader2Icon, 
+  KeyIcon,
+  AlertCircleIcon,
+} from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 
-const auth = useAuthStore();
+import { useToastStore } from '../../stores/toast';
+
+const auth   = useAuthStore();
 const router = useRouter();
+const toast  = useToastStore();
+const loading = ref(false);
+const errorMsg = ref('');
+
 const form = reactive({
   email: '',
   password: '',
 });
 
 const submit = async () => {
-  await auth.login(form);
-  void router.push(auth.user?.role === 'vendor' ? '/seller' : '/dashboard');
+  errorMsg.value = '';
+  loading.value = true;
+  try {
+    await auth.login(form);
+    toast.success('Connexion réussie. Bienvenue !');
+    void router.push(auth.user?.role === 'admin' ? '/admin' : '/dashboard');
+  } catch (err: any) {
+    const msg = err?.response?.data?.message ?? 'Email ou mot de passe incorrect.';
+    errorMsg.value = Array.isArray(msg) ? msg.join(' · ') : msg;
+  } finally {
+    loading.value = false;
+  }
 };
 </script>

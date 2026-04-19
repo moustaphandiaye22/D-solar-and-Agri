@@ -1,10 +1,14 @@
 <template>
-  <div class="mb-8 flex items-end justify-between gap-4">
+  <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-brand-700">{{ eyebrow }}</p>
-      <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900">{{ title }}</h2>
+      <p class="section-label mb-2">{{ eyebrow }}</p>
+      <h2 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {{ title }}
+      </h2>
     </div>
-    <p class="max-w-xl text-sm leading-6 text-slate-500">{{ description }}</p>
+    <p v-if="description" class="max-w-md shrink-0 text-sm leading-relaxed text-slate-500 sm:text-right">
+      {{ description }}
+    </p>
   </div>
 </template>
 
@@ -12,6 +16,6 @@
 defineProps<{
   eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
 }>();
 </script>

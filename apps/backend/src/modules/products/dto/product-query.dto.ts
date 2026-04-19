@@ -8,6 +8,9 @@ export class ProductQueryDto {
   category?: ProductCategory;
 
   @IsOptional()
+  search?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(0)
@@ -18,4 +21,16 @@ export class ProductQueryDto {
   @IsInt()
   @Min(0)
   maxPrice?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number;
 }

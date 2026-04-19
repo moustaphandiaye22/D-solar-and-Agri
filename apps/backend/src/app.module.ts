@@ -10,7 +10,6 @@ import { PaymentsModule } from "./modules/payments/payments.module";
 import { ProductsModule } from "./modules/products/products.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
 import { UsersModule } from "./modules/users/users.module";
-import { VendorsModule } from "./modules/vendors/vendors.module";
 import { PrismaModule } from "./prisma/prisma.module";
 
 @Module({
@@ -28,7 +27,6 @@ import { PrismaModule } from "./prisma/prisma.module";
     AuthModule,
     CloudinaryModule,
     UsersModule,
-    VendorsModule,
     ProductsModule,
     OrdersModule,
     PaymentsModule,

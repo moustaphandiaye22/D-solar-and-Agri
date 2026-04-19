@@ -12,3 +12,7 @@ export const createReview = async (
   const { data } = await api.post(`/reviews/product/${productId}`, payload);
   return data;
 };
+
+// Alias for use in ProductDetailPage
+export const submitReview = createReview;
+

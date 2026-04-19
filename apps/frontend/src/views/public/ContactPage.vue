@@ -91,7 +91,6 @@
                   <option value="">Choisir un sujet</option>
                   <option value="question">Question sur un produit</option>
                   <option value="order">Problème de commande</option>
-                  <option value="vendor">Devenir vendeur</option>
                   <option value="partnership">Partenariat</option>
                   <option value="other">Autre</option>
                 </select>
@@ -299,13 +298,10 @@ const faqs = [
     q: 'Quels sont les délais de livraison ?',
     a: 'Les livraisons à Dakar se font sous 24-48h. Pour les régions du Sénégal, comptez 3 à 5 jours ouvrés.',
   },
-  {
-    q: 'Comment devenir vendeur sur SolarMarket ?',
-    a: 'Créez un compte, puis accédez à "Espace vendeur" pour soumettre votre boutique. Notre équipe validera votre profil sous 48h.',
-  },
+
   {
     q: 'Les produits sont-ils garantis ?',
-    a: 'Oui, tous les produits bénéficient de la garantie constructeur. Chaque vendeur est vérifié par notre équipe avant publication.',
+    a: 'Oui, tous les produits bénéficient de la garantie constructeur. Chaque produit est vérifié par notre équipe avant publication.',
   },
 ];
 </script>

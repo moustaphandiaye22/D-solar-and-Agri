@@ -1,5 +1,33 @@
 <template>
   <div class="mx-auto max-w-6xl">
+    <!-- Admin Navigation -->
+    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit border border-slate-200 shadow-inner">
+      <RouterLink 
+        to="/admin" 
+        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
+      >
+        <BoxIcon class="h-4 w-4" />
+        Inventaire
+      </RouterLink>
+      <RouterLink 
+        to="/admin/orders" 
+        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
+      >
+        <PackageIcon class="h-4 w-4" />
+        Commandes
+      </RouterLink>
+      <RouterLink 
+        to="/admin/users" 
+        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
+      >
+        <UsersIcon class="h-4 w-4" />
+        Utilisateurs
+      </RouterLink>
+    </nav>
+
     <!-- Header -->
     <header class="flex items-center justify-between mb-10">
       <div>
@@ -7,21 +35,21 @@
            <ShieldIcon class="h-4 w-4" />
            <p class="text-[10px] uppercase font-bold tracking-[0.3em]">Console d'administration</p>
         </div>
-        <h1 class="font-display text-4xl font-extrabold text-slate-900">Vue d'ensemble</h1>
+        <h1 class="font-display text-4xl font-extrabold text-slate-900">Gestion de l'Inventaire</h1>
       </div>
       <div class="flex items-center gap-3">
-         <button class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white transition hover:bg-slate-50">
-            <BellIcon class="h-5 w-5 text-slate-400" />
-         </button>
-         <button class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800">
-            <DownloadIcon class="h-4 w-4" />
-            Exporter
+         <button 
+           @click="openAddModal"
+           class="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100"
+         >
+            <PlusIcon class="h-4 w-4" />
+            Nouveau produit
          </button>
       </div>
     </header>
 
     <!-- Admin Stats Grid -->
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4 mb-10">
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 mb-10">
       <div v-for="stat in statCards" :key="stat.label" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
         <div class="flex items-center gap-3 mb-4">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl transition group-hover:scale-110" :class="stat.bgColor + ' ' + stat.color">
@@ -33,87 +61,217 @@
       </div>
     </div>
 
-    <!-- Main Content Regions -->
-    <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
-      
-      <!-- List Management -->
-      <section class="rounded-3xl border border-slate-200 bg-white p-8">
-        <div class="flex items-center justify-between mb-8">
-           <div class="flex items-center gap-2">
-              <EyeIcon class="h-5 w-5 text-slate-400" />
-              <h2 class="text-xl font-bold text-slate-900">Modération produits</h2>
-           </div>
-           <RouterLink to="/products" class="text-xs font-bold text-brand-600 hover:underline">Voir l'inventaire</RouterLink>
-        </div>
+    <!-- Products Management Section -->
+    <section class="rounded-3xl border border-slate-200 bg-white p-8">
+      <div class="flex items-center justify-between mb-8">
+         <div class="flex items-center gap-2">
+            <BoxIcon class="h-5 w-5 text-slate-400" />
+            <h2 class="text-xl font-bold text-slate-900">Liste des produits</h2>
+         </div>
+         <div class="relative">
+            <SearchIcon class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input v-model="searchQuery" type="text" placeholder="Rechercher..." class="rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-brand-500 outline-none w-64" />
+         </div>
+      </div>
 
-        <div class="space-y-4">
-          <div v-if="pendingProducts.length" v-for="product in pendingProducts" :key="product.id" class="group flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-5 transition hover:bg-white hover:shadow-md">
-            <div class="flex items-center gap-4">
-               <div class="h-12 w-12 rounded-xl bg-white border border-slate-100 flex items-center justify-center">
-                  <BoxIcon class="h-6 w-6 text-slate-300" />
-               </div>
-               <div>
-                  <p class="text-sm font-bold text-slate-900">{{ product.name }}</p>
-                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-tight">De : {{ product.vendor?.storeName || 'Vendeur inconnu' }}</p>
-               </div>
-            </div>
-            <div class="flex gap-2">
-               <button class="rounded-lg bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-600 transition hover:bg-emerald-100">
-                  APPROUVER
-               </button>
-               <button class="rounded-lg bg-rose-50 px-3 py-1.5 text-[10px] font-bold text-rose-600 transition hover:bg-rose-100">
-                  REJETER
-               </button>
-            </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <th class="pb-4 pl-4">Produit</th>
+              <th class="pb-4">Catégorie</th>
+              <th class="pb-4">Prix</th>
+              <th class="pb-4">Stock</th>
+              <th class="pb-4 text-right pr-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <tr v-for="product in filteredProducts" :key="product.id" class="group hover:bg-slate-50/50 transition">
+              <td class="py-4 pl-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-10 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200">
+                    <img v-if="product.imageUrl" :src="product.imageUrl" class="h-full w-full object-cover" />
+                    <BoxIcon v-else class="h-5 w-5 text-slate-300" />
+                  </div>
+                  <span class="text-sm font-bold text-slate-900">{{ product.name }}</span>
+                </div>
+              </td>
+              <td class="py-4">
+                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 uppercase">{{ product.category }}</span>
+              </td>
+              <td class="py-4 text-sm font-bold text-slate-700 tabular-nums">
+                {{ formatPrice(product.price) }}
+              </td>
+              <td class="py-4">
+                <div class="flex items-center gap-2">
+                  <div class="h-1.5 w-1.5 rounded-full" :class="product.stock > 0 ? 'bg-emerald-500' : 'bg-rose-500'"></div>
+                  <span class="text-xs font-bold" :class="product.stock > 0 ? 'text-slate-600' : 'text-rose-600'">{{ product.stock }} unités</span>
+                </div>
+              </td>
+              <td class="py-4 text-right pr-4">
+                <div class="flex items-center justify-end gap-2">
+                   <button @click="openEditModal(product)" class="h-8 w-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:bg-brand-50 hover:text-brand-600 transition">
+                      <PencilIcon class="h-4 w-4" />
+                   </button>
+                   <button @click="confirmDelete(product.id)" class="h-8 w-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition">
+                      <Trash2Icon class="h-4 w-4" />
+                   </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div v-if="!filteredProducts.length" class="py-20 text-center">
+           <PackageOpenIcon class="h-12 w-12 text-slate-200 mx-auto mb-4" />
+           <p class="text-sm font-medium text-slate-400 italic">Aucun produit trouvé.</p>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="adminMeta.totalPages > 1" class="mt-8 flex items-center justify-between flex-wrap gap-4">
+        <p class="text-xs text-slate-400 font-medium">
+          Page {{ adminCurrentPage }} sur {{ adminMeta.totalPages }} · {{ adminMeta.total }} produits
+        </p>
+        <div class="flex items-center gap-2">
+          <button
+            @click="adminGoToPage(adminCurrentPage - 1)"
+            :disabled="adminCurrentPage <= 1"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:border-brand-300 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          >
+            <ChevronLeftIcon class="h-4 w-4" />
+          </button>
+          <span class="text-sm font-bold text-slate-600 px-2">{{ adminCurrentPage }}</span>
+          <button
+            @click="adminGoToPage(adminCurrentPage + 1)"
+            :disabled="adminCurrentPage >= adminMeta.totalPages"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:border-brand-300 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          >
+            <ChevronRightIcon class="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Modal (Add / Edit) -->
+    <Transition name="fade">
+      <div v-if="showModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+          <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-slate-900">{{ isEditing ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+            <button @click="showModal = false" class="text-slate-400 hover:text-slate-600">
+              <XIcon class="h-6 w-6" />
+            </button>
           </div>
-          
-          <div v-else class="py-16 text-center text-slate-400 italic bg-slate-50 rounded-2xl border border-dashed border-slate-200 font-medium">
-             Aucun produit en attente de modération.
+
+          <form @submit.prevent="handleSubmit" class="space-y-6">
+            <div class="grid gap-6 md:grid-cols-2">
+              <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nom du produit</label>
+                <input v-model="form.name" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition" placeholder="ex: Panneau Solaire 400W" />
+              </div>
+              
+              <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Description</label>
+                <textarea v-model="form.description" required rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition" placeholder="Détails techniques, avantages..."></textarea>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Catégorie</label>
+                <select v-model="form.category" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition">
+                  <option value="panel">Panneau</option>
+                  <option value="battery">Batterie</option>
+                  <option value="inverter">Onduleur</option>
+                  <option value="kit">Kit complet</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Prix (FCFA)</label>
+                <input v-model.number="form.price" type="number" required class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Puissance (Watts)</label>
+                <input v-model.number="form.wattage" type="number" required class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Stock disponible</label>
+                <input v-model.number="form.stock" type="number" required class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Image du produit</label>
+
+                <!-- Preview -->
+                <div v-if="form.imageUrl" class="mb-3 relative h-40 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  <img :src="form.imageUrl" alt="Aperçu" class="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    @click="form.imageUrl = ''"
+                    class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow hover:text-rose-600"
+                  >
+                    <XIcon class="h-4 w-4" />
+                  </button>
+                </div>
+
+                <!-- Upload zone -->
+                <label
+                  v-else
+                  class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-8 text-center transition hover:border-brand-300 hover:bg-brand-50"
+                  :class="{ 'opacity-60 cursor-not-allowed': uploadingImage }"
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    :disabled="uploadingImage"
+                    @change="handleImageUpload"
+                  />
+                  <template v-if="uploadingImage">
+                    <Loader2Icon class="h-8 w-8 animate-spin text-brand-500" />
+                    <p class="text-sm font-bold text-brand-600">Upload en cours…</p>
+                  </template>
+                  <template v-else>
+                    <UploadCloudIcon class="h-8 w-8 text-slate-400" />
+                    <div>
+                      <p class="text-sm font-bold text-slate-700">Cliquez pour uploader une image</p>
+                      <p class="mt-1 text-xs text-slate-400">PNG, JPG, WebP — max 5 Mo</p>
+                    </div>
+                  </template>
+                </label>
+                <p v-if="uploadError" class="mt-2 text-xs font-bold text-rose-600">{{ uploadError }}</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4">
+              <button type="button" @click="showModal = false" class="rounded-xl px-6 py-3 font-bold text-slate-500 hover:bg-slate-50 transition">Annuler</button>
+              <button type="submit" :disabled="submitting" class="rounded-xl bg-brand-600 px-8 py-3 font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 disabled:opacity-50">
+                {{ submitting ? 'Enregistrement...' : 'Enregistrer le produit' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Delete Confirmation Modal -->
+    <Transition name="fade">
+      <div v-if="deleteId" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl">
+          <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 mx-auto">
+            <TrashIcon class="h-7 w-7 text-rose-600" />
+          </div>
+          <h3 class="mb-2 text-center text-xl font-extrabold text-slate-900">Confirmer la suppression</h3>
+          <p class="mb-8 text-center text-sm text-slate-500">Cette action supprimera définitivement le produit du catalogue.</p>
+          <div class="flex gap-3">
+            <button @click="deleteId = null" class="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Annuler</button>
+            <button @click="handleDelete" class="flex-1 rounded-xl bg-rose-600 py-3 text-sm font-bold text-white hover:bg-rose-700 transition">Supprimer</button>
           </div>
         </div>
-      </section>
-
-      <!-- Sidebar Info -->
-      <aside class="space-y-6">
-        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-           <div class="flex items-center gap-2 mb-6">
-              <UsersIcon class="h-4 w-4 text-slate-400" />
-              <h3 class="text-sm font-bold text-slate-900">Nouveaux Vendeurs</h3>
-           </div>
-           <div class="space-y-4">
-              <div v-for="i in 3" :key="i" class="flex items-center gap-3">
-                 <div class="h-8 w-8 rounded-lg bg-slate-100"></div>
-                 <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-slate-900 truncate">Solaire Dakar {{ i }}</p>
-                    <p class="text-[9px] font-medium text-slate-400">Inscrit hier</p>
-                 </div>
-                 <ChevronRightIcon class="h-3.5 w-3.5 text-slate-300" />
-              </div>
-           </div>
-        </div>
-
-        <div class="rounded-3xl bg-slate-900 p-8 text-white shadow-xl">
-           <div class="flex items-center gap-2 text-brand-400 mb-6">
-              <ActivityIcon class="h-4 w-4" />
-              <p class="text-[10px] uppercase font-bold tracking-[0.2em]">Santé plateforme</p>
-           </div>
-           <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                 <span class="text-xs text-slate-400">Temps de réponse API</span>
-                 <span class="text-xs font-bold text-emerald-400">42ms</span>
-              </div>
-              <div class="flex items-center justify-between">
-                 <span class="text-xs text-slate-400">Base de données</span>
-                 <span class="text-xs font-bold text-emerald-400">Opérationnelle</span>
-              </div>
-              <div class="h-1 w-full bg-slate-800 rounded-full mt-6">
-                 <div class="h-full w-[98%] bg-brand-500 rounded-full"></div>
-              </div>
-              <p class="text-[9px] text-center text-slate-500 font-medium italic mt-2">Dernière vérification : il y a 5 min</p>
-           </div>
-        </div>
-      </aside>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -121,46 +279,180 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { 
-  ShieldIcon, BellIcon, DownloadIcon, UsersIcon, StoreIcon, BoxIcon, 
-  TrendingUpIcon, EyeIcon, ActivityIcon, ChevronRightIcon 
+  ShieldIcon, BoxIcon, UsersIcon, TrendingUpIcon, 
+  ActivityIcon, PlusIcon, XIcon, SearchIcon, PencilIcon,
+  Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
+  PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
+  PackageIcon
 } from 'lucide-vue-next';
 import { api } from '../../lib/axios';
+import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../../services/products';
+import { uploadImage } from '../../lib/cloudinary';
+import { useToastStore } from '../../stores/toast';
 
+// State
 const stats = reactive({
   users: 0,
-  vendors: 0,
-  pendingProductsCount: 0,
+  productsCount: 0,
   revenue: 0,
 });
-const pendingProducts = ref<Array<any>>([]);
+const products = ref<any[]>([]);
+const searchQuery = ref('');
+const loading = ref(false);
+const showModal = ref(false);
+const isEditing = ref(false);
+const editingId = ref<string | null>(null);
+const submitting = ref(false);
+const uploadingImage = ref(false);
+const uploadError = ref('');
+const deleteId = ref<string | null>(null);
+const adminCurrentPage = ref(1);
+const ADMIN_PAGE_SIZE = 10;
+const adminMeta = ref({ total: 0, totalPages: 1 });
+const toast = useToastStore();
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+const form = reactive({
+  name: '',
+  description: '',
+  category: 'panel',
+  price: 0,
+  wattage: 0,
+  stock: 0,
+  imageUrl: '',
+});
 
+// Computed
 const statCards = computed(() => [
   { label: 'Utilisateurs', value: String(stats.users), icon: UsersIcon, bgColor: 'bg-blue-50', color: 'text-blue-600' },
-  { label: 'Vendeurs', value: String(stats.vendors), icon: StoreIcon, bgColor: 'bg-purple-50', color: 'text-purple-600' },
-  { label: 'Modération', value: String(stats.pendingProductsCount), icon: EyeIcon, bgColor: 'bg-amber-50', color: 'text-amber-600' },
-  { label: 'Ventes', value: formatPrice(stats.revenue), icon: TrendingUpIcon, bgColor: 'bg-emerald-50', color: 'text-emerald-600' },
+  { label: 'Total Produits', value: String(stats.productsCount), icon: BoxIcon, bgColor: 'bg-amber-50', color: 'text-amber-600' },
+  { label: 'Chiffre d\'Affaires', value: formatPrice(stats.revenue), icon: TrendingUpIcon, bgColor: 'bg-emerald-50', color: 'text-emerald-600' },
 ]);
 
-onMounted(async () => {
+const filteredProducts = computed(() => {
+  const q = searchQuery.value.toLowerCase();
+  return products.value.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+});
+
+// Methods
+const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+
+const loadData = async () => {
+  loading.value = true;
   try {
-    const [usersRes, vendorsRes, productsRes, ordersRes] = await Promise.all([
+    const [usersRes, productsRes, ordersRes] = await Promise.all([
       api.get('/users'),
-      api.get('/vendors'),
-      api.get('/products'),
+      fetchProducts({ page: adminCurrentPage.value, limit: ADMIN_PAGE_SIZE }),
       api.get('/orders'),
     ]);
     
     stats.users = usersRes.data?.meta?.total ?? usersRes.data?.data?.length ?? 0;
-    stats.vendors = vendorsRes.data?.meta?.total ?? vendorsRes.data?.data?.length ?? 0;
     
-    const allProducts = productsRes.data?.data ?? productsRes.data ?? [];
-    pendingProducts.value = allProducts.filter((p: any) => !p.isApproved);
-    stats.pendingProductsCount = pendingProducts.value.length;
+    const allProducts = productsRes.data ?? productsRes;
+    products.value = allProducts;
+    stats.productsCount = allProducts.length;
+    adminMeta.value = {
+      total: productsRes.meta?.total ?? allProducts.length,
+      totalPages: productsRes.meta?.totalPages ?? 1,
+    };
     
     const allOrders = ordersRes.data?.data ?? ordersRes.data ?? [];
     stats.revenue = allOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount || 0), 0);
-  } catch {}
-});
+  } catch (err) {
+    console.error('Error loading dashboard data:', err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const adminGoToPage = (page: number) => {
+  if (page < 1 || page > adminMeta.value.totalPages) return;
+  adminCurrentPage.value = page;
+  loadData();
+};
+
+const openAddModal = () => {
+  isEditing.value = false;
+  editingId.value = null;
+  Object.assign(form, { name: '', description: '', category: 'panel', price: 0, wattage: 0, stock: 0, imageUrl: '' });
+  showModal.value = true;
+};
+
+const openEditModal = (product: any) => {
+  isEditing.value = true;
+  editingId.value = product.id;
+  Object.assign(form, {
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    price: Number(product.price),
+    wattage: Number(product.wattage),
+    stock: Number(product.stock),
+    imageUrl: product.imageUrl,
+  });
+  showModal.value = true;
+};
+
+const handleImageUpload = async (e: Event) => {
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    uploadError.value = "L'image ne doit pas dépasser 5 Mo.";
+    return;
+  }
+  uploadError.value = '';
+  uploadingImage.value = true;
+  try {
+    form.imageUrl = await uploadImage(file);
+    toast.success('Image téléchargée avec succès !');
+  } catch (err) {
+    uploadError.value = "Erreur lors de l'upload.";
+    toast.error("Erreur Cloudinary.");
+  } finally {
+    uploadingImage.value = false;
+  }
+};
+
+const handleSubmit = async () => {
+  submitting.value = true;
+  try {
+    if (isEditing.value && editingId.value) {
+      await updateProduct(editingId.value, form);
+      toast.success('Produit mis à jour !');
+    } else {
+      await createProduct(form);
+      toast.success('Produit créé !');
+    }
+    showModal.value = false;
+    await loadData();
+  } catch (err: any) {
+    const msg = err?.response?.data?.message ?? 'Une erreur est survenue.';
+    toast.error(Array.isArray(msg) ? msg.join(' · ') : msg);
+  } finally {
+    submitting.value = false;
+  }
+};
+
+const confirmDelete = (id: string) => {
+  deleteId.value = id;
+};
+
+const handleDelete = async () => {
+  if (!deleteId.value) return;
+  try {
+    await deleteProduct(deleteId.value);
+    toast.success('Produit supprimé du catalogue.');
+    await loadData();
+  } catch (err) {
+    toast.error('Erreur lors de la suppression.');
+  } finally {
+    deleteId.value = null;
+  }
+};
+
+onMounted(loadData);
 </script>
+
+<style scoped>
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+</style>

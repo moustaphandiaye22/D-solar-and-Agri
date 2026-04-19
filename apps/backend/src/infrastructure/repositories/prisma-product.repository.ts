@@ -11,7 +11,6 @@ export class PrismaProductRepository implements IProductRepository {
   async findById(id: string): Promise<ProductEntity | null> {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { vendor: true },
     });
     if (!product) return null;
     return this.toEntity(product);
@@ -19,7 +18,6 @@ export class PrismaProductRepository implements IProductRepository {
 
   async findAll(): Promise<ProductEntity[]> {
     const products = await this.prisma.product.findMany({
-      include: { vendor: true },
       orderBy: { createdAt: 'desc' },
     });
     return products.map((p) => this.toEntity(p));
@@ -36,7 +34,6 @@ export class PrismaProductRepository implements IProductRepository {
       imageUrl: entity.imageUrl,
       specs: entity.specs as unknown as Prisma.InputJsonValue,
       isApproved: entity.isApproved,
-      vendorId: entity.vendorId,
     };
 
     const product = await this.prisma.product.upsert({
@@ -46,7 +43,6 @@ export class PrismaProductRepository implements IProductRepository {
         id: entity.id,
         ...data,
       },
-      include: { vendor: true },
     });
     return this.toEntity(product);
   }
@@ -58,7 +54,6 @@ export class PrismaProductRepository implements IProductRepository {
   async findApproved(id: string): Promise<ProductEntity | null> {
     const product = await this.prisma.product.findFirst({
       where: { id, isApproved: true },
-      include: { vendor: true },
     });
     if (!product) return null;
     return this.toEntity(product);
@@ -82,7 +77,6 @@ export class PrismaProductRepository implements IProductRepository {
         where,
         skip,
         take: pageSize,
-        include: { vendor: true },
         orderBy: { createdAt: 'desc' },
       }),
       this.prisma.product.count({ where }),
@@ -91,14 +85,6 @@ export class PrismaProductRepository implements IProductRepository {
     return { data: data.map((p) => this.toEntity(p)), total };
   }
 
-  async findByVendorId(vendorId: string): Promise<ProductEntity[]> {
-    const products = await this.prisma.product.findMany({
-      where: { vendorId },
-      include: { vendor: true },
-      orderBy: { createdAt: 'desc' },
-    });
-    return products.map((p) => this.toEntity(p));
-  }
 
   async updateStock(productId: string, quantityChange: number): Promise<void> {
     await this.prisma.product.update({
@@ -119,7 +105,6 @@ export class PrismaProductRepository implements IProductRepository {
       imageUrl: raw.imageUrl,
       specs: raw.specs as Record<string, unknown>[],
       isApproved: raw.isApproved,
-      vendorId: raw.vendorId,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
     });

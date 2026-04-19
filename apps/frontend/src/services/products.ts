@@ -1,7 +1,7 @@
 import { api } from '../lib/axios';
 
-export const fetchProducts = async () => {
-  const { data } = await api.get('/products');
+export const fetchProducts = async (params?: Record<string, any>) => {
+  const { data } = await api.get('/products', { params });
   return data;
 };
 
@@ -13,7 +13,7 @@ export const fetchProduct = async (id: string) => {
 export const createProduct = async (payload: {
   name: string;
   description: string;
-  category: 'panel' | 'battery' | 'inverter' | 'kit';
+  category: string;
   price: number;
   wattage: number;
   stock: number;
@@ -24,7 +24,12 @@ export const createProduct = async (payload: {
   return data;
 };
 
-export const fetchMyProducts = async () => {
-  const { data } = await api.get('/products/mine');
+export const updateProduct = async (id: string, payload: any) => {
+  const { data } = await api.patch(`/products/${id}`, payload);
+  return data;
+};
+
+export const deleteProduct = async (id: string) => {
+  const { data } = await api.delete(`/products/${id}`);
   return data;
 };

@@ -19,12 +19,6 @@ export class ProductsController {
     return this.productsService.findAll(query);
   }
 
-  @Get('mine')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.VENDOR, UserRole.ADMIN)
-  findMine(@CurrentUser() user: AuthenticatedUser) {
-    return this.productsService.findMine(user.sub);
-  }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
@@ -33,20 +27,20 @@ export class ProductsController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.VENDOR, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthenticatedUser) {
-    return this.productsService.create(dto, user.sub);
+    return this.productsService.create(dto);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.VENDOR, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   update(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: UpdateProductDto,
   ) {
-    return this.productsService.update(id, dto, user);
+    return this.productsService.update(id, dto);
   }
 
   @Patch(':id/approve')
@@ -58,11 +52,11 @@ export class ProductsController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.VENDOR, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   remove(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.productsService.remove(id, user);
+    return this.productsService.remove(id);
   }
 }

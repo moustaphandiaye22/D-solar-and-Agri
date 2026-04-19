@@ -12,6 +12,5 @@ export interface IProductRepository extends IRepository<ProductEntity, string> {
       maxPrice?: number;
     },
   ): Promise<{ data: ProductEntity[]; total: number }>;
-  findByVendorId(vendorId: string): Promise<ProductEntity[]>;
   updateStock(productId: string, quantityChange: number): Promise<void>;
 }

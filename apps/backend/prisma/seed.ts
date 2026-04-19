@@ -10,7 +10,6 @@ async function main() {
   await prisma.review.deleteMany();
   await prisma.order.deleteMany();
   await prisma.product.deleteMany();
-  await prisma.vendor.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await argon2.hash('Password123!');
@@ -28,30 +27,6 @@ async function main() {
     },
   });
 
-  const vendorUser1 = await prisma.user.create({
-    data: {
-      firstName: 'Moussa',
-      lastName: 'Diop',
-      email: 'moussa.vendor@gmail.com',
-      passwordHash,
-      role: 'vendor',
-      country: 'Senegal',
-      phone: '771111111',
-    },
-  });
-
-  const vendorUser2 = await prisma.user.create({
-    data: {
-      firstName: 'Ousmane',
-      lastName: 'Fall',
-      email: 'ousmane.solar@test.com',
-      passwordHash,
-      role: 'vendor',
-      country: 'Senegal',
-      phone: '772222222',
-    },
-  });
-
   const clientUser = await prisma.user.create({
     data: {
       firstName: 'Awa',
@@ -64,28 +39,7 @@ async function main() {
     },
   });
 
-  // 2. Create Vendors
-  const vendor1 = await prisma.vendor.create({
-    data: {
-      storeName: 'SolarTech Diop',
-      description: 'Fournisseur de panneaux solaires premium depuis 5 ans.',
-      city: 'Dakar',
-      isVerified: true,
-      ownerId: vendorUser1.id,
-    },
-  });
-
-  const vendor2 = await prisma.vendor.create({
-    data: {
-      storeName: 'Energie Verte',
-      description: 'Batteries et onduleurs de qualité.',
-      city: 'Thiès',
-      isVerified: true,
-      ownerId: vendorUser2.id,
-    },
-  });
-
-  // 3. Create Products
+  // 2. Create Products (Administrator registers them directly)
   const product1 = await prisma.product.create({
     data: {
       name: 'Panneau Solaire Monocristallin 400W',
@@ -94,9 +48,8 @@ async function main() {
       price: 150000,
       wattage: 400,
       stock: 50,
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1612345/solar-panel.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=800&q=80',
       isApproved: true,
-      vendorId: vendor1.id,
       specs: [
         { name: 'Poids', value: '20kg' },
         { name: 'Dimensions', value: '1700x1000x35mm' }
@@ -112,9 +65,8 @@ async function main() {
       price: 250000,
       wattage: 2400, // 200Ah * 12V
       stock: 30,
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1612345/solar-battery.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&w=800&q=80',
       isApproved: true,
-      vendorId: vendor2.id,
       specs: [
         { name: 'Type', value: 'Gel Plomb-Carbone' },
         { name: 'Durée de vie', value: '5 ans' }
@@ -130,9 +82,8 @@ async function main() {
       price: 450000,
       wattage: 5000,
       stock: 15,
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1612345/solar-inverter.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1592833159155-c62df1b3562a?auto=format&fit=crop&w=800&q=80',
       isApproved: true,
-      vendorId: vendor1.id,
       specs: [
         { name: 'Tension', value: '48V DC' }
       ] as any,
@@ -148,14 +99,14 @@ async function main() {
       wattage: 2000,
       stock: 10,
       isApproved: true,
-      vendorId: vendor2.id,
+      imageUrl: 'https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&w=800&q=80',
       specs: [
         { name: 'Autonomie', value: '12 heures' }
       ] as any,
     },
   });
 
-  // 4. Create Reviews
+  // 3. Create Reviews
   await prisma.review.create({
     data: {
       productId: product1.id,
@@ -170,11 +121,11 @@ async function main() {
       productId: product2.id,
       authorId: admin.id,
       rating: 4,
-      comment: 'Bonne batterie. Livraison rapide par Energie Verte.',
+      comment: 'Bonne batterie. Livraison rapide.',
     },
   });
 
-  // 5. Create Orders
+  // 4. Create Orders
   await prisma.order.create({
     data: {
       customerId: clientUser.id,

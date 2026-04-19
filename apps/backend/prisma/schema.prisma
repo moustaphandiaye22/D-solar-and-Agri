@@ -9,7 +9,6 @@ datasource db {
 
 enum UserRole {
   client
-  vendor
   admin
 }
 
@@ -41,25 +40,10 @@ model User {
   isActive         Boolean   @default(true)
   orders           Order[]
   reviews          Review[]
-  vendorStores     Vendor[]
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 }
 
-model Vendor {
-  id          String    @id @default(uuid())
-  storeName   String
-  description String
-  city        String    @default("Dakar")
-  isVerified  Boolean   @default(true)
-  ownerId     String
-  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  products    Product[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@unique([ownerId])
-}
 
 model Product {
   id          String          @id @default(uuid())
@@ -71,9 +55,7 @@ model Product {
   stock       Int             @default(0)
   imageUrl    String?
   specs       Json            @default("[]")
-  isApproved  Boolean         @default(false)
-  vendorId    String?
-  vendor      Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  isApproved  Boolean         @default(true)
   reviews     Review[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt

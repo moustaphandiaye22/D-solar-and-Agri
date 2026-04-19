@@ -23,6 +23,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.getResponse()
         : { message: 'Internal server error' };
 
+    console.error('[Exception]', {
+      status,
+      path: request.url,
+      payload,
+    });
+
     response.status(status).json({
       statusCode: status,
       path: request.url,

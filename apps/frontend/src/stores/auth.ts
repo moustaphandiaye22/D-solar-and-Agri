@@ -4,7 +4,7 @@ import { api } from '../lib/axios';
 type AuthUser = {
   sub: string;
   email: string;
-  role: 'client' | 'vendor' | 'admin';
+  role: 'client' | 'admin';
   firstName?: string;
   lastName?: string;
   country?: string;
@@ -36,7 +36,7 @@ export const useAuthStore = defineStore('auth', {
       lastName: string;
       email: string;
       password: string;
-      role: 'client' | 'vendor';
+      role: 'client';
       country?: string;
       phone?: string;
     }) {
@@ -73,13 +73,21 @@ export const useAuthStore = defineStore('auth', {
       });
       this.persistSession(data);
     },
-    logout() {
-      this.user = null;
-      this.accessToken = '';
-      this.refreshToken = '';
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('authUser');
+    async logout() {
+      try {
+        if (this.accessToken && this.refreshToken) {
+          await api.post('/auth/logout', { refreshToken: this.refreshToken });
+        }
+      } catch { /* silently ignore network errors */ } finally {
+        this.user = null;
+        this.accessToken = '';
+        this.refreshToken = '';
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('authUser');
+        localStorage.removeItem('cart');
+        localStorage.removeItem('favorites');
+      }
     },
     persistSession(data: { user: AuthUser; accessToken: string; refreshToken: string }) {
       this.user = data.user;

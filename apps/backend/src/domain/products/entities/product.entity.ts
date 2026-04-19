@@ -14,7 +14,6 @@ export type ProductProps = {
   imageUrl?: string | null;
   specs: Record<string, unknown>[];
   isApproved: boolean;
-  vendorId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -30,7 +29,6 @@ export class ProductEntity extends AggregateRootBase {
   imageUrl: string | null;
   specs: Record<string, unknown>[];
   isApproved: boolean;
-  readonly vendorId: string | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -46,7 +44,6 @@ export class ProductEntity extends AggregateRootBase {
     this.imageUrl = props.imageUrl ?? null;
     this.specs = props.specs;
     this.isApproved = props.isApproved;
-    this.vendorId = props.vendorId ?? null;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }
@@ -59,7 +56,6 @@ export class ProductEntity extends AggregateRootBase {
     price: number,
     wattage: number,
     stock: number,
-    vendorId: string,
     imageUrl?: string,
     specs?: Record<string, unknown>[],
   ): ProductEntity {
@@ -73,8 +69,7 @@ export class ProductEntity extends AggregateRootBase {
       stock,
       imageUrl: imageUrl ?? null,
       specs: specs ?? [],
-      isApproved: false,
-      vendorId,
+      isApproved: true,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
@@ -83,7 +78,6 @@ export class ProductEntity extends AggregateRootBase {
       new ProductCreatedEvent(
         product.id,
         product.name,
-        product.vendorId!,
         product.price,
       ),
     );

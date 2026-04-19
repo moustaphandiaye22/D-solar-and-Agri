@@ -75,10 +75,6 @@ export class UserEntity extends AggregateRootBase {
     return this.role === 'admin';
   }
 
-  isVendor(): boolean {
-    return this.role === 'vendor';
-  }
-
   isClient(): boolean {
     return this.role === 'client';
   }

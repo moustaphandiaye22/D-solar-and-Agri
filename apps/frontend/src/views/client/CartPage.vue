@@ -1,119 +1,224 @@
 <template>
-  <div class="mx-auto max-w-4xl">
-    <!-- Back Button -->
-    <div class="mb-6">
-      <button @click="router.back()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-600">
-        <ArrowLeftIcon class="h-4 w-4" />
-        Retour
-      </button>
-    </div>
+  <div class="mx-auto max-w-4xl p-4 md:p-0">
+    <!-- Success / Professional Invoice View -->
+    <InvoiceModal 
+      v-if="orderSuccess && lastOrder" 
+      :show="orderSuccess" 
+      :order="lastOrder" 
+      @close="orderSuccess = false" 
+    />
 
-    <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <section class="rounded-3xl border border-slate-200 bg-white p-8">
-        <div class="flex items-center gap-2 mb-8">
-           <ShoppingCartIcon class="h-6 w-6 text-brand-600" />
-           <h1 class="font-display text-3xl font-extrabold text-slate-900">Panier</h1>
-        </div>
+    <!-- Main Cart View -->
+    <div v-else>
+      <!-- Back Button -->
+      <div class="mb-6">
+        <button @click="router.back()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-600">
+          <ArrowLeftIcon class="h-4 w-4" />
+          Retour
+        </button>
+      </div>
 
-        <div v-if="cart.items.length" class="space-y-4">
-          <div v-for="product in cart.items" :key="product.id" class="group flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:bg-white hover:shadow-md">
-            <div class="flex items-center gap-4">
-              <div class="h-16 w-16 rounded-xl bg-slate-200 flex items-center justify-center overflow-hidden">
-                <BoxIcon class="h-8 w-8 text-slate-400" />
-              </div>
-              <div>
-                <p class="font-bold text-slate-900">{{ product.name }}</p>
-                <div class="flex items-center gap-4 mt-1">
-                  <p class="text-xs font-bold text-slate-400">Quantité: {{ product.quantity }}</p>
-                  <p class="text-xs font-bold text-brand-600">{{ formatPrice(product.price) }} FCFA / unité</p>
+      <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
+        <section class="rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
+          <div class="flex items-center justify-between mb-10">
+             <div class="flex items-center gap-3">
+                <div class="h-12 w-12 rounded-2xl bg-brand-50 flex items-center justify-center">
+                  <ShoppingCartIcon class="h-6 w-6 text-brand-600" />
+                </div>
+                <h1 class="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Votre Panier</h1>
+             </div>
+             <button v-if="cart.items.length" @click="cart.clear()" class="text-xs font-bold text-slate-400 hover:text-rose-500 transition uppercase tracking-widest">Vider tout</button>
+          </div>
+
+          <div v-if="cart.items.length" class="space-y-6">
+            <div v-for="product in cart.items" :key="product.id" class="group relative flex flex-col sm:flex-row sm:items-center justify-between rounded-3xl border border-slate-100 bg-slate-50/50 p-6 transition hover:bg-white hover:shadow-xl hover:shadow-slate-200/50">
+              <div class="flex items-center gap-6">
+                <div class="h-24 w-24 rounded-2xl bg-white border border-slate-100 overflow-hidden shrink-0 shadow-sm">
+                  <img
+                    v-if="product.image"
+                    :src="product.image"
+                    :alt="product.name"
+                    class="h-full w-full object-cover transition group-hover:scale-110 duration-500"
+                    @error="(e) => { (e.target as HTMLImageElement).src='https://images.unsplash.com/photo-1509391366360-2e959784a276?w=200' }"
+                  />
+                  <div v-else class="h-full w-full flex items-center justify-center">
+                    <BoxIcon class="h-10 w-10 text-slate-200" />
+                  </div>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-600 transition">{{ product.name }}</h3>
+                  <div class="flex items-center gap-6 mt-2">
+                    <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-100">
+                      <button @click="cart.updateQuantity(product.id, product.quantity - 1)" class="text-slate-400 hover:text-brand-600 font-bold">-</button>
+                      <span class="text-sm font-black tabular-nums text-slate-700 min-w-[20px] text-center">{{ product.quantity }}</span>
+                      <button @click="cart.updateQuantity(product.id, product.quantity + 1)" class="text-slate-400 hover:text-brand-600 font-bold">+</button>
+                    </div>
+                    <p class="text-sm font-bold text-slate-400">{{ formatPrice(product.price) }} FCFA</p>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="flex flex-col items-end gap-2">
-              <span class="font-extrabold text-slate-900 text-base">{{ formatPrice(product.price * product.quantity) }} FCFA</span>
-              <button class="flex items-center gap-1 text-xs font-bold text-rose-500 opacity-0 group-hover:opacity-100 transition" @click="cart.remove(product.id)">
-                <Trash2Icon class="h-3.5 w-3.5" />
-                Retirer
-              </button>
+              <div class="mt-4 sm:mt-0 flex flex-col items-end gap-3">
+                <span class="font-black text-slate-900 text-xl tabular-nums">{{ formatPrice(product.price * product.quantity) }} FCFA</span>
+                <button class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500 hover:text-rose-600 transition uppercase tracking-widest" @click="cart.remove(product.id)">
+                  <Trash2Icon class="h-4 w-4" />
+                  Supprimer
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div v-else class="py-20 text-center">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 mb-4">
-               <PackageOpenIcon class="h-8 w-8 text-slate-300" />
+          <div v-else class="py-24 text-center">
+              <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-[2rem] bg-slate-50 mb-6 border border-slate-100 shadow-inner">
+                 <PackageOpenIcon class="h-12 w-12 text-slate-300" />
+              </div>
+              <h2 class="text-2xl font-bold text-slate-900 mb-2">Votre panier est vide</h2>
+              <p class="text-slate-500 font-medium mb-8">Il semble que vous n'ayez pas encore ajouté de solutions solaires.</p>
+              <RouterLink to="/products" class="px-8 py-4 bg-brand-600 text-white rounded-2xl font-bold shadow-lg shadow-brand-100 hover:bg-brand-700 transition inline-block">Découvrir le catalogue</RouterLink>
+          </div>
+        </section>
+
+        <!-- Checkout Sidebar -->
+        <aside class="space-y-6">
+          <div class="rounded-[2.5rem] bg-slate-900 p-8 text-white shadow-2xl shadow-slate-300 relative overflow-hidden">
+            <!-- Decorative light -->
+            <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-500/20 blur-3xl"></div>
+            
+            <div class="flex items-center gap-2 text-brand-400 mb-8 relative z-10">
+               <CreditCardIcon class="h-4 w-4" />
+               <p class="text-[10px] uppercase font-bold tracking-[0.4em]">Checkout</p>
             </div>
-            <p class="text-slate-500 font-medium">Votre panier est vide.</p>
-            <RouterLink to="/products" class="mt-4 inline-block text-sm font-bold text-brand-600 hover:underline">Découvrez nos solutions solaires</RouterLink>
-        </div>
-      </section>
+            
+            <div class="space-y-5 border-b border-slate-800 pb-8 mb-8 relative z-10">
+               <div class="flex justify-between text-sm">
+                  <span class="text-slate-400 font-medium">Sous-total</span>
+                  <span class="font-bold tabular-nums">{{ formatPrice(cart.total) }} FCFA</span>
+               </div>
+               <div class="flex justify-between text-sm">
+                  <span class="text-slate-400 font-medium">Livraison Express</span>
+                  <span class="text-emerald-400 font-bold uppercase text-[10px] tracking-widest">Offerte</span>
+               </div>
+               <div class="flex justify-between items-end pt-2">
+                  <p class="text-xs text-slate-500 font-bold uppercase tracking-widest">Total à payer</p>
+                  <p class="text-3xl font-black text-white tabular-nums">{{ formatPrice(cart.total) }} <span class="text-[10px] font-medium text-slate-500">XOF</span></p>
+               </div>
+            </div>
 
-      <aside class="h-fit rounded-3xl bg-slate-900 p-8 text-white shadow-xl">
-        <div class="flex items-center gap-2 text-brand-400 mb-6">
-           <CreditCardIcon class="h-4 w-4" />
-           <p class="text-[10px] uppercase font-bold tracking-[0.3em]">Résumé du paiement</p>
-        </div>
-        
-        <div class="space-y-4 border-b border-slate-800 pb-6 mb-6">
-           <div class="flex justify-between text-sm">
-              <span class="text-slate-400">Sous-total</span>
-              <span class="font-bold">{{ formatPrice(cart.total) }} FCFA</span>
-           </div>
-           <div class="flex justify-between text-sm">
-              <span class="text-slate-400">Livraison</span>
-              <span class="text-emerald-400 font-bold uppercase text-[10px] tracking-wider">Gratuite</span>
-           </div>
-        </div>
+            <!-- Shipping Address -->
+            <div class="mb-6 relative z-10">
+              <p class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-3">Adresse de livraison</p>
+              <div class="relative">
+                <MapPinIcon class="absolute left-3 top-3.5 h-4 w-4 text-slate-500" />
+                <textarea
+                  v-model="shippingAddress"
+                  placeholder="Ex: Rue 10, Point E, Dakar..."
+                  rows="2"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-800/50 pl-10 pr-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition resize-none placeholder:text-slate-600"
+                ></textarea>
+              </div>
+            </div>
 
-        <div class="mb-8">
-           <p class="text-xs text-slate-400 mb-1">Total TTC</p>
-           <p class="text-3xl font-extrabold text-white">{{ formatPrice(cart.total) }} <span class="text-xs font-medium text-slate-400">FCFA</span></p>
-        </div>
+            <!-- Payment Methods Selection -->
+            <div class="mb-10 space-y-4 relative z-10">
+              <p class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-4">Mode de paiement</p>
+              <div class="grid gap-3">
+                 <button 
+                    v-for="provider in paymentOptions" 
+                    :key="provider.code"
+                    @click="selectedProvider = provider.code"
+                    class="flex items-center justify-between rounded-2xl border px-4 py-4 transition-all duration-300"
+                    :class="selectedProvider === provider.code ? 'border-brand-500 bg-brand-500/10' : 'border-slate-800 bg-slate-800/30 hover:border-slate-700'"
+                 >
+                    <div class="flex items-center gap-3">
+                      <div class="h-8 w-8 rounded-lg bg-white flex items-center justify-center p-1 overflow-hidden">
+                        <img v-if="provider.image" :src="provider.image" class="h-full w-full object-contain" />
+                        <component v-else :is="provider.icon" class="h-full w-full text-slate-900" />
+                      </div>
+                      <span class="text-sm font-bold" :class="selectedProvider === provider.code ? 'text-white' : 'text-slate-400'">{{ provider.label }}</span>
+                    </div>
+                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors"
+                         :class="selectedProvider === provider.code ? 'border-brand-500 bg-brand-500' : 'border-slate-700'">
+                       <CheckIcon v-if="selectedProvider === provider.code" class="h-3 w-3 text-white stroke-[4]" />
+                    </div>
+                 </button>
+              </div>
 
-        <div class="mb-8 space-y-4">
-          <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Méthodes de paiement sécurisées</p>
-          <div class="flex flex-wrap gap-2">
-             <div v-for="provider in providers" :key="provider.code" 
-                  class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-800/50 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-700">
-                <CheckCircle2Icon class="h-3.5 w-3.5 text-emerald-500" />
-                {{ provider.label }}
+              <!-- Card Details Form (Conditional) -->
+              <Transition name="slide-fade">
+                <div v-if="selectedProvider === 'card'" class="mt-6 space-y-4 rounded-2xl bg-slate-800/50 p-6 border border-slate-700">
+                  <div class="space-y-1.5">
+                    <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Numéro de carte</label>
+                    <input v-model="cardDetails.number" type="text" placeholder="0000 0000 0000 0000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                      <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Expiration</label>
+                      <input v-model="cardDetails.expiry" type="text" placeholder="MM/YY" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
+                    </div>
+                    <div class="space-y-1.5">
+                      <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">CVV</label>
+                      <input v-model="cardDetails.cvv" type="text" placeholder="123" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Nom sur la carte</label>
+                    <input v-model="cardDetails.name" type="text" placeholder="MOUSTAPHA NDIAYE" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition uppercase" />
+                  </div>
+                </div>
+              </Transition>
+            </div>
+
+            <!-- Checkout error banner -->
+            <Transition name="slide-fade">
+              <div v-if="checkoutError" class="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3">
+                <AlertCircleIcon class="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <p class="text-xs font-semibold leading-snug text-rose-300">{{ checkoutError }}</p>
+              </div>
+            </Transition>
+
+            <button 
+              class="group relative flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-600 px-4 py-5 text-sm font-bold text-white transition-all duration-300 hover:bg-brand-500 hover:scale-[1.02] active:scale-95 disabled:opacity-30 disabled:hover:scale-100 shadow-xl shadow-brand-900/20" 
+              @click="checkout"
+              :disabled="!cart.items.length || processing || !selectedProvider"
+            >
+              <template v-if="processing">
+                <Loader2Icon class="h-5 w-5 animate-spin" />
+                Traitement sécurisé...
+              </template>
+              <template v-else>
+                <ShieldCheckIcon class="h-5 w-5 transition group-hover:scale-110" />
+                Payer {{ formatPrice(cart.total) }} FCFA
+              </template>
+            </button>
+            
+            <div class="mt-8 flex flex-col items-center gap-2">
+               <div class="flex items-center gap-2 text-slate-600">
+                  <ShieldIcon class="h-4 w-4" />
+                  <span class="text-[9px] font-bold uppercase tracking-widest">Transactions 100% Cryptées</span>
+               </div>
+               <p class="text-[8px] text-slate-700 text-center px-4 leading-relaxed">
+                 En confirmant, vous acceptez nos conditions générales de vente et de protection des données.
+               </p>
+            </div>
+          </div>
+
+          <!-- Help Card -->
+          <div class="rounded-[2.5rem] border border-slate-200 bg-white p-6 flex items-center gap-4">
+             <div class="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center shrink-0">
+                <PhoneIcon class="h-6 w-6 text-slate-400" />
+             </div>
+             <div>
+                <p class="text-xs font-bold text-slate-900">Besoin d'aide ?</p>
+                <p class="text-[10px] text-slate-500">Appelez le <span class="text-brand-600 font-bold">+221 33 000 00 00</span></p>
              </div>
           </div>
-        </div>
-
-        <button 
-          class="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 py-4 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-50" 
-          @click="checkout"
-          :disabled="!cart.items.length || processing"
-        >
-          <template v-if="processing">
-            <Loader2Icon class="h-5 w-5 animate-spin" />
-            Vérification en cours...
-          </template>
-          <template v-else>
-            <ShieldCheckIcon class="h-5 w-5" />
-            Confirmer la commande
-          </template>
-        </button>
-        
-        <p v-if="paymentReference" class="mt-6 flex items-center gap-2 rounded-xl bg-slate-800 p-3 text-xs font-bold text-brand-300">
-          <InfoIcon class="h-4 w-4 shrink-0" />
-          Référence : {{ paymentReference }}
-        </p>
-
-        <div class="mt-8 flex items-center justify-center gap-4 text-slate-500">
-           <div class="flex flex-col items-center">
-              <ShieldIcon class="h-5 w-5 mb-1" />
-              <span class="text-[8px] font-bold uppercase tracking-widest text-slate-600">100% Secure</span>
-           </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { 
   ArrowLeftIcon, 
@@ -122,58 +227,132 @@ import {
   BoxIcon, 
   PackageOpenIcon,
   CreditCardIcon,
-  CheckCircle2Icon,
   ShieldCheckIcon,
   ShieldIcon,
-  InfoIcon,
-  Loader2Icon
+  Loader2Icon,
+  CheckIcon,
+  PhoneIcon,
+  CreditCardIcon as CardIcon,
+  AlertCircleIcon,
+  MapPinIcon,
 } from 'lucide-vue-next';
 import { createOrder } from '../../services/orders';
 import { fetchPaymentProviders, initiatePayment } from '../../services/payments';
 import { useCartStore } from '../../stores/cart';
+import { useToastStore } from '../../stores/toast';
+import InvoiceModal from '../../components/InvoiceModal.vue';
 
-const cart = useCartStore();
+const cart   = useCartStore();
+const toast  = useToastStore();
 const router = useRouter();
 const processing = ref(false);
-const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
-const providers = ref<Array<{ code: string; label: string }>>([]);
+const checkoutError = ref('');
+const orderSuccess = ref(false);
+const lastOrder = ref<any>(null);
+const selectedProvider = ref('orange-money');
 const paymentReference = ref('');
+const cardDetails = reactive({
+  number: '',
+  expiry: '',
+  cvv: '',
+  name: '',
+});
+const shippingAddress = ref('');
+
+const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
+
+const paymentOptions = [
+  { 
+    code: 'orange-money', 
+    label: 'Orange Money', 
+    image: '/logos/orange.jpg' 
+  },
+  { 
+    code: 'wave', 
+    label: 'Wave', 
+    image: '/logos/wave.jpg' 
+  },
+  { code: 'card', label: 'Carte Bancaire', icon: CardIcon },
+];
 
 const checkout = async () => {
-  if (!cart.items.length) return;
+  if (!cart.items.length || !selectedProvider.value) return;
+  if (!shippingAddress.value.trim()) {
+    alert('Veuillez saisir votre adresse de livraison.');
+    return;
+  }
+  checkoutError.value = '';
   processing.value = true;
   try {
+    // 1. Create Order
     const order = await createOrder({
       items: cart.items.map((item) => ({
         productId: item.id,
         quantity: item.quantity,
       })),
-      paymentMethod: 'orange-money', // Simplified for demo
-      shippingAddress: 'Adresse de livraison à définir',
+      paymentMethod: selectedProvider.value,
+      shippingAddress: shippingAddress.value,
     });
-    const payment = await initiatePayment({
-      provider: 'orange-money',
+
+    // 2. Initiate Payment (Simulated for this flow)
+    await initiatePayment({
+      provider: selectedProvider.value,
       amount: Number(order.totalAmount),
       currency: 'XOF',
       items: cart.items.map((item) => ({ name: item.name, quantity: item.quantity })),
       orderId: order.id,
     });
-    paymentReference.value = payment.paymentReference;
+
+    // 3. Success State
+    lastOrder.value = order;
+    orderSuccess.value = true;
     cart.clear();
-    // Redirect or show success
+    
+    // Smooth scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err: any) {
+    const msg = err?.response?.data?.message ?? 'Une erreur est survenue lors de la validation. Veuillez réessayer.';
+    checkoutError.value = Array.isArray(msg) ? msg.join(' · ') : msg;
+    toast.error(checkoutError.value);
   } finally {
     processing.value = false;
   }
 };
 
+const printReceipt = () => {
+  window.print();
+};
+
 onMounted(async () => {
-  try {
-    providers.value = await fetchPaymentProviders();
-  } catch {
-    providers.value = [
-      { code: 'orange-money', label: 'Orange Money' },
-      { code: 'wave', label: 'Wave' }
-    ];
-  }
+  // Logic if needed
 });
 </script>
+
+<style scoped>
+@media print {
+  button, aside, .back-button, .no-print {
+    display: none !important;
+  }
+  .invoice-card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  body {
+    background: white !important;
+  }
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s ease-out;
+}
+.slide-fade-leave-active {
+  transition: all 0.2s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.slide-fade-enter-from,
+.slide-fade-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
+</style>

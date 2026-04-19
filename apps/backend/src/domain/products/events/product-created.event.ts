@@ -7,7 +7,6 @@ export class ProductCreatedEvent implements IDomainEvent {
   constructor(
     readonly aggregateId: string,
     readonly name: string,
-    readonly vendorId: string,
     readonly price: number,
   ) {}
 }

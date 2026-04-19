@@ -2,36 +2,50 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '../views/public/HomePage.vue';
 import ProductListPage from '../views/public/ProductListPage.vue';
 import ProductDetailPage from '../views/public/ProductDetailPage.vue';
-import VendorStorePage from '../views/public/VendorStorePage.vue';
 import LoginPage from '../views/public/LoginPage.vue';
 import RegisterPage from '../views/public/RegisterPage.vue';
 import ContactPage from '../views/public/ContactPage.vue';
+import NotFoundPage from '../views/public/NotFoundPage.vue';
 import UserDashboardPage from '../views/client/UserDashboardPage.vue';
 import CartPage from '../views/client/CartPage.vue';
 import OrdersHistoryPage from '../views/client/OrdersHistoryPage.vue';
 import ProfilePage from '../views/client/ProfilePage.vue';
-import SellerDashboardPage from '../views/vendor/SellerDashboardPage.vue';
 import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue';
+import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
+import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
+import FavoritesPage from '../views/client/FavoritesPage.vue';
 
 const routes = [
+  // Public
   { path: '/', component: HomePage },
   { path: '/products', component: ProductListPage },
   { path: '/products/:id', component: ProductDetailPage },
-  { path: '/vendors/:id', component: VendorStorePage },
+  { path: '/contact', component: ContactPage },
+
+  // Auth
   { path: '/login', component: LoginPage, meta: { guestOnly: true } },
   { path: '/register', component: RegisterPage, meta: { guestOnly: true } },
-  { path: '/contact', component: ContactPage },
+
+  // Client (protected)
   { path: '/dashboard', component: UserDashboardPage, meta: { requiresAuth: true } },
   { path: '/cart', component: CartPage, meta: { requiresAuth: true } },
   { path: '/orders', component: OrdersHistoryPage, meta: { requiresAuth: true } },
   { path: '/profile', component: ProfilePage, meta: { requiresAuth: true } },
-  { path: '/seller', component: SellerDashboardPage, meta: { requiresAuth: true, roles: ['vendor', 'admin'] } },
+  { path: '/favorites', component: FavoritesPage, meta: { requiresAuth: true } },
+
+  // Admin (protected + role)
   { path: '/admin', component: AdminDashboardPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/orders', component: AdminOrdersPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/users', component: AdminUsersPage, meta: { requiresAuth: true, roles: ['admin'] } },
+
+  // 404 — must be last
+  { path: '/:pathMatch(.*)*', component: NotFoundPage },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior: () => ({ top: 0, behavior: 'smooth' }),
 });
 
 router.beforeEach((to) => {
@@ -46,7 +60,7 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.guestOnly && accessToken) {
-    return '/dashboard';
+    return user?.role === 'admin' ? '/admin' : '/dashboard';
   }
 
   if (roles && user?.role && !roles.includes(user.role)) {

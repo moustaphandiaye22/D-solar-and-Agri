@@ -5,6 +5,7 @@ export type CartItem = {
   name: string;
   price: number;
   quantity: number;
+  image?: string;
 };
 
 export const useCartStore = defineStore('cart', {
@@ -29,6 +30,13 @@ export const useCartStore = defineStore('cart', {
     remove(id: string) {
       this.items = this.items.filter((item) => item.id !== id);
       this.persist();
+    },
+    updateQuantity(id: string, quantity: number) {
+      const item = this.items.find((i) => i.id === id);
+      if (item) {
+        item.quantity = Math.max(1, quantity);
+        this.persist();
+      }
     },
     clear() {
       this.items = [];

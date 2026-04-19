@@ -1,44 +1,111 @@
+/* ─── Fonts ───────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Base ────────────────────────────────────────────────── */
 :root {
-  color: #0f172a;
-  background-color: #f5f4f0;
+  --color-brand:   #15a46d;
+  --color-brand-d: #0f8c5c;
+  --color-ink:     #0f172a;
+  --color-sand:    #f5f4f0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
-  background-color: #f5f4f0;
+  background-color: var(--color-sand);
+  color: var(--color-ink);
 }
 
 #app {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
+/* ─── Custom Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ─── Focus ring ─────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ─── Reusable utilities ─────────────────────────────────── */
 .glass-card {
   background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-/* Dropdown animation */
-.dropdown-enter-active,
-.dropdown-leave-active {
+.section-label {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-brand-d);
+}
+
+/* ─── Transitions ────────────────────────────────────────── */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+.dropdown-enter-active, .dropdown-leave-active {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
-.dropdown-enter-from,
-.dropdown-leave-to {
+.dropdown-enter-from, .dropdown-leave-to {
   opacity: 0;
   transform: translateY(-6px);
 }
 
-/* Fade page transition */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+.mobile-nav-enter-active, .mobile-nav-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.fade-enter-from,
-.fade-leave-to {
+.mobile-nav-enter-from, .mobile-nav-leave-to {
   opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* ─── Input base ─────────────────────────────────────────── */
+.input-base {
+  @apply w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none 
+         transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100;
+}
+
+/* ─── Button variants ────────────────────────────────────── */
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 
+         text-sm font-bold text-white transition hover:bg-brand-700 active:scale-[0.98]
+         disabled:opacity-60 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 
+         bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition 
+         hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98];
 }

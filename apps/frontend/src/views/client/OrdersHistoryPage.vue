@@ -50,7 +50,7 @@
                 <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Montant total</p>
                 <p class="text-xl font-extrabold text-slate-900">{{ formatPrice(order.totalAmount) }} <span class="text-xs font-semibold text-slate-500">FCFA</span></p>
               </div>
-              <button class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:bg-slate-50">
+              <button @click="openInvoice(order)" class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:bg-slate-50">
                  <FileTextIcon class="h-3.5 w-3.5 text-slate-400" />
                  Détails de facture
               </button>
@@ -58,6 +58,13 @@
           </div>
         </div>
       </div>
+
+      <InvoiceModal 
+        v-if="selectedOrder" 
+        :show="isModalOpen" 
+        :order="selectedOrder" 
+        @close="closeModal" 
+      />
 
       <div v-else class="py-20 text-center">
           <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-50 mb-6 border border-dashed border-slate-200">
@@ -85,10 +92,25 @@ import {
   PackageSearchIcon 
 } from 'lucide-vue-next';
 import { fetchMyOrders } from '../../services/orders';
+import InvoiceModal from '../../components/InvoiceModal.vue';
 
 const router = useRouter();
 const orders = ref<Array<any>>([]);
 const loading = ref(false);
+const isModalOpen = ref(false);
+const selectedOrder = ref<any>(null);
+
+const openInvoice = (order: any) => {
+  selectedOrder.value = order;
+  isModalOpen.value = true;
+};
+
+const closeModal = () => {
+  isModalOpen.value = false;
+  setTimeout(() => {
+    selectedOrder.value = null;
+  }, 300);
+};
 
 const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
 const formatDate = (dateStr: string) => {

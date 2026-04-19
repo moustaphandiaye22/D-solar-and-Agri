@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen text-slate-900 flex flex-col">
     <AppNavbar />
-    
-    <main class="flex-1 mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+
+    <main class="flex-1 mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
       <RouterView v-slot="{ Component }">
         <Transition name="fade" mode="out-in">
           <component :is="Component" />
@@ -12,64 +12,118 @@
 
     <AppFooter v-if="showFooter" />
 
-    <!-- Global Notifications -->
-    <div class="fixed bottom-6 right-6 z-[60] flex flex-col gap-3">
-      <TransitionGroup name="dropdown">
-        <div v-for="toast in toasts" :key="toast.id" 
-             class="flex items-center gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-white shadow-2xl ring-1 ring-white/10">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500">
-             <ShoppingCartIcon class="h-4 w-4 text-white" />
+    <!-- ── Global Toast Stack ───────────────────────────────── -->
+    <Teleport to="body">
+      <div class="fixed bottom-6 right-6 z-[100] flex flex-col-reverse gap-3 pointer-events-none">
+        <TransitionGroup name="toast">
+          <div
+            v-for="toast in toastStore.toasts"
+            :key="toast.id"
+            class="pointer-events-auto flex items-start gap-3.5 rounded-2xl border px-4 py-4 shadow-2xl min-w-[300px] max-w-[400px]"
+            :class="toastStyle(toast.type).wrapper"
+          >
+            <!-- Icon -->
+            <div
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+              :class="toastStyle(toast.type).iconBg"
+            >
+              <component :is="toastStyle(toast.type).icon" class="h-4 w-4" :class="toastStyle(toast.type).iconColor" />
+            </div>
+
+            <!-- Message -->
+            <p class="flex-1 self-center text-sm font-semibold leading-snug" :class="toastStyle(toast.type).text">
+              {{ toast.message }}
+            </p>
+
+            <!-- Close -->
+            <button
+              @click="toastStore.remove(toast.id)"
+              class="shrink-0 text-slate-400 transition hover:text-slate-700"
+            >
+              <XIcon class="h-4 w-4" />
+            </button>
           </div>
-          <div class="pr-2">
-            <p class="text-xs font-bold">{{ toast.title }}</p>
-            <p class="text-[10px] text-slate-400 font-medium">{{ toast.message }}</p>
-          </div>
-          <button @click="removeToast(toast.id)" class="text-slate-500 hover:text-white transition">
-            <XIcon class="h-4 w-4" />
-          </button>
-        </div>
-      </TransitionGroup>
-    </div>
+        </TransitionGroup>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
-import { ShoppingCartIcon, XIcon } from 'lucide-vue-next';
+import {
+  XIcon,
+  CheckCircle2Icon,
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  InfoIcon,
+} from 'lucide-vue-next';
 import AppNavbar from './components/AppNavbar.vue';
 import AppFooter from './components/AppFooter.vue';
 import { useCartStore } from './stores/cart';
+import { useToastStore } from './stores/toast';
+import type { ToastType } from './stores/toast';
 
-const route = useRoute();
-const cart = useCartStore();
-const toasts = ref<Array<{ id: number; title: string, message: string }>>([]);
+const route       = useRoute();
+const cart        = useCartStore();
+const toastStore  = useToastStore();
 
-const showFooter = computed(() => {
-  return !['/login', '/register'].includes(route.path);
-});
+const showFooter = computed(() => !['/login', '/register'].includes(route.path));
 
-const removeToast = (id: number) => {
-  toasts.value = toasts.value.filter(t => t.id !== id);
-};
+// Notify on cart additions
+watch(
+  () => cart.items.length,
+  (newVal, oldVal) => {
+    if (newVal > oldVal) {
+      const item = cart.items[cart.items.length - 1];
+      toastStore.success(`« ${item.name} » ajouté au panier.`);
+    }
+  },
+);
 
-// Listen to cart additions for notification
-// In a real app we'd use a bus or a store action, but for now we can watch cart length
-watch(() => cart.items.length, (newVal, oldVal) => {
-  if (newVal > oldVal) {
-    const newItem = cart.items[cart.items.length - 1];
-    const id = Date.now();
-    toasts.value.push({
-      id,
-      title: 'Panier mis à jour',
-      message: `${newItem.name} ajouté au panier.`
-    });
-    setTimeout(() => removeToast(id), 4000);
-  }
-});
+// ── Toast style map ──────────────────────────────────────────
+const toastStyle = (type: ToastType) =>
+  ({
+    success: {
+      wrapper:   'bg-white border-emerald-100',
+      iconBg:    'bg-emerald-50',
+      icon:       CheckCircle2Icon,
+      iconColor: 'text-emerald-600',
+      text:      'text-slate-800',
+    },
+    error: {
+      wrapper:   'bg-white border-rose-100',
+      iconBg:    'bg-rose-50',
+      icon:       AlertCircleIcon,
+      iconColor: 'text-rose-600',
+      text:      'text-slate-800',
+    },
+    warning: {
+      wrapper:   'bg-white border-amber-100',
+      iconBg:    'bg-amber-50',
+      icon:       AlertTriangleIcon,
+      iconColor: 'text-amber-600',
+      text:      'text-slate-800',
+    },
+    info: {
+      wrapper:   'bg-white border-blue-100',
+      iconBg:    'bg-blue-50',
+      icon:       InfoIcon,
+      iconColor: 'text-blue-600',
+      text:      'text-slate-800',
+    },
+  }[type]);
 </script>
 
 <style>
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-from,  .fade-leave-to      { opacity: 0; }
+
+/* Toast enter/leave */
+.toast-enter-active { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.toast-leave-active { transition: all 0.2s ease-in; }
+.toast-enter-from   { opacity: 0; transform: translateX(24px) scale(0.95); }
+.toast-leave-to     { opacity: 0; transform: translateX(24px) scale(0.95); }
+.toast-move         { transition: transform 0.3s ease; }
 </style>

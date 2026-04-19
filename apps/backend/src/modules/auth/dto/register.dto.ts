@@ -16,8 +16,8 @@ export class RegisterDto {
   password!: string;
 
   @IsOptional()
-  @IsIn([UserRole.CLIENT, UserRole.VENDOR])
-  role?: UserRole.CLIENT | UserRole.VENDOR;
+  @IsIn([UserRole.CLIENT])
+  role?: UserRole.CLIENT;
 
   @IsOptional()
   @IsString()
