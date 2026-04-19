@@ -1,0 +1,74 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  # -------------------------------------------
+  # 1. CONTINUOUS INTEGRATION (Build & Test)
+  # -------------------------------------------
+  build-and-verify:
+    name: Build & Verify (Front & Back)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout du code
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: 📦 Installation des dépendances globales
+        run: npm install
+
+      # --- BACKEND ---
+      - name: 🗄️ Génération de Prisma (Backend)
+        working-directory: ./apps/backend
+        run: npx prisma generate
+
+      - name: 🔨 Compilation du Backend
+        working-directory: ./apps/backend
+        run: npm run build
+
+      # --- FRONTEND ---
+      - name: 🎨 Compilation du Frontend
+        working-directory: ./apps/frontend
+        run: npm run build
+
+
+  # -------------------------------------------
+  # 2. CONTINUOUS DEPLOYMENT (Déploiement)
+  # -------------------------------------------
+  deploy:
+    name: Déploiement (Render & Vercel)
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    # On déploie uniquement si on push sur la branche principale
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    steps:
+      - name: 🚀 Déploiement Backend (Render)
+        # Render permet de déclencher un déploiement via un Webhook (Deploy Hook)
+        # Ajoutez RENDER_DEPLOY_HOOK dans les secrets de votre repo GitHub (Settings > Secrets and variables > Actions)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "⚠️ Le secret RENDER_DEPLOY_HOOK n'est pas défini. Le déploiement backend automatique est ignoré."
+            echo "👉 Si vous avez lié Render directement à GitHub, le déploiement se fera automatiquement côté Render."
+          else
+            echo "Déclenchement du déploiement Render..."
+            curl -X POST $DEPLOY_HOOK
+          fi
+
+      - name: 🌐 Déploiement Frontend (Vercel)
+        run: |
+          echo "✅ Vercel est nativement intégré à GitHub."
+          echo "Dès que ce code est poussé sur la branche main, Vercel lance automatiquement son propre build."
+          echo "Aucune action spécifique n'est requise ici, tant que le projet est relié sur le dashboard Vercel."
