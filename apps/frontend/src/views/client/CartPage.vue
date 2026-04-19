@@ -278,7 +278,7 @@ const paymentOptions = [
 const checkout = async () => {
   if (!cart.items.length || !selectedProvider.value) return;
   if (!shippingAddress.value.trim()) {
-    alert('Veuillez saisir votre adresse de livraison.');
+    toast.error('Veuillez saisir votre adresse de livraison.');
     return;
   }
   checkoutError.value = '';
