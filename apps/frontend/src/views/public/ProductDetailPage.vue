@@ -223,7 +223,6 @@ import {
   InfoIcon, SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
   Loader2Icon
 } from 'lucide-vue-next';
-import { featuredProducts } from '../../data/mock';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';
 import { useCartStore } from '../../stores/cart';
@@ -238,7 +237,7 @@ const favorites = useFavoritesStore();
 const auth = useAuthStore();
 const toast = useToastStore();
 
-const productState = ref<any>(featuredProducts[0]);
+const productState = ref<any>({});
 const reviews = ref<any[]>([]);
 const submittingReview = ref(false);
 const reviewError = ref('');
@@ -332,11 +331,14 @@ onMounted(async () => {
         stock: Number(data.stock ?? 0),
         image: data.imageUrl ?? null,
       };
+    } else {
+      router.push('/404');
+      return;
     }
     const reviewsData = await fetchReviewsByProduct(id);
     reviews.value = Array.isArray(reviewsData) ? reviewsData : (reviewsData?.data ?? []);
   } catch {
-    // fallback handled
+    router.push('/404');
   }
 });
 </script>

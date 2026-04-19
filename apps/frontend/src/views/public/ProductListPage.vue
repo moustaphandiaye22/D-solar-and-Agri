@@ -219,7 +219,6 @@ import {
 } from 'lucide-vue-next';
 import ProductCard from '../../components/ProductCard.vue';
 import FilterPanel from '../../components/FilterPanel.vue';
-import { featuredProducts } from '../../data/mock';
 import { fetchProducts } from '../../services/products';
 import { useCartStore } from '../../stores/cart';
 import { useToastStore } from '../../stores/toast';
@@ -310,12 +309,12 @@ const loadProducts = async () => {
         totalPages: respMeta?.totalPages ?? 1,
       };
     } else {
-      products.value = featuredProducts;
-      meta.value = { total: featuredProducts.length, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
+      products.value = [];
+      meta.value = { total: 0, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
     }
   } catch {
-    products.value = featuredProducts;
-    meta.value = { total: featuredProducts.length, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
+    products.value = [];
+    meta.value = { total: 0, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
   } finally {
     loading.value = false;
   }
