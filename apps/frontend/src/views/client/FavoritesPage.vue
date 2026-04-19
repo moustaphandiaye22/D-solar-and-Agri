@@ -122,7 +122,7 @@ const toast = useToastStore();
 const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v);
 
 const addToCart = (item: any) => {
-  cart.add({ id: item.id, name: item.name, price: item.price, image: item.image });
+  cart.add({ id: item.id, name: item.name, price: item.price, image: item.image, quantity: 1 });
   toast.success(`${item.name} ajouté au panier !`);
 };
 </script>

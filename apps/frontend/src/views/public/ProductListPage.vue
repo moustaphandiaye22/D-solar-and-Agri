@@ -335,7 +335,7 @@ const resetFilters = () => {
 };
 
 const addToCart = (product: any) => {
-  cart.add({ id: product.id, name: product.name, price: product.price, image: product.image });
+  cart.add({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 });
   toast.success(`${product.name} ajouté au panier !`);
 };
 

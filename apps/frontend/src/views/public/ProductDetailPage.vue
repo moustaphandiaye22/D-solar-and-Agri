@@ -269,6 +269,7 @@ const addToCart = () => {
     name: product.value.name,
     price: product.value.price,
     image: product.value.image,
+    quantity: 1
   });
   toast.success(`${product.value.name} ajouté au panier !`);
 };

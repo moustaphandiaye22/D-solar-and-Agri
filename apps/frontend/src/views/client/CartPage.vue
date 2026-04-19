@@ -296,7 +296,7 @@ const checkout = async () => {
 
     // 2. Initiate Payment (Simulated for this flow)
     await initiatePayment({
-      provider: selectedProvider.value,
+      provider: selectedProvider.value as any,
       amount: Number(order.totalAmount),
       currency: 'XOF',
       items: cart.items.map((item) => ({ name: item.name, quantity: item.quantity })),
