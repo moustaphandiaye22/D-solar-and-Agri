@@ -116,11 +116,11 @@
       </div>
     </section>
 
-    <!-- ── Pourquoi SolarMarket ───────────────────────────── -->
+    <!-- ── Pourquoi Velox Energie ───────────────────────────── -->
     <section class="rounded-4xl border border-slate-200 bg-white p-8 shadow-card sm:p-12">
       <SectionHeader
         eyebrow="Avantages"
-        title="Pourquoi choisir SolarMarket ?"
+        title="Pourquoi choisir Velox Energie ?"
         description="Une plateforme pensée pour les réalités africaines — fiable, simple et sécurisée."
       />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

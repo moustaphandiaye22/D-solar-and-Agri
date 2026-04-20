@@ -108,6 +108,49 @@
       </div>
     </div>
 
+    <!-- PDF Documentation Section -->
+    <section class="mt-10 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
+            <FileTextIcon class="h-5 w-5 text-brand-600" />
+          </div>
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-slate-900">Documentation technique</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Kit solaire 10 KW — fiche technique complète</p>
+          </div>
+        </div>
+        <a
+          href="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
+          download
+          class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100"
+        >
+          <DownloadIcon class="h-4 w-4" />
+          Télécharger le PDF
+        </a>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-slate-100">
+        <iframe
+          src="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
+          class="h-[520px] w-full"
+          title="Documentation technique Kit Solaire 10 KW"
+        >
+          <div class="flex flex-col items-center justify-center py-12 text-center">
+            <FileTextIcon class="h-10 w-10 text-slate-300 mb-3" />
+            <p class="text-sm font-semibold text-slate-500">Votre navigateur ne supporte pas l'affichage du PDF.</p>
+            <a
+              href="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
+              download
+              class="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+            >
+              <DownloadIcon class="h-4 w-4" />
+              Télécharger le PDF
+            </a>
+          </div>
+        </iframe>
+      </div>
+    </section>
+
     <!-- Reviews Section -->
     <section class="mt-16 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
       <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
@@ -221,7 +264,7 @@ import {
   ArrowLeftIcon, ZapIcon, BanknoteIcon, ShieldCheckIcon,
   CheckIcon, ShoppingCartIcon, HeartIcon, StarIcon,
   InfoIcon, SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
-  Loader2Icon
+  Loader2Icon, FileTextIcon, DownloadIcon
 } from 'lucide-vue-next';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';

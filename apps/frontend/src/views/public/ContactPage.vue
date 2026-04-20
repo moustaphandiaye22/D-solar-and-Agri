@@ -161,22 +161,32 @@
             </div>
           </div>
 
-          <!-- Map placeholder -->
+          <!-- Map -->
           <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <div class="flex h-44 items-center justify-center bg-slate-100">
-              <div class="text-center">
-                <MapPinIcon class="mx-auto h-8 w-8 text-slate-400" />
-                <p class="mt-2 text-sm font-medium text-slate-500">Plateau, Dakar, Sénégal</p>
+            <div class="relative">
+              <iframe
+                src="https://www.openstreetmap.org/export/embed.html?bbox=-17.4562%2C14.6728%2C-17.3762%2C14.7128&layer=mapnik&marker=14.6928%2C-17.4362"
+                class="h-56 w-full border-0"
+                title="Localisation Velox Energie — Dakar, Sénégal"
+                loading="lazy"
+                allowfullscreen
+              ></iframe>
+              <!-- Pin label overlay -->
+              <div class="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">
+                <MapPinIcon class="h-4 w-4 shrink-0 text-brand-600" />
+                <span class="text-xs font-bold text-slate-800">Plateau, Dakar, Sénégal</span>
               </div>
             </div>
-            <div class="border-t border-slate-100 px-5 py-3">
+            <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+              <p class="text-xs text-slate-400">Avenue Léopold S. Senghor, Dakar</p>
               <a
-                href="https://maps.google.com"
+                href="https://www.google.com/maps/search/Plateau+Avenue+Léopold+Sédar+Senghor+Dakar+Sénégal"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
               >
                 <ExternalLinkIcon class="h-3.5 w-3.5" />
-                Voir sur Google Maps
+                Ouvrir dans Maps
               </a>
             </div>
           </div>
@@ -230,6 +240,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
+import { submitContactForm } from '../../services/contact';
 import {
   MessageSquareIcon,
   UserIcon,
@@ -262,12 +273,22 @@ const form = reactive({
 
 const submitForm = async () => {
   sending.value = true;
-  // Simulate API call
-  await new Promise((r) => setTimeout(r, 1200));
-  sending.value = false;
-  successMsg.value = 'Votre message a été envoyé avec succès ! Nous vous répondrons sous 24h.';
-  Object.assign(form, { firstName: '', lastName: '', email: '', phone: '', subject: '', message: '' });
-  setTimeout(() => { successMsg.value = ''; }, 5000);
+  try {
+    await submitContactForm({
+      name: `${form.firstName} ${form.lastName}`,
+      email: form.email,
+      subject: form.subject || 'Contact Request',
+      message: form.message,
+    });
+    successMsg.value = 'Votre message a été envoyé avec succès ! Nous vous répondrons sous 24h.';
+    Object.assign(form, { firstName: '', lastName: '', email: '', phone: '', subject: '', message: '' });
+    setTimeout(() => { successMsg.value = ''; }, 5000);
+  } catch (error) {
+    console.error('Failed to send message:', error);
+    alert('Une erreur est survenue lors de l\'envoi du message. Veuillez réessayer.');
+  } finally {
+    sending.value = false;
+  }
 };
 
 const contactInfos = [
