@@ -1,116 +1,98 @@
 # ☀️ SolarMarket - Plateforme E-Commerce d'Équipements Solaires
 
-Bienvenue sur la documentation complète de **SolarMarket**, une solution moderne de commerce électronique spécialisée dans la vente d'équipements solaires (panneaux, batteries, onduleurs, kits complets). L'application propose une expérience utilisateur premium, conçue avec les technologies web les plus récentes.
+Bienvenue sur la documentation de **Velox energy**, une solution full-stack moderne de commerce électronique spécialisée dans la transition énergétique. Nous proposons une plateforme complète pour la vente d'équipements solaires (panneaux, batteries, onduleurs, kits) avec une expérience utilisateur fluide et une administration robuste.
 
 ---
 
-## 🎯 Fonctionnalités Principales
+## 💎 Fonctionnalités Clés
 
-### Pour les Clients
-- **Catalogue Dynamique :** Vue grille ou liste, filtrage avancé (prix, puissance, catégorie), barre de recherche plein texte et gestion des erreurs de chargement.
-- **Panier et Caisse (Checkout) :** Gestion des quantités, calcul des totaux, intégration de multiples moyens de paiement (Orange Money, Wave, Carte Bancaire).
-- **Liste de Souhaits (Favoris) :** Ajout de produits en favoris, sauvegardés localement.
-- **Compte & Profil :** Espace personnel avec mise à jour du profil, vue sur l'historique des commandes, et factures.
-- **Système d'Avis :** Évaluation des produits (étoiles et commentaires) visible par la communauté.
-- **Calculateur Solaire :** Outil interactif permettant au client d'estimer ses besoins électriques et de se voir recommander des produits.
+### 👤 Espace Client
+- **Catalogue Intelligent :** Recherche plein texte, filtrage par puissance (Wattage), catégorie et prix.
+- **Expérience Achat :** Panier dynamique avec persistance, système de favoris (Wishlist) et checkout sécurisé.
+- **Paiements Multiples :** Intégration de solutions locales et internationales (Orange Money, Wave, Carte Bancaire).
+- **Interactivité :** 
+  - **Calculateur Solaire :** Estimez vos besoins énergétiques et obtenez des recommandations personnalisées.
+  - **Avis & Notes :** Système de feedback communautaire pour chaque produit.
+  - **Formulaire de Contact :** Support client intégré avec validation en temps réel et stockage en base de données.
+- **Profil Utilisateur :** Historique complet des commandes, gestion des informations personnelles et téléchargement de factures.
 
-### Pour l'Administrateur
-- **Console Centralisée :** Un tableau de bord unique (`/admin`) réunissant l'inventaire, les commandes et les utilisateurs.
-- **Gestion de l'Inventaire :** Création, modification, suppression de produits, avec upload d'images vers Cloudinary via le backend.
-- **Gestion des Commandes :** Vue détaillée d'une commande (produits, montants, adresses) et changement de son statut (En attente, Payée, Expédiée, Livrée).
-- **Gestion des Utilisateurs :** Vue sur tous les inscrits (clients et autres administrateurs).
+### 🔐 Console Administrateur (`/admin`)
+- **Dashboard Analytique :** Vue d'ensemble des revenus, du nombre de commandes et de la croissance des utilisateurs.
+- **Gestion de l'Inventaire :** CRUD complet des produits avec upload d'images optimisé via Cloudinary.
+- **Suivi des Commandes :** Gestion fine du cycle de vie des commandes (En attente, Payée, Expédiée, Livrée, Annulée).
+- **Gestion des Utilisateurs :** Contrôle des accès et visibilité sur la base client.
 
 ---
 
 ## 🛠️ Stack Technique
 
-### Frontend (Application Client)
+### Frontend (Application SPA)
 - **Framework :** Vue 3 (Composition API) + Vite
-- **Routage :** Vue Router (protégé par navigation guards)
-- **Gestion d'État :** Pinia
-- **Stylisation :** Tailwind CSS + Lucide Icons (SVG)
-- **Requêtes HTTP :** Axios (intercepteurs pour gestion des JWT)
-- **Localisation :** `apps/frontend`
+- **State Management :** Pinia
+- **Styling :** Tailwind CSS + Lucide Icons
+- **Routage :** Vue Router (avec Guards de protection)
+- **HTTP :** Axios (Gestion des intercepteurs JWT)
 
-### Backend (API REST)
+### Backend (Architecture API)
 - **Framework :** NestJS (TypeScript)
-- **Base de données :** PostgreSQL
-- **ORM :** Prisma
-- **Authentification :** JWT (Access Tokens, Refresh Tokens) et Guards
-- **Stockage Médias :** Cloudinary
-- **Localisation :** `apps/backend`
+- **Base de Données :** PostgreSQL (via Prisma ORM)
+- **Sécurité :** Authentification JWT (Access & Refresh Tokens), Bcrypt pour le hachage.
+- **Stockage Médias :** Intégration Cloudinary API.
 
 ---
 
-## 🚀 Guide de Déploiement
+## 🌐 Déploiement & CI/CD
 
-Le code est **100% prêt pour la production**. Voici les instructions pour déployer l'architecture séparément :
+Le projet est entièrement automatisé pour la production.
 
-### 1. Déploiement du Backend sur Render (render.com)
-1. Créez un **Web Service** sur Render.
-2. Reliez votre dépôt GitHub.
-3. Configurez les paramètres suivants :
-   - **Root Directory :** `apps/backend`
-   - **Environment :** `Node`
-   - **Build Command :** `npm install && npm run prisma:generate && npm run build`
-   - **Start Command :** `npm run start`
-4. Ajoutez vos **Variables d'Environnement** (`.env`) dans l'interface Render :
-   - `DATABASE_URL` (Votre base PostgreSQL, par exemple Neon)
-   - `JWT_SECRET`, `JWT_REFRESH_SECRET`
-   - `FRONTEND_URL` (L'URL que vous obtiendrez sur Vercel, ex: `https://solarmarket.vercel.app`)
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-5. Sauvegardez et laissez Render déployer votre API !
+### Pipeline CI/CD (`.github/workflows/ci.yml`)
+- **Validation :** Build automatique du Frontend et du Backend à chaque commit.
+- **Déploiement Backend :** Hébergé sur **Render** (synchronisé avec la branche `main`).
+- **Déploiement Frontend :** Hébergé sur **Vercel** (optimisé pour Vue.js).
 
-### 2. Déploiement du Frontend sur Vercel (vercel.com)
-*(Note : un fichier `vercel.json` a été inclus pour rediriger les requêtes vers `index.html` pour le fonctionnement en mode SPA de Vue Router).*
-1. Créez un **New Project** sur Vercel.
-2. Importez votre dépôt GitHub.
-3. Configurez les paramètres :
-   - **Framework Preset :** Vite (ou Vue.js)
-   - **Root Directory :** `apps/frontend`
-   - **Build Command :** `npm run build`
-   - **Output Directory :** `dist`
-4. Ajoutez votre **Variable d'Environnement** :
-   - `VITE_API_URL` : *URL de votre backend Render* (ex: `https://votre-backend-render.onrender.com/api`)
-5. Déployez !
+### Variables d'Environnement Clés
+| Variable | Usage |
+| :--- | :--- |
+| `DATABASE_URL` | Connexion PostgreSQL (ex: Neon DB) |
+| `JWT_SECRET` | Signature des tokens de sécurité |
+| `VITE_API_URL` | Point d'entrée de l'API pour le frontend |
+| `CLOUDINARY_URL` | Stockage des images produits |
 
 ---
 
-## 💻 Installation & Lancement en local
+## 💻 Installation Locale
 
-Si vous souhaitez exécuter le projet sur votre machine pour le modifier :
+### 1. Prérequis
+- Node.js (v18+)
+- PostgreSQL (Local ou Cloud)
 
-### Prérequis
-- Node.js (v18 ou +)
-- PostgreSQL installé localement ou une base distante (comme Neon)
+### 2. Configuration
+```bash
+# Installation des dépendances
+npm install
 
-### Étapes
-1. **Cloner et installer :**
-   ```bash
-   npm install
-   ```
+# Configuration des environnements
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env
+```
 
-2. **Variables d'environnement :**
-   Copiez les fichiers d'exemple :
-   ```bash
-   cp apps/backend/.env.example apps/backend/.env
-   cp apps/frontend/.env.example apps/frontend/.env
-   ```
-   *Pensez à remplir le `.env` du backend avec une URL PostgreSQL valide.*
+### 3. Initialisation DB
+```bash
+cd apps/backend
+npx prisma migrate dev
+npx prisma generate
+```
 
-3. **Base de données (Backend) :**
-   ```bash
-   cd apps/backend
-   npx prisma migrate dev
-   npx prisma generate
-   ```
-
-4. **Lancement :**
-   Ouvrez deux terminaux à la racine de votre projet :
-   - Terminal 1 (Backend) : `npm run dev:backend`
-   - Terminal 2 (Frontend) : `npm run dev:frontend`
-
-L'application est maintenant disponible sur `http://localhost:5173` et l'API sur `http://localhost:3000/api`.
+### 4. Lancement
+- **Backend :** `npm run dev:backend`
+- **Frontend :** `npm run dev:frontend`
 
 ---
-*Conçu avec soin pour dynamiser la transition énergétique en Afrique.* ⚡🌍
+
+## 🛡️ Qualité & Design
+- **Architecture :** Respect des principes SOLID et modularité NestJS.
+- **UX Premium :** Design moderne, page 404 personnalisée, toasts de notification et transitions fluides.
+- **SEO :** Structure sémantique HTML5 et balisage optimisé.
+
+---
+*SolarMarket - Propulser l'énergie propre à travers le Sénégal et l'Afrique.* ⚡🌍

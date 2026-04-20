@@ -7,8 +7,9 @@
 
 /* ─── Base ────────────────────────────────────────────────── */
 :root {
-  --color-brand:   #15a46d;
-  --color-brand-d: #0f8c5c;
+  --color-brand:   #e8135a;
+  --color-brand-d: #d01050;
+  --color-accent:  #3daf7c;
   --color-ink:     #0f172a;
   --color-sand:    #f5f4f0;
 }

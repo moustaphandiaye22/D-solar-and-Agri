@@ -5,11 +5,9 @@
 
         <!-- Brand -->
         <div class="space-y-5">
-          <RouterLink to="/" class="inline-flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
-              <SunIcon class="h-4 w-4 text-white" />
-            </div>
-            <span class="font-display text-lg font-extrabold tracking-tight">SolarMarket</span>
+          <RouterLink to="/" class="inline-flex items-center gap-2">
+            <img src="/logos/logo.jpg" alt="Velox Energie" class="h-9 w-auto brightness-0 invert" />
+            <span class="font-display text-lg font-extrabold tracking-tight">Velox Energie</span>
           </RouterLink>
           <p class="text-sm leading-relaxed text-slate-400">
             La première marketplace dédiée aux solutions solaires en Afrique de l'Ouest. Nous connectons installateurs locaux et particuliers pour accélérer la transition énergétique.
@@ -76,7 +74,7 @@
       <!-- Bottom bar -->
       <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 sm:flex-row">
         <p class="text-xs font-medium text-slate-500">
-          &copy; {{ new Date().getFullYear() }} SolarMarket. Tous droits réservés.
+          &copy; {{ new Date().getFullYear() }} Velox Energie. Tous droits réservés.
         </p>
         <div class="flex items-center gap-6">
           <a href="#" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Vie privée</a>
@@ -91,7 +89,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import {
-  SunIcon,
   LinkedinIcon,
   TwitterIcon,
   FacebookIcon,

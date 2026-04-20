@@ -3,11 +3,9 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
 
       <!-- Logo -->
-      <RouterLink to="/" class="flex items-center gap-2.5 shrink-0" @click="mobileOpen = false">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
-          <SunIcon class="h-4.5 w-4.5 text-white" style="width:1.125rem;height:1.125rem;" />
-        </div>
-        <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-slate-900">SolarMarket</span>
+      <RouterLink to="/" class="flex items-center gap-2 shrink-0" @click="mobileOpen = false">
+        <img src="/logos/logo.jpg" alt="Velox Energie" class="h-9 w-auto" />
+        <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-brand-600">Velox Energie</span>
       </RouterLink>
 
       <!-- Nav desktop -->
@@ -218,7 +216,6 @@
 import { RouterLink, useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
-  SunIcon,
   ShoppingCartIcon,
   HeartIcon,
   UserIcon,

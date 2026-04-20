@@ -1,116 +1,145 @@
 <template>
   <Transition name="fade">
-    <div v-if="show" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-      <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] bg-white shadow-2xl animate-in zoom-in-95 duration-300">
+    <div v-if="show" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] bg-white shadow-2xl">
         <!-- Close Button -->
         <button @click="$emit('close')" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
           <XIcon class="h-5 w-5" />
         </button>
 
-        <!-- Invoice Content (Reusable) -->
-        <div id="invoice-content" class="invoice-container">
-          <!-- Invoice Header -->
-          <div class="bg-slate-900 p-10 md:p-12 text-white flex flex-col md:flex-row justify-between items-start gap-8 print:bg-white print:text-slate-900 print:border-b print:border-slate-200">
+        <!-- Invoice Preview -->
+        <div class="p-8 md:p-12">
+
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-8 border-b-2 border-slate-100">
             <div>
-              <div class="flex items-center gap-3 mb-6">
-                 <div class="h-12 w-12 bg-brand-500 rounded-2xl flex items-center justify-center">
-                   <SunIcon class="h-8 w-8 text-white" />
-                 </div>
-                 <span class="text-2xl font-black tracking-tighter uppercase">Solar<span class="text-brand-400">Market</span></span>
+              <div class="flex items-center gap-3 mb-4">
+                <img src="/logos/logo.jpg" alt="Velox Energie" class="h-12 w-auto" />
+                <div>
+                  <p class="text-xl font-black tracking-tight text-slate-900 uppercase">Velox Energie</p>
+                  <p class="text-xs text-slate-400 font-medium">Énergie solaire</p>
+                </div>
               </div>
-              <div class="space-y-1 text-xs text-slate-400 font-medium print:text-slate-500">
+              <div class="space-y-0.5 text-xs text-slate-500 font-medium">
                 <p>Avenue Cheikh Anta Diop, Dakar</p>
                 <p>Sénégal, CP 11000</p>
-                <p>Contact: +221 33 000 00 00</p>
-                <p>NINEA: 006784532 2G3</p>
+                <p>Tél : +221 33 000 00 00</p>
+                <p>NINEA : 006784532 2G3</p>
               </div>
             </div>
-            <div class="text-right">
-              <h2 class="text-4xl font-black uppercase tracking-tighter mb-4 text-brand-400 print:text-slate-900">FACTURE</h2>
-              <div class="space-y-1 text-xs font-bold uppercase tracking-widest text-slate-500">
-                <p>N° #{{ order.id.split('-')[0].toUpperCase() }}</p>
-                <p>Émis le: {{ formatDate(order.createdAt) }}</p>
+            <div class="text-right shrink-0">
+              <h2 class="text-4xl font-black uppercase tracking-tighter text-brand-600 mb-3">FACTURE</h2>
+              <div class="space-y-1 text-sm font-bold text-slate-700">
+                <p>N° <span class="font-black text-slate-900">#{{ order.id?.split('-')[0].toUpperCase() }}</span></p>
+                <p class="text-xs text-slate-400 font-medium">Émis le {{ formatDate(order.createdAt) }}</p>
+              </div>
+              <!-- Payment status stamp -->
+              <div class="mt-3 inline-block">
+                <span v-if="order.paymentStatus === 'paid'"
+                  class="inline-block rounded-xl border-2 border-emerald-400 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-emerald-600">
+                  ✓ PAYÉ
+                </span>
+                <span v-else
+                  class="inline-block rounded-xl border-2 border-amber-400 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-amber-600">
+                  EN ATTENTE
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- Client & Order Info -->
-          <div class="p-10 md:p-12 border-b border-slate-100 grid md:grid-cols-2 gap-12 bg-slate-50/50">
+          <!-- Client & Payment Info -->
+          <div class="grid sm:grid-cols-2 gap-8 py-8 border-b border-slate-100">
             <div>
-              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Facturé à</p>
-              <div class="space-y-1 text-sm text-slate-600 font-medium">
-                <p class="text-lg font-bold text-slate-900">{{ order.customer?.firstName }} {{ order.customer?.lastName }}</p>
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Facturé à</p>
+              <div class="space-y-1 text-sm text-slate-700">
+                <p class="text-base font-extrabold text-slate-900">
+                  {{ order.customer?.firstName }} {{ order.customer?.lastName }}
+                </p>
                 <p>{{ order.customer?.email }}</p>
-                <p>{{ order.shippingAddress || 'Adresse non spécifiée' }}</p>
-                <p>{{ order.customer?.phone || 'Pas de téléphone' }}</p>
+                <p>{{ order.customer?.phone || '—' }}</p>
+                <p class="text-slate-500 mt-2">{{ order.shippingAddress || 'Adresse non spécifiée' }}</p>
               </div>
             </div>
-            <div class="flex flex-col md:items-end">
-              <div class="relative">
-                 <div v-if="order.paymentStatus === 'paid'" class="absolute -left-12 top-0 transform -rotate-12 border-4 border-emerald-500/30 text-emerald-500 rounded-xl px-4 py-1 text-xl font-black uppercase tracking-widest pointer-events-none opacity-40">PAYÉ</div>
-                 <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Détails de paiement</p>
-                 <div class="space-y-1 text-sm text-slate-600 font-bold text-right">
-                   <p class="capitalize">{{ (order.paymentMethod || 'Non spécifié').replace('-', ' ') }}</p>
-                   <p class="text-[10px] text-slate-400 font-medium italic">Status: {{ order.status }}</p>
-                 </div>
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Informations de paiement</p>
+              <div class="space-y-2 text-sm text-slate-700">
+                <div class="flex justify-between">
+                  <span class="text-slate-400 font-medium">Méthode</span>
+                  <span class="font-bold capitalize">{{ (order.paymentMethod || 'Non spécifié').replace('-', ' ') }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400 font-medium">Statut commande</span>
+                  <span class="font-bold capitalize">{{ translateStatus(order.status) }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400 font-medium">Statut paiement</span>
+                  <span :class="order.paymentStatus === 'paid' ? 'text-emerald-600' : 'text-amber-600'" class="font-bold capitalize">
+                    {{ order.paymentStatus === 'paid' ? 'Payé' : 'En attente' }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Items Table -->
-          <div class="p-10 md:p-12">
+          <div class="py-8 border-b border-slate-100">
+            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Articles commandés</p>
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b-2 border-slate-100">
-                  <th class="py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
-                  <th class="py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Qté</th>
-                  <th class="py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Prix Unitaire</th>
-                  <th class="py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Montant</th>
+                <tr class="bg-slate-50 rounded-xl">
+                  <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400 rounded-l-xl">Produit</th>
+                  <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Qté</th>
+                  <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Prix unitaire</th>
+                  <th class="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right rounded-r-xl">Montant</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-50">
-                <tr v-for="item in order.items" :key="item.productId">
-                  <td class="py-6">
-                    <p class="font-bold text-slate-900">{{ item.name }}</p>
-                    <p class="text-xs text-slate-400 mt-1">Garantie constructeur incluse</p>
+              <tbody>
+                <tr v-for="item in order.items" :key="item.productId" class="border-b border-slate-50">
+                  <td class="px-4 py-4">
+                    <p class="font-bold text-slate-900 text-sm">{{ item.name }}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Garantie constructeur incluse</p>
                   </td>
-                  <td class="py-6 text-center font-bold text-slate-600 tabular-nums">{{ item.quantity }}</td>
-                  <td class="py-6 text-right font-bold text-slate-600 tabular-nums">{{ formatPrice(item.unitPrice) }}</td>
-                  <td class="py-6 text-right font-black text-slate-900 tabular-nums">{{ formatPrice(item.unitPrice * item.quantity) }} FCFA</td>
+                  <td class="px-4 py-4 text-center font-bold text-slate-700 tabular-nums text-sm">{{ item.quantity }}</td>
+                  <td class="px-4 py-4 text-right font-bold text-slate-700 tabular-nums text-sm">{{ formatPrice(item.unitPrice) }} FCFA</td>
+                  <td class="px-4 py-4 text-right font-extrabold text-slate-900 tabular-nums text-sm">{{ formatPrice(item.unitPrice * item.quantity) }} FCFA</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- Totals Breakdown -->
-          <div class="bg-slate-900 p-10 md:p-12 text-white flex flex-col md:flex-row justify-between items-center gap-8 print:bg-white print:text-slate-900 print:border-t print:border-slate-200">
-            <div class="text-center md:text-left">
-              <p class="text-xs text-slate-400 font-medium mb-1">Status de la commande</p>
-              <span class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest border" :class="statusBadgeClass(order.status)">
-                 {{ order.status }}
-              </span>
-            </div>
-            <div class="w-full md:w-80 space-y-4">
+          <!-- Totals -->
+          <div class="pt-6 flex justify-end">
+            <div class="w-full max-w-xs space-y-3">
               <div class="flex justify-between text-sm">
-                 <span class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sous-total HT</span>
-                 <span class="font-bold tabular-nums">{{ formatPrice(Number(order.totalAmount) * 0.82) }} FCFA</span>
+                <span class="text-slate-500 font-medium">Sous-total HT</span>
+                <span class="font-bold text-slate-700 tabular-nums">{{ formatPrice(getHT(order.totalAmount)) }} FCFA</span>
               </div>
               <div class="flex justify-between text-sm">
-                 <span class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">TVA (18%)</span>
-                 <span class="font-bold tabular-nums">{{ formatPrice(Number(order.totalAmount) * 0.18) }} FCFA</span>
+                <span class="text-slate-500 font-medium">TVA (18%)</span>
+                <span class="font-bold text-slate-700 tabular-nums">{{ formatPrice(getTVA(order.totalAmount)) }} FCFA</span>
               </div>
-              <div class="flex justify-between items-end border-t border-slate-800 pt-4 mt-4 print:border-slate-200">
-                 <span class="text-lg font-black uppercase tracking-widest text-brand-400 print:text-slate-900">Total TTC</span>
-                 <span class="text-3xl font-black tabular-nums">{{ formatPrice(order.totalAmount) }} <span class="text-xs font-medium text-slate-500">FCFA</span></span>
+              <div class="flex justify-between items-center border-t-2 border-slate-900 pt-4">
+                <span class="text-base font-black text-slate-900 uppercase tracking-wide">Total TTC</span>
+                <span class="text-2xl font-black text-brand-600 tabular-nums">{{ formatPrice(Number(order.totalAmount)) }} <span class="text-sm font-bold text-slate-500">FCFA</span></span>
               </div>
             </div>
           </div>
+
+          <!-- Footer note -->
+          <div class="mt-10 pt-6 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-400 font-medium">
+              Merci de votre confiance — Velox Energie · Avenue Cheikh Anta Diop, Dakar, Sénégal · +221 33 000 00 00
+            </p>
+          </div>
         </div>
 
-        <!-- Action Bar (Footer) -->
-        <div class="bg-slate-50 p-6 flex justify-end gap-4 no-print border-t border-slate-100">
-          <button @click="printInvoice" class="flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-bold text-white hover:bg-slate-800 transition">
-            <DownloadIcon class="h-4 w-4" />
+        <!-- Action Bar -->
+        <div class="bg-slate-50 px-8 py-5 flex justify-end gap-3 border-t border-slate-100 rounded-b-[2.5rem]">
+          <button @click="$emit('close')" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+            Fermer
+          </button>
+          <button @click="printInvoice" class="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-700 transition shadow-brand">
+            <PrinterIcon class="h-4 w-4" />
             Imprimer la facture
           </button>
         </div>
@@ -120,57 +149,322 @@
 </template>
 
 <script setup lang="ts">
-import { 
-  XIcon, 
-  SunIcon, 
-  DownloadIcon 
-} from 'lucide-vue-next';
+import { XIcon, PrinterIcon } from 'lucide-vue-next';
 
-defineProps<{
+const props = defineProps<{
   show: boolean;
   order: any;
 }>();
 
 defineEmits(['close']);
 
-const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleDateString('fr-FR', {
+const formatPrice = (value: number) =>
+  new Intl.NumberFormat('fr-FR').format(Math.round(value));
+
+/** HT = TTC / 1.18 — formule exacte */
+const getHT = (ttc: number) => Math.round(Number(ttc) / 1.18);
+/** TVA = TTC − HT, garantit HT + TVA = TTC sans écart d'arrondi */
+const getTVA = (ttc: number) => Number(ttc) - getHT(ttc);
+
+const formatDate = (dateStr: string) =>
+  new Date(dateStr).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
   });
-};
 
-const statusBadgeClass = (status: string) => {
-  const s = status?.toLowerCase();
-  if (s === 'paid' || s === 'delivered') return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-  if (s === 'pending') return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-  return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
+const translateStatus = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'En attente',
+    paid: 'Payée',
+    shipped: 'Expédiée',
+    delivered: 'Livrée',
+    cancelled: 'Annulée',
+  };
+  return map[status?.toLowerCase()] ?? status;
 };
 
 const printInvoice = () => {
-  window.print();
+  const o = props.order;
+  const logoUrl = `${window.location.origin}/logos/logo.jpg`;
+  const paymentStamp =
+    o.paymentStatus === 'paid'
+      ? `<div class="stamp paid">✓ PAYÉ</div>`
+      : `<div class="stamp pending">EN ATTENTE</div>`;
+
+  const itemsRows = (o.items ?? [])
+    .map(
+      (item: any) => `
+      <tr>
+        <td>
+          <strong>${item.name ?? '—'}</strong>
+          <span class="sub">Garantie constructeur incluse</span>
+        </td>
+        <td class="center">${item.quantity}</td>
+        <td class="right">${formatPrice(item.unitPrice)} FCFA</td>
+        <td class="right bold">${formatPrice(item.unitPrice * item.quantity)} FCFA</td>
+      </tr>`,
+    )
+    .join('');
+
+  const totalAmount = Number(o.totalAmount);
+  const ht = Math.round(totalAmount / 1.18);   // HT = TTC ÷ 1.18
+  const tva = totalAmount - ht;                 // TVA = TTC − HT (18% exact, sans écart d'arrondi)
+
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Facture #${o.id?.split('-')[0].toUpperCase()} — Velox Energie</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 13px;
+      color: #1e293b;
+      background: white;
+      padding: 40px 48px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 28px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 28px;
+    }
+    .logo-block { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .logo-block img { height: 52px; width: auto; }
+    .company-name { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; color: #0f172a; }
+    .company-sub { font-size: 10px; color: #94a3b8; font-weight: 500; }
+    .company-info p { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+
+    .invoice-meta { text-align: right; }
+    .invoice-title { font-size: 38px; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; color: #e8135a; margin-bottom: 10px; }
+    .invoice-num { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .invoice-date { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+
+    .stamp {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-width: 2px;
+      border-style: solid;
+    }
+    .stamp.paid { border-color: #34d399; color: #059669; }
+    .stamp.pending { border-color: #fbbf24; color: #d97706; }
+
+    /* ── Client + Payment info ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 24px;
+    }
+    .info-label {
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .client-name { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .client-info { font-size: 12px; color: #475569; margin-bottom: 2px; }
+    .payment-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .payment-row .key { font-size: 11px; color: #94a3b8; }
+    .payment-row .val { font-size: 11px; font-weight: 700; color: #1e293b; }
+    .val.paid-status { color: #059669; }
+    .val.pending-status { color: #d97706; }
+
+    /* ── Table ── */
+    .section-label {
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+    thead tr { background: #f8fafc; }
+    thead th {
+      padding: 10px 14px;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+    }
+    thead th:first-child { border-radius: 8px 0 0 8px; text-align: left; }
+    thead th:last-child { border-radius: 0 8px 8px 0; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    tbody tr { border-bottom: 1px solid #f8fafc; }
+    tbody td { padding: 14px; font-size: 12px; color: #334155; vertical-align: top; }
+    tbody td strong { display: block; font-weight: 700; color: #0f172a; font-size: 13px; }
+    .sub { display: block; font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .bold { font-weight: 800; color: #0f172a; }
+
+    /* ── Totals ── */
+    .totals-wrapper { display: flex; justify-content: flex-end; margin-bottom: 36px; }
+    .totals { width: 300px; }
+    .total-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; }
+    .total-row .label { color: #64748b; }
+    .total-row .amount { font-weight: 700; color: #334155; }
+    .total-final {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 2px solid #0f172a;
+      margin-top: 6px;
+    }
+    .total-final .label { font-size: 14px; font-weight: 900; text-transform: uppercase; color: #0f172a; }
+    .total-final .amount { font-size: 24px; font-weight: 900; color: #e8135a; }
+    .total-final .currency { font-size: 11px; font-weight: 600; color: #94a3b8; margin-left: 4px; }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body { padding: 20px 32px; }
+      @page { size: A4; margin: 15mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="logo-block">
+        <img src="${logoUrl}" alt="Velox Energie" />
+        <div>
+          <p class="company-name">Velox Energie</p>
+          <p class="company-sub">Énergie solaire</p>
+        </div>
+      </div>
+      <div class="company-info">
+        <p>Avenue Cheikh Anta Diop, Dakar</p>
+        <p>Sénégal, CP 11000</p>
+        <p>Tél : +221 33 000 00 00</p>
+        <p>NINEA : 006784532 2G3</p>
+      </div>
+    </div>
+    <div class="invoice-meta">
+      <div class="invoice-title">FACTURE</div>
+      <div class="invoice-num">N° #${o.id?.split('-')[0].toUpperCase()}</div>
+      <div class="invoice-date">Émis le ${formatDate(o.createdAt)}</div>
+      ${paymentStamp}
+    </div>
+  </div>
+
+  <!-- Client & Payment Info -->
+  <div class="info-grid">
+    <div>
+      <p class="info-label">Facturé à</p>
+      <p class="client-name">${o.customer?.firstName ?? ''} ${o.customer?.lastName ?? ''}</p>
+      <p class="client-info">${o.customer?.email ?? '—'}</p>
+      <p class="client-info">${o.customer?.phone ?? '—'}</p>
+      <p class="client-info" style="margin-top:6px;color:#94a3b8;">${o.shippingAddress ?? 'Adresse non spécifiée'}</p>
+    </div>
+    <div>
+      <p class="info-label">Informations de paiement</p>
+      <div class="payment-row">
+        <span class="key">Méthode</span>
+        <span class="val">${(o.paymentMethod || 'Non spécifié').replace('-', ' ')}</span>
+      </div>
+      <div class="payment-row">
+        <span class="key">Statut commande</span>
+        <span class="val">${translateStatus(o.status)}</span>
+      </div>
+      <div class="payment-row">
+        <span class="key">Statut paiement</span>
+        <span class="val ${o.paymentStatus === 'paid' ? 'paid-status' : 'pending-status'}">
+          ${o.paymentStatus === 'paid' ? 'Payé' : 'En attente'}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <p class="section-label">Articles commandés</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left">Produit</th>
+        <th class="center">Qté</th>
+        <th class="right">Prix unitaire</th>
+        <th class="right">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${itemsRows}
+    </tbody>
+  </table>
+
+  <!-- Totals -->
+  <div class="totals-wrapper">
+    <div class="totals">
+      <div class="total-row">
+        <span class="label">Sous-total HT</span>
+        <span class="amount">${formatPrice(ht)} FCFA</span>
+      </div>
+      <div class="total-row">
+        <span class="label">TVA (18%)</span>
+        <span class="amount">${formatPrice(tva)} FCFA</span>
+      </div>
+      <div class="total-final">
+        <span class="label">Total TTC</span>
+        <span>
+          <span class="amount">${formatPrice(totalAmount)}</span>
+          <span class="currency">FCFA</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Merci de votre confiance &mdash; Velox Energie</p>
+    <p>Avenue Cheikh Anta Diop, Dakar, Sénégal &bull; +221 33 000 00 00 &bull; NINEA : 006784532 2G3</p>
+  </div>
+
+  <script>
+    window.onload = function() {
+      window.print();
+      window.onafterprint = function() { window.close(); };
+    };
+  <\/script>
+</body>
+</html>`;
+
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
+  if (printWindow) {
+    printWindow.document.write(html);
+    printWindow.document.close();
+  }
 };
 </script>
 
 <style scoped>
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  .invoice-container {
-    width: 100% !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    z-index: 9999 !important;
-    background: white !important;
-  }
-}
-
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.3s ease;
 }
