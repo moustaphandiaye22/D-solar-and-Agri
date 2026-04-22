@@ -28,6 +28,10 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsString()
+  pdfUrl?: string;
+
+  @IsOptional()
   @IsArray()
   specs?: Array<{ label: string; value: string }>;
 }

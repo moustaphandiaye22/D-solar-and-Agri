@@ -11,11 +11,11 @@
     <!-- Product Detail -->
     <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
       <!-- Image -->
-      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <img
           :src="product.image || 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600'"
           :alt="product.name"
-          class="h-[340px] sm:h-[440px] w-full rounded-2xl object-cover"
+          class="h-[400px] sm:h-[500px] w-full object-cover transition duration-500 hover:scale-105"
           @error="(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600' }"
         />
       </div>
@@ -117,37 +117,81 @@
           </div>
           <div>
             <h2 class="font-display text-xl font-extrabold text-slate-900">Documentation technique</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Kit solaire 10 KW — fiche technique complète</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ product.name }} — fiche technique complète</p>
           </div>
         </div>
-        <a
-          href="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
-          download
-          class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100"
-        >
-          <DownloadIcon class="h-4 w-4" />
-          Télécharger le PDF
-        </a>
+        <div class="flex flex-wrap gap-2">
+          <a
+            :href="documentationUrl"
+            target="_blank"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+          >
+            <FileTextIcon class="h-4 w-4" />
+            Ouvrir le PDF
+          </a>
+          <a
+            :href="documentationUrl"
+            download
+            target="_blank"
+            class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100"
+          >
+            <DownloadIcon class="h-4 w-4" />
+            Télécharger
+          </a>
+        </div>
       </div>
       <div class="overflow-hidden rounded-2xl border border-slate-100">
+        <img
+          v-if="showPdfPreviewImage"
+          :src="pdfPreviewUrl"
+          :alt="'Aperçu de la fiche technique ' + product.name"
+          class="hidden md:block h-[600px] w-full object-contain bg-slate-50"
+          loading="lazy"
+          @error="pdfPreviewFailed = true"
+        />
         <iframe
-          src="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
-          class="h-[520px] w-full"
-          title="Documentation technique Kit Solaire 10 KW"
-        >
-          <div class="flex flex-col items-center justify-center py-12 text-center">
-            <FileTextIcon class="h-10 w-10 text-slate-300 mb-3" />
-            <p class="text-sm font-semibold text-slate-500">Votre navigateur ne supporte pas l'affichage du PDF.</p>
+          v-else-if="showPdfIframe"
+          :src="documentationUrl"
+          class="hidden md:block h-[600px] w-full"
+          :title="'Documentation technique ' + product.name"
+        ></iframe>
+        <div v-else class="hidden md:flex flex-col items-center justify-center gap-3 bg-slate-50 px-8 py-20 text-center">
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm border border-slate-200">
+            <FileTextIcon class="h-8 w-8 text-brand-600" />
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Aperçu indisponible</h3>
+          <p class="max-w-md text-sm text-slate-500">
+            Ouvrez ou téléchargez la fiche technique pour consulter le document complet.
+          </p>
+        </div>
+
+        <div class="md:hidden flex flex-col items-center justify-center bg-slate-50 py-12 px-6 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm border border-slate-200">
+            <FileTextIcon class="h-8 w-8 text-brand-600" />
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Fiche technique disponible</h3>
+          <p class="text-sm text-slate-500 mb-8 max-w-xs">
+            Pour une meilleure expérience sur mobile, vous pouvez ouvrir ou télécharger le document complet.
+          </p>
+          <div class="flex flex-col w-full gap-3">
             <a
-              href="/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf"
+              :href="documentationUrl"
+              target="_blank"
+              class="flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-4 text-sm font-bold text-white shadow-lg shadow-brand-100 active:scale-95"
+            >
+              <FileTextIcon class="h-4 w-4" />
+              Ouvrir le PDF
+            </a>
+            <a
+              :href="documentationUrl"
               download
-              class="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+              class="flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 py-4 text-sm font-bold text-slate-700 active:scale-95"
             >
               <DownloadIcon class="h-4 w-4" />
-              Télécharger le PDF
+              Télécharger
             </a>
           </div>
-        </iframe>
+        </div>
       </div>
     </section>
 
@@ -258,7 +302,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import {
   ArrowLeftIcon, ZapIcon, BanknoteIcon, ShieldCheckIcon,
@@ -287,6 +331,9 @@ const reviewError = ref('');
 
 const product = computed(() => productState.value);
 const isFav = computed(() => favorites.isFavorite(product.value.id));
+const FALLBACK_PDF_URL = '/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf';
+const documentationUrl = computed(() => product.value.pdfUrl || FALLBACK_PDF_URL);
+const pdfPreviewFailed = ref(false);
 const avgRating = computed(() => {
   if (!reviews.value.length) return 0;
   return reviews.value.reduce((s, r) => s + (r.rating ?? 5), 0) / reviews.value.length;
@@ -303,6 +350,34 @@ const categoryIcon = computed(() => {
   if (cat === 'battery') return BatteryIcon;
   if (cat === 'inverter') return MonitorIcon;
   return BoxIcon;
+});
+
+const isCloudinaryUrl = (url: string) => url.startsWith('https://res.cloudinary.com/');
+const isPdfUrl = (url: string) => /\.pdf(?:$|[?#])/i.test(url);
+
+const isCloudinaryImagePdf = computed(() => {
+  const url = documentationUrl.value;
+  return isCloudinaryUrl(url) && isPdfUrl(url) && url.includes('/image/upload/');
+});
+
+const isCloudinaryRawPdf = computed(() => {
+  const url = documentationUrl.value;
+  return isCloudinaryUrl(url) && isPdfUrl(url) && url.includes('/raw/upload/');
+});
+
+const pdfPreviewUrl = computed(() => {
+  if (!isCloudinaryImagePdf.value) return documentationUrl.value;
+
+  return documentationUrl.value
+    .replace('/image/upload/', '/image/upload/pg_1,f_jpg,q_auto,w_1400/')
+    .replace(/\.pdf(?=([?#].*)?$)/i, '.jpg');
+});
+
+const showPdfPreviewImage = computed(() => isCloudinaryImagePdf.value && !pdfPreviewFailed.value);
+const showPdfIframe = computed(() => !isCloudinaryRawPdf.value && !isCloudinaryImagePdf.value);
+
+watch(documentationUrl, () => {
+  pdfPreviewFailed.value = false;
 });
 
 const addToCart = () => {
@@ -373,6 +448,7 @@ onMounted(async () => {
         wattage: Number(data.wattage),
         stock: Number(data.stock ?? 0),
         image: data.imageUrl ?? null,
+        pdfUrl: data.pdfUrl ?? null,
       };
     } else {
       router.push('/404');

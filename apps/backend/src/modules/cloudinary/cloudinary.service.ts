@@ -14,14 +14,17 @@ export class CloudinaryService {
 
   getUploadSignature(folder = 'solar-marketplace/products') {
     const timestamp = Math.round(Date.now() / 1000);
+    const access_mode = 'public';
+
     const signature = cloudinary.utils.api_sign_request(
-      { timestamp, folder },
+      { timestamp, folder, access_mode },
       this.configService.get<string>('CLOUDINARY_API_SECRET') ?? '',
     );
 
     return {
       timestamp,
       folder,
+      access_mode,
       cloudName: this.configService.get<string>('CLOUDINARY_CLOUD_NAME'),
       apiKey: this.configService.get<string>('CLOUDINARY_API_KEY'),
       signature,

@@ -12,6 +12,7 @@ export type ProductProps = {
   wattage: number;
   stock: number;
   imageUrl?: string | null;
+  pdfUrl?: string | null;
   specs: Record<string, unknown>[];
   isApproved: boolean;
   createdAt: Date;
@@ -27,6 +28,7 @@ export class ProductEntity extends AggregateRootBase {
   wattage: number;
   stock: number;
   imageUrl: string | null;
+  pdfUrl: string | null;
   specs: Record<string, unknown>[];
   isApproved: boolean;
   readonly createdAt: Date;
@@ -42,6 +44,7 @@ export class ProductEntity extends AggregateRootBase {
     this.wattage = props.wattage;
     this.stock = props.stock;
     this.imageUrl = props.imageUrl ?? null;
+    this.pdfUrl = props.pdfUrl ?? null;
     this.specs = props.specs;
     this.isApproved = props.isApproved;
     this.createdAt = props.createdAt;
@@ -57,6 +60,7 @@ export class ProductEntity extends AggregateRootBase {
     wattage: number,
     stock: number,
     imageUrl?: string,
+    pdfUrl?: string,
     specs?: Record<string, unknown>[],
   ): ProductEntity {
     const product = new ProductEntity({
@@ -68,6 +72,7 @@ export class ProductEntity extends AggregateRootBase {
       wattage,
       stock,
       imageUrl: imageUrl ?? null,
+      pdfUrl: pdfUrl ?? null,
       specs: specs ?? [],
       isApproved: true,
       createdAt: new Date(),
@@ -120,6 +125,7 @@ export class ProductEntity extends AggregateRootBase {
     wattage?: number;
     stock?: number;
     imageUrl?: string | null;
+    pdfUrl?: string | null;
     specs?: Record<string, unknown>[];
   }): void {
     if (updates.name) this.name = updates.name;
@@ -129,6 +135,7 @@ export class ProductEntity extends AggregateRootBase {
     if (updates.wattage !== undefined) this.wattage = updates.wattage;
     if (updates.stock !== undefined) this.stock = updates.stock;
     if (updates.imageUrl !== undefined) this.imageUrl = updates.imageUrl;
+    if (updates.pdfUrl !== undefined) this.pdfUrl = updates.pdfUrl;
     if (updates.specs !== undefined) this.specs = updates.specs;
   }
 }

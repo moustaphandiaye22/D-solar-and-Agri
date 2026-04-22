@@ -23,8 +23,8 @@
               <div class="space-y-0.5 text-xs text-slate-500 font-medium">
                 <p>Avenue Cheikh Anta Diop, Dakar</p>
                 <p>Sénégal, CP 11000</p>
-                <p>Tél : +221 33 000 00 00</p>
-                <p>NINEA : 006784532 2G3</p>
+                <p>Tél : +221 71 045 54 98 / 33 949 10 56</p>
+                <p>NINEA : 012685254</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -128,7 +128,7 @@
           <!-- Footer note -->
           <div class="mt-10 pt-6 border-t border-slate-100 text-center">
             <p class="text-xs text-slate-400 font-medium">
-              Merci de votre confiance — Velox Energie · Avenue Cheikh Anta Diop, Dakar, Sénégal · +221 33 000 00 00
+              Merci de votre confiance — Velox Energie · Plateau, Dakar, Sénégal · +221 71 045 54 98
             </p>
           </div>
         </div>
@@ -364,8 +364,8 @@ const printInvoice = () => {
       <div class="company-info">
         <p>Avenue Cheikh Anta Diop, Dakar</p>
         <p>Sénégal, CP 11000</p>
-        <p>Tél : +221 33 000 00 00</p>
-        <p>NINEA : 006784532 2G3</p>
+        <p>Tél : +221 71 045 54 98 / 33 949 10 56</p>
+        <p>NINEA : 012685254</p>
       </div>
     </div>
     <div class="invoice-meta">
@@ -444,7 +444,7 @@ const printInvoice = () => {
   <!-- Footer -->
   <div class="footer">
     <p>Merci de votre confiance &mdash; Velox Energie</p>
-    <p>Avenue Cheikh Anta Diop, Dakar, Sénégal &bull; +221 33 000 00 00 &bull; NINEA : 006784532 2G3</p>
+    <p>Plateau, Dakar, Sénégal &bull; +221 71 045 54 98 &bull; NINEA : 012685254</p>
   </div>
 
   <script>

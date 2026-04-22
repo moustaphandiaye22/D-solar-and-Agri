@@ -226,6 +226,7 @@ import {
   ShieldIcon,
   PhoneIcon,
   TagIcon,
+  InfoIcon,
   MenuIcon,
   XIcon,
 } from 'lucide-vue-next';
@@ -248,6 +249,7 @@ const favCount = computed(() => favorites.count);
 
 const navLinks = computed(() => {
   const links: { to: string; label: string; icon: any }[] = [
+    { to: '/preambule', label: 'Préambule', icon: InfoIcon },
     { to: '/products', label: 'Produits', icon: TagIcon },
     { to: '/contact', label: 'Contact', icon: PhoneIcon },
   ];

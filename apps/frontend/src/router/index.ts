@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '../views/public/HomePage.vue';
 import ProductListPage from '../views/public/ProductListPage.vue';
+import PreamblePage from '../views/public/PreamblePage.vue';
 import ProductDetailPage from '../views/public/ProductDetailPage.vue';
 import LoginPage from '../views/public/LoginPage.vue';
 import RegisterPage from '../views/public/RegisterPage.vue';
@@ -18,6 +19,7 @@ import FavoritesPage from '../views/client/FavoritesPage.vue';
 const routes = [
   // Public
   { path: '/', component: HomePage },
+  { path: '/preambule', component: PreamblePage },
   { path: '/products', component: ProductListPage },
   { path: '/products/:id', component: ProductDetailPage },
   { path: '/contact', component: ContactPage },

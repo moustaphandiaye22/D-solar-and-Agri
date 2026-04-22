@@ -77,6 +77,7 @@ export class ProductsService {
       dto.wattage,
       dto.stock,
       dto.imageUrl,
+      dto.pdfUrl,
       dto.specs as Record<string, unknown>[],
     );
 
@@ -104,6 +105,7 @@ export class ProductsService {
       wattage: dto.wattage,
       stock: dto.stock,
       imageUrl: dto.imageUrl,
+      pdfUrl: dto.pdfUrl,
       specs: dto.specs ? (dto.specs as Record<string, unknown>[]) : undefined,
     });
 

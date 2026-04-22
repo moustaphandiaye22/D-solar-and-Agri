@@ -55,6 +55,7 @@ model Product {
   wattage     Int
   stock       Int             @default(0)
   imageUrl    String?
+  pdfUrl      String?
   specs       Json            @default("[]")
   isApproved  Boolean         @default(true)
   reviews     Review[]

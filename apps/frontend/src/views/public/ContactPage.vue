@@ -257,6 +257,7 @@ import {
   TwitterIcon,
   FacebookIcon,
   InstagramIcon,
+  ShieldCheckIcon,
 } from 'lucide-vue-next';
 
 const sending = ref(false);
@@ -293,7 +294,9 @@ const submitForm = async () => {
 
 const contactInfos = [
   { icon: MailIcon, label: 'Email', value: 'support@solarmarket.sn' },
-  { icon: PhoneIcon, label: 'Téléphone', value: '+221 33 000 00 00' },
+  { icon: PhoneIcon, label: 'Téléphone', value: '+221 71 045 54 98 / 77 792 58 04' },
+  { icon: PhoneIcon, label: 'Fixe', value: '+221 33 949 10 56' },
+  { icon: ShieldCheckIcon, label: 'NINEA', value: '012685254' },
   { icon: MapPinIcon, label: 'Adresse', value: 'Plateau, Avenue Léopold S. Senghor, Dakar' },
 ];
 

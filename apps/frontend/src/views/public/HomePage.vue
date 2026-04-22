@@ -173,8 +173,19 @@ const featuredProducts = ref<any[]>([]);
 onMounted(async () => {
   try {
     const { data } = await api.get('/products');
-    const productsList = Array.isArray(data) ? data : data.data;
-    featuredProducts.value = productsList.slice(0, 3);
+    const productsList = Array.isArray(data) ? data : (data.data || []);
+    
+    // Map raw API products to the format expected by components (imageUrl -> image)
+    featuredProducts.value = productsList.slice(0, 3).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      category: p.category,
+      price: Number(p.price),
+      wattage: Number(p.wattage),
+      stock: Number(p.stock ?? 0),
+      image: p.imageUrl || null,
+    }));
   } catch (error) {
     console.error('Failed to load featured products', error);
   }
