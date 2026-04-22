@@ -55,14 +55,25 @@
 
             <div class="space-y-1.5">
               <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Mot de passe</label>
-              <input 
-                v-model="form.password" 
-                type="password" 
-                required
-                minlength="8"
-                placeholder="••••••••" 
-                class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-3.5 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
-              />
+              <div class="relative">
+                <input 
+                  v-model="form.password" 
+                  :type="showPassword ? 'text' : 'password'" 
+                  required
+                  minlength="8"
+                  placeholder="••••••••" 
+                  class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-3.5 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900 pr-12" 
+                />
+                <button 
+                  type="button" 
+                  @click="showPassword = !showPassword"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-600 transition"
+                  :title="showPassword ? 'Cacher' : 'Afficher'"
+                >
+                  <EyeIcon v-if="!showPassword" class="h-5 w-5" />
+                  <EyeOffIcon v-else class="h-5 w-5" />
+                </button>
+              </div>
               <p class="text-[10px] text-slate-400 font-medium ml-1">Minimum 8 caractères requis.</p>
             </div>
 
@@ -135,6 +146,8 @@ import {
   ShieldCheckIcon, 
   CheckCircle2Icon,
   AlertCircleIcon,
+  EyeIcon,
+  EyeOffIcon,
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 
@@ -144,6 +157,7 @@ const auth   = useAuthStore();
 const router = useRouter();
 const toast  = useToastStore();
 const loading = ref(false);
+const showPassword = ref(false);
 const errorMsg = ref('');
 
 const form = reactive({

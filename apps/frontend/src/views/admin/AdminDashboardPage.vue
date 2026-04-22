@@ -29,18 +29,18 @@
     </nav>
 
     <!-- Header -->
-    <header class="flex items-center justify-between mb-10">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-10">
       <div>
         <div class="flex items-center gap-2 text-slate-500 mb-2">
            <ShieldIcon class="h-4 w-4" />
            <p class="text-[10px] uppercase font-bold tracking-[0.3em]">Console d'administration</p>
         </div>
-        <h1 class="font-display text-4xl font-extrabold text-slate-900">Gestion de l'Inventaire</h1>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">Gestion de l'Inventaire</h1>
       </div>
       <div class="flex items-center gap-3">
          <button 
            @click="openAddModal"
-           class="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100"
+           class="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100"
          >
             <PlusIcon class="h-4 w-4" />
             Nouveau produit
@@ -63,14 +63,14 @@
 
     <!-- Products Management Section -->
     <section class="rounded-3xl border border-slate-200 bg-white p-8">
-      <div class="flex items-center justify-between mb-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
          <div class="flex items-center gap-2">
             <BoxIcon class="h-5 w-5 text-slate-400" />
             <h2 class="text-xl font-bold text-slate-900">Liste des produits</h2>
          </div>
-         <div class="relative">
+         <div class="relative w-full sm:w-64">
             <SearchIcon class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input v-model="searchQuery" type="text" placeholder="Rechercher..." class="rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-brand-500 outline-none w-64" />
+            <input v-model="searchQuery" type="text" placeholder="Rechercher..." class="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-brand-500 outline-none" />
          </div>
       </div>
 
@@ -243,6 +243,49 @@
                 </label>
                 <p v-if="uploadError" class="mt-2 text-xs font-bold text-rose-600">{{ uploadError }}</p>
               </div>
+
+              <!-- PDF Upload -->
+              <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Fiche technique (PDF)</label>
+                
+                <div v-if="form.pdfUrl" class="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
+                  <FileTextIcon class="h-6 w-6 text-brand-600" />
+                  <div class="flex-1 overflow-hidden">
+                    <p class="text-xs font-bold text-brand-900 truncate">{{ form.pdfUrl.split('/').pop() }}</p>
+                    <a :href="form.pdfUrl" target="_blank" class="text-[10px] text-brand-600 hover:underline">Voir le document</a>
+                  </div>
+                  <button
+                    type="button"
+                    @click="form.pdfUrl = ''"
+                    class="h-7 w-7 flex items-center justify-center rounded-full hover:bg-brand-100 text-slate-400 hover:text-rose-600 transition"
+                  >
+                    <XIcon class="h-4 w-4" />
+                  </button>
+                </div>
+
+                <label
+                  v-else
+                  class="flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 text-center transition hover:border-brand-300 hover:bg-brand-50"
+                  :class="{ 'opacity-60 cursor-not-allowed': uploadingPdf }"
+                >
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    class="hidden"
+                    :disabled="uploadingPdf"
+                    @change="handlePdfUpload"
+                  />
+                  <template v-if="uploadingPdf">
+                    <Loader2Icon class="h-5 w-5 animate-spin text-brand-500" />
+                    <p class="text-xs font-bold text-brand-600">Upload en cours…</p>
+                  </template>
+                  <template v-else>
+                    <FileTextIcon class="h-5 w-5 text-slate-400" />
+                    <p class="text-xs font-bold text-slate-700">Cliquez pour ajouter une fiche technique PDF</p>
+                  </template>
+                </label>
+                <p v-if="pdfUploadError" class="mt-2 text-xs font-bold text-rose-600">{{ pdfUploadError }}</p>
+              </div>
             </div>
 
             <div class="flex justify-end gap-3 pt-4">
@@ -283,11 +326,11 @@ import {
   ActivityIcon, PlusIcon, XIcon, SearchIcon, PencilIcon,
   Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
   PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
-  PackageIcon
+  PackageIcon, FileTextIcon
 } from 'lucide-vue-next';
 import { api } from '../../lib/axios';
 import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../../services/products';
-import { uploadImage } from '../../lib/cloudinary';
+import { uploadFile, uploadImage } from '../../lib/cloudinary';
 import { useToastStore } from '../../stores/toast';
 
 // State
@@ -305,6 +348,8 @@ const editingId = ref<string | null>(null);
 const submitting = ref(false);
 const uploadingImage = ref(false);
 const uploadError = ref('');
+const uploadingPdf = ref(false);
+const pdfUploadError = ref('');
 const deleteId = ref<string | null>(null);
 const adminCurrentPage = ref(1);
 const ADMIN_PAGE_SIZE = 10;
@@ -319,6 +364,7 @@ const form = reactive({
   wattage: 0,
   stock: 0,
   imageUrl: '',
+  pdfUrl: '',
 });
 
 // Computed
@@ -373,7 +419,7 @@ const adminGoToPage = (page: number) => {
 const openAddModal = () => {
   isEditing.value = false;
   editingId.value = null;
-  Object.assign(form, { name: '', description: '', category: 'panel', price: 0, wattage: 0, stock: 0, imageUrl: '' });
+  Object.assign(form, { name: '', description: '', category: 'panel', price: 0, wattage: 0, stock: 0, imageUrl: '', pdfUrl: '' });
   showModal.value = true;
 };
 
@@ -388,6 +434,7 @@ const openEditModal = (product: any) => {
     wattage: Number(product.wattage),
     stock: Number(product.stock),
     imageUrl: product.imageUrl,
+    pdfUrl: product.pdfUrl || '',
   });
   showModal.value = true;
 };
@@ -404,11 +451,31 @@ const handleImageUpload = async (e: Event) => {
   try {
     form.imageUrl = await uploadImage(file);
     toast.success('Image téléchargée avec succès !');
-  } catch (err) {
-    uploadError.value = "Erreur lors de l'upload.";
-    toast.error("Erreur Cloudinary.");
+  } catch (err: any) {
+    uploadError.value = err.message || "Erreur lors de l'upload.";
+    toast.error(uploadError.value);
   } finally {
     uploadingImage.value = false;
+  }
+};
+
+const handlePdfUpload = async (e: Event) => {
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    pdfUploadError.value = "Le PDF ne doit pas dépasser 10 Mo.";
+    return;
+  }
+  pdfUploadError.value = '';
+  uploadingPdf.value = true;
+  try {
+    form.pdfUrl = await uploadFile(file);
+    toast.success('Fiche technique téléchargée !');
+  } catch (err: any) {
+    pdfUploadError.value = err.message || "Erreur lors de l'upload.";
+    toast.error(pdfUploadError.value);
+  } finally {
+    uploadingPdf.value = false;
   }
 };
 

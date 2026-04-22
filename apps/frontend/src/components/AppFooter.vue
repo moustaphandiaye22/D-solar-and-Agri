@@ -6,8 +6,8 @@
         <!-- Brand -->
         <div class="space-y-5">
           <RouterLink to="/" class="inline-flex items-center gap-2">
-            <img src="/logos/logo.jpg" alt="Velox Energie" class="h-9 w-auto brightness-0 invert" />
-            <span class="font-display text-lg font-extrabold tracking-tight">Velox Energie</span>
+            <img src="/logos/logo.jpg" alt="Velox Energie" class="h-9 w-auto invert mix-blend-screen" />
+            <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-brand-500">Velox Energie</span>
           </RouterLink>
           <p class="text-sm leading-relaxed text-slate-400">
             La première marketplace dédiée aux solutions solaires en Afrique de l'Ouest. Nous connectons installateurs locaux et particuliers pour accélérer la transition énergétique.

@@ -7,8 +7,8 @@ import { CloudinaryService } from './cloudinary.service';
 export class CloudinaryController {
   constructor(private readonly cloudinaryService: CloudinaryService) {}
 
-  @Get('signature')
-  getSignature(@Query('folder') folder?: string) {
-    return this.cloudinaryService.getUploadSignature(folder);
-  }
+   @Get('signature')
+   getSignature(@Query('folder') folder?: string) {
+     return this.cloudinaryService.getUploadSignature(folder);
+   }
 }

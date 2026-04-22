@@ -18,6 +18,7 @@ export const createProduct = async (payload: {
   wattage: number;
   stock: number;
   imageUrl?: string;
+  pdfUrl?: string;
   specs?: Array<{ label: string; value: string }>;
 }) => {
   const { data } = await api.post('/products', payload);

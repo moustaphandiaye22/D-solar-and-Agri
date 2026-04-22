@@ -23,6 +23,7 @@
           <input 
             v-model="form.email" 
             type="email" 
+            autocomplete="username"
             required
             placeholder="votre@email.com" 
             class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
@@ -34,14 +35,25 @@
             <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe</label>
             <a href="#" class="text-[10px] font-bold text-brand-600 hover:underline uppercase tracking-wider">Oublié ?</a>
           </div>
-          <input 
-            v-model="form.password" 
-            type="password" 
-            autocomplete="current-password"
-            required 
-            placeholder="••••••••" 
-            class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900" 
-          />
+          <div class="relative">
+            <input 
+              v-model="form.password" 
+              :type="showPassword ? 'text' : 'password'" 
+              autocomplete="current-password"
+              required 
+              placeholder="••••••••" 
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/5 text-slate-900 pr-12" 
+            />
+            <button 
+              type="button" 
+              @click="showPassword = !showPassword"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-600 transition"
+              :title="showPassword ? 'Cacher' : 'Afficher'"
+            >
+              <EyeIcon v-if="!showPassword" class="h-5 w-5" />
+              <EyeOffIcon v-else class="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div class="pt-4">
@@ -78,6 +90,8 @@ import {
   Loader2Icon, 
   KeyIcon,
   AlertCircleIcon,
+  EyeIcon,
+  EyeOffIcon,
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 
@@ -87,6 +101,7 @@ const auth   = useAuthStore();
 const router = useRouter();
 const toast  = useToastStore();
 const loading = ref(false);
+const showPassword = ref(false);
 const errorMsg = ref('');
 
 const form = reactive({

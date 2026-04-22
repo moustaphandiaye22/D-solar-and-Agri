@@ -32,6 +32,7 @@ export class PrismaProductRepository implements IProductRepository {
       wattage: entity.wattage,
       stock: entity.stock,
       imageUrl: entity.imageUrl,
+      pdfUrl: entity.pdfUrl,
       specs: entity.specs as unknown as Prisma.InputJsonValue,
       isApproved: entity.isApproved,
     };
@@ -103,6 +104,7 @@ export class PrismaProductRepository implements IProductRepository {
       wattage: raw.wattage,
       stock: raw.stock,
       imageUrl: raw.imageUrl,
+      pdfUrl: raw.pdfUrl,
       specs: raw.specs as Record<string, unknown>[],
       isApproved: raw.isApproved,
       createdAt: raw.createdAt,

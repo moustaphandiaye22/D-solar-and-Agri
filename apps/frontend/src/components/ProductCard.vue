@@ -5,7 +5,7 @@
     <!-- Image -->
     <RouterLink :to="`/products/${product.id}`" class="relative block shrink-0 overflow-hidden bg-slate-100">
       <img
-        :src="product.image"
+        :src="product.image || product.imageUrl"
         :alt="product.name"
         class="h-52 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         loading="lazy"
@@ -87,7 +87,8 @@ const props = defineProps<{
     category: string;
     price: number;
     wattage: number;
-    image: string;
+    image?: string;
+    imageUrl?: string;
   };
 }>();
 
