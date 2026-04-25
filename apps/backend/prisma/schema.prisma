@@ -40,10 +40,12 @@ model User {
   role                UserRole             @default(client)
   country             String               @default("Senegal")
   phone               String?
+  addresses           Json                 @default("[]")
   isActive            Boolean              @default(true)
   orders              Order[]
   paymentTransactions PaymentTransaction[]
   notifications       NotificationLog[]
+  passwordResetTokens PasswordResetToken[]
   reviews             Review[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
@@ -145,6 +147,7 @@ model NotificationLog {
   orderId    String?
   customerId String?
   metadata   Json     @default("{}")
+  readAt     DateTime?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   order      Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
@@ -152,4 +155,16 @@ model NotificationLog {
 
   @@index([type, createdAt])
   @@index([channel, status])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

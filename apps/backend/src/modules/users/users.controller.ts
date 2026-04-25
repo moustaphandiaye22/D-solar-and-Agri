@@ -5,6 +5,7 @@ import { UserRole } from '../../shared/enums/user-role.enum';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { RolesGuard } from '../../shared/guards/roles.guard';
 import { PaginationQueryDto } from '../../shared/pagination/pagination-query.dto';
+import { UpdateAddressesDto } from './dto/update-addresses.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
 
@@ -36,5 +37,13 @@ export class UsersController {
   ) {
     const updated = await this.usersService.updateProfile(user.sub, dto);
     return this.usersService.sanitize(updated);
+  }
+
+  @Patch('me/addresses')
+  async updateAddresses(
+    @CurrentUser() user: { sub: string },
+    @Body() dto: UpdateAddressesDto,
+  ) {
+    return this.usersService.updateAddresses(user.sub, dto.addresses);
   }
 }

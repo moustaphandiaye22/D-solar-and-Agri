@@ -173,6 +173,52 @@ export class PaymentsService {
     return transaction;
   }
 
+  async listTransactions(filters: { provider?: string; status?: string }) {
+    return this.prisma.paymentTransaction.findMany({
+      where: {
+        provider: filters.provider || undefined,
+        status: filters.status as PaymentTransactionStatus | undefined,
+      },
+      include: {
+        order: {
+          include: {
+            customer: {
+              select: { firstName: true, lastName: true, email: true },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+  }
+
+  async exportTransactionsCsv() {
+    const transactions = await this.listTransactions({});
+    const rows = [
+      ['reference', 'provider', 'status', 'amount', 'currency', 'orderId', 'customer', 'email', 'createdAt'],
+      ...transactions.map((transaction) => [
+        transaction.reference,
+        transaction.provider,
+        transaction.status,
+        Number(transaction.amount).toFixed(2),
+        transaction.currency,
+        transaction.orderId,
+        `${transaction.order.customer.firstName} ${transaction.order.customer.lastName}`.trim(),
+        transaction.order.customer.email,
+        transaction.createdAt.toISOString(),
+      ]),
+    ];
+
+    return rows
+      .map((row) =>
+        row
+          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+          .join(','),
+      )
+      .join('\n');
+  }
+
   async confirmTransaction(
     reference: string,
     dto: ConfirmPaymentDto,

@@ -177,6 +177,21 @@ export class ProductsService {
     return { name };
   }
 
+  async getLowStockAlerts(threshold = 5) {
+    const products = await this.prisma.product.findMany({
+      where: { stock: { lte: threshold } },
+      orderBy: [{ stock: 'asc' }, { updatedAt: 'desc' }],
+      take: 20,
+    });
+
+    return products.map((product) => ({
+      id: product.id,
+      name: product.name,
+      stock: product.stock,
+      level: product.stock === 0 ? 'critical' : 'warning',
+    }));
+  }
+
   private buildPublicProductsWhere(
     query: ProductQueryDto,
   ): Prisma.ProductWhereInput {

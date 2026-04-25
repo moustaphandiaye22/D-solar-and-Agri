@@ -3,18 +3,16 @@
     <!-- Search -->
     <div>
       <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        <SearchIcon class="h-3.5 w-3.5" />
         Recherche
       </label>
       <div class="relative">
         <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          :value="filters.query"
-          @input="emit('update:filters', { ...filters, query: ($event.target as HTMLInputElement).value })"
-          type="text"
-          placeholder="Nom du produit…"
-          class="input-base pl-9"
-        />
+         <input
+           :value="filters.query"
+           @input="emit('update:filters', { ...filters, query: ($event.target as HTMLInputElement).value })"
+           type="text"
+           class="input-base pl-9"
+         />
       </div>
     </div>
 

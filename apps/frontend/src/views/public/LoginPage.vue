@@ -1,6 +1,5 @@
 <template>
-  <main class="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-20">
-    <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 p-8 md:p-12 border border-slate-100">
+  <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 p-8 md:p-12 border border-slate-100">
       <div class="mb-10 text-center">
         <div class="mx-auto h-12 w-12 bg-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-100">
           <KeyIcon class="h-6 w-6 text-white" />
@@ -19,8 +18,9 @@
 
       <form @submit.prevent="submit" class="space-y-6">
         <div class="space-y-1.5">
-          <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email</label>
+        <label for="login-email" class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email</label>
           <input 
+            id="login-email"
             v-model="form.email" 
             type="email" 
             autocomplete="username"
@@ -32,11 +32,12 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between px-1">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe</label>
-            <a href="#" class="text-[10px] font-bold text-brand-600 hover:underline uppercase tracking-wider">Oublié ?</a>
+            <label for="login-password" class="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe</label>
+            <RouterLink to="/forgot-password" class="text-[10px] font-bold text-brand-600 hover:underline uppercase tracking-wider">Oublié ?</RouterLink>
           </div>
           <div class="relative">
             <input 
+              id="login-password"
               v-model="form.password" 
               :type="showPassword ? 'text' : 'password'" 
               autocomplete="current-password"
@@ -78,8 +79,7 @@
           <RouterLink to="/register" class="font-bold text-brand-600 hover:underline">Inscrivez-vous</RouterLink>
         </p>
       </form>
-    </div>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">

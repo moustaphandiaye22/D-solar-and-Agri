@@ -25,6 +25,13 @@ export class ProductsController {
     return this.productsService.findCategories();
   }
 
+  @Get('alerts/low-stock')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  getLowStockAlerts() {
+    return this.productsService.getLowStockAlerts();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(id);

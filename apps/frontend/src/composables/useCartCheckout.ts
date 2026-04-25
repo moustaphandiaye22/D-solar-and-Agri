@@ -13,7 +13,15 @@ import type {
   PaymentProviderCode,
 } from '../types/models';
 import { extractApiErrorMessage } from '../utils/api';
-import { hasMinTrimmedLength } from '../utils/validation';
+import { hasMinTrimmedLength, isValidPhoneNumber } from '../utils/validation';
+
+type CardPaymentForm = {
+  holderName: string;
+  number: string;
+  expiry: string;
+  cvc: string;
+  phone: string;
+};
 
 export type CheckoutPaymentOption = {
   code: PaymentProviderCode;
@@ -90,6 +98,13 @@ export const useCartCheckout = () => {
   const lastOrder = ref<Order | null>(null);
   const paymentResult = ref<PaymentInitiationResult | null>(null);
   const shippingAddress = ref('');
+  const cardForm = ref<CardPaymentForm>({
+    holderName: '',
+    number: '',
+    expiry: '',
+    cvc: '',
+    phone: '',
+  });
   const paymentOptions = ref<CheckoutPaymentOption[]>([...DEFAULT_PAYMENT_OPTIONS]);
   const selectedProvider = ref<PaymentProviderCode>(
     DEFAULT_PAYMENT_OPTIONS[0].code,
@@ -99,9 +114,6 @@ export const useCartCheckout = () => {
     if (!paymentOptions.value.some((option) => option.code === selectedProvider.value)) {
       selectedProvider.value =
         paymentOptions.value[0]?.code ?? DEFAULT_PAYMENT_OPTIONS[0].code;
-    }
-    if (paymentOptions.value.find((option) => option.code === selectedProvider.value)?.disabled) {
-      selectedProvider.value = 'bank-transfer';
     }
   };
 
@@ -138,6 +150,29 @@ export const useCartCheckout = () => {
 
     if (!selectedProvider.value) {
       return 'Veuillez sélectionner un mode de paiement.';
+    }
+
+    if (selectedProvider.value === 'card') {
+      if (!hasMinTrimmedLength(cardForm.value.holderName, 5)) {
+        return 'Veuillez saisir le nom complet figurant sur la carte.';
+      }
+
+      const normalizedNumber = cardForm.value.number.replace(/\s+/g, '');
+      if (!/^\d{16}$/.test(normalizedNumber)) {
+        return 'Le numéro de carte doit contenir 16 chiffres.';
+      }
+
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardForm.value.expiry)) {
+        return "La date d'expiration doit être au format MM/AA.";
+      }
+
+      if (!/^\d{3,4}$/.test(cardForm.value.cvc)) {
+        return 'Le code de sécurité doit contenir 3 ou 4 chiffres.';
+      }
+
+      if (!isValidPhoneNumber(cardForm.value.phone)) {
+        return 'Veuillez saisir un numéro de téléphone valide pour confirmer le paiement.';
+      }
     }
 
     if (paymentOptions.value.find((option) => option.code === selectedProvider.value)?.disabled) {
@@ -204,6 +239,7 @@ export const useCartCheckout = () => {
 
   return {
     checkout,
+    cardForm,
     checkoutError,
     lastOrder,
     loadPaymentOptions,

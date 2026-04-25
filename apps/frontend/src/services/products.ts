@@ -112,6 +112,20 @@ export const createProductCategory = async (name: string): Promise<string> => {
   return String(data?.name ?? name).trim();
 };
 
+export const fetchLowStockAlerts = async (): Promise<
+  Array<{ id: string; name: string; stock: number; level: string }>
+> => {
+  const { data } = await api.get('/products/alerts/low-stock');
+  return Array.isArray(data)
+    ? data.map((item) => ({
+        id: String(item?.id ?? ''),
+        name: String(item?.name ?? ''),
+        stock: Number(item?.stock ?? 0),
+        level: String(item?.level ?? 'warning'),
+      }))
+    : [];
+};
+
 export const createProduct = async (payload: ProductPayload): Promise<Product> => {
   const { data } = await api.post('/products', normalizeProductPayload(payload));
   return normalizeProduct(data);

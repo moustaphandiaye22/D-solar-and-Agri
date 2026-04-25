@@ -35,7 +35,7 @@ export class NotificationsService {
       take: 20,
     });
 
-    return notifications.map((notification) => ({
+    return notifications.map((notification: { id: any; type: any; channel: any; status: any; recipient: any; subject: any; message: any; orderId: any; readAt: any; createdAt: any; }) => ({
       id: notification.id,
       type: notification.type,
       channel: notification.channel,
@@ -44,8 +44,34 @@ export class NotificationsService {
       subject: notification.subject,
       message: notification.message,
       orderId: notification.orderId,
+      readAt: notification.readAt,
       createdAt: notification.createdAt,
     }));
+  }
+
+  async markRead(user: AuthenticatedUser, id: string) {
+    const notification = await this.prisma.notificationLog.findUnique({
+      where: { id },
+    });
+
+    if (!notification) {
+      return { success: true };
+    }
+
+    if (
+      user.role !== UserRole.ADMIN &&
+      notification.customerId !== user.sub &&
+      notification.recipient !== user.email
+    ) {
+      return { success: true };
+    }
+
+    await this.prisma.notificationLog.update({
+      where: { id },
+      data: { readAt: new Date() },
+    });
+
+    return { success: true };
   }
 
   async notify(payload: NotificationPayload) {

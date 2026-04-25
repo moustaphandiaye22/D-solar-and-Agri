@@ -4,8 +4,13 @@ import ProductListPage from '../views/public/ProductListPage.vue';
 import PreamblePage from '../views/public/PreamblePage.vue';
 import ProductDetailPage from '../views/public/ProductDetailPage.vue';
 import LoginPage from '../views/public/LoginPage.vue';
+import ForgotPasswordPage from '../views/public/ForgotPasswordPage.vue';
 import RegisterPage from '../views/public/RegisterPage.vue';
+import ResetPasswordPage from '../views/public/ResetPasswordPage.vue';
 import ContactPage from '../views/public/ContactPage.vue';
+import LegalPrivacyPage from '../views/public/LegalPrivacyPage.vue';
+import LegalTermsPage from '../views/public/LegalTermsPage.vue';
+import LegalNoticesPage from '../views/public/LegalNoticesPage.vue';
 import NotFoundPage from '../views/public/NotFoundPage.vue';
 import UserDashboardPage from '../views/client/UserDashboardPage.vue';
 import CartPage from '../views/client/CartPage.vue';
@@ -13,6 +18,7 @@ import OrdersHistoryPage from '../views/client/OrdersHistoryPage.vue';
 import ProfilePage from '../views/client/ProfilePage.vue';
 import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue';
 import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
+import AdminPaymentsPage from '../views/admin/AdminPaymentsPage.vue';
 import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
 import FavoritesPage from '../views/client/FavoritesPage.vue';
 import NotificationsPage from '../views/client/NotificationsPage.vue';
@@ -25,10 +31,15 @@ const routes = [
   { path: '/products', component: ProductListPage },
   { path: '/products/:id', component: ProductDetailPage },
   { path: '/contact', component: ContactPage },
+  { path: '/privacy', component: LegalPrivacyPage },
+  { path: '/terms', component: LegalTermsPage },
+  { path: '/legal', component: LegalNoticesPage },
 
   // Auth
   { path: '/login', component: LoginPage, meta: { guestOnly: true } },
+  { path: '/forgot-password', component: ForgotPasswordPage, meta: { guestOnly: true } },
   { path: '/register', component: RegisterPage, meta: { guestOnly: true } },
+  { path: '/reset-password', component: ResetPasswordPage, meta: { guestOnly: true } },
 
   // Client (protected)
   { path: '/dashboard', component: UserDashboardPage, meta: { requiresAuth: true } },
@@ -41,6 +52,7 @@ const routes = [
   // Admin (protected + role)
   { path: '/admin', component: AdminDashboardPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/orders', component: AdminOrdersPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/payments', component: AdminPaymentsPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/users', component: AdminUsersPage, meta: { requiresAuth: true, roles: ['admin'] } },
 
   // 404 — must be last

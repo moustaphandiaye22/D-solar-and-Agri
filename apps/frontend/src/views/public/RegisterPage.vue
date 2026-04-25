@@ -1,6 +1,5 @@
 <template>
-  <main class="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-20">
-    <div class="w-full max-w-2xl bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 overflow-hidden border border-slate-100">
+  <div class="w-full max-w-2xl bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 overflow-hidden border border-slate-100">
       <div class="grid md:grid-cols-[1fr_280px]">
         
         <!-- Form section -->
@@ -133,8 +132,7 @@
         </div>
 
       </div>
-    </div>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">

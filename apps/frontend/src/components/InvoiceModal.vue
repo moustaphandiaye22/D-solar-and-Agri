@@ -3,7 +3,7 @@
     <div v-if="show" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
       <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] bg-white shadow-2xl">
         <!-- Close Button -->
-        <button @click="$emit('close')" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
+        <button @click="$emit('close')" aria-label="Fermer la facture" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
           <XIcon class="h-5 w-5" />
         </button>
 

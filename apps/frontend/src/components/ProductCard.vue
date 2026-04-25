@@ -16,7 +16,7 @@
         <span class="flex items-center gap-1.5 rounded-lg border border-white/50 bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest shadow-sm"
               :class="categoryColor">
           <component :is="categoryIcon" class="h-3 w-3" />
-          {{ product.category }}
+          {{ categoryLabel }}
         </span>
       </div>
       <!-- Wattage badge -->
@@ -98,6 +98,15 @@ const categoryIcon = computed(() => {
   if (cat === 'battery') return BatteryIcon;
   if (cat === 'inverter') return MonitorIcon;
   return BoxIcon;
+});
+
+const categoryLabel = computed(() => {
+  const cat = props.product.category?.toLowerCase();
+  if (cat === 'panel')   return 'Panneau';
+  if (cat === 'battery') return 'Batterie';
+  if (cat === 'inverter') return 'Onduleur';
+  if (cat === 'kit')     return 'Kit';
+  return props.product.category ?? '—';
 });
 
 const categoryColor = computed(() => {

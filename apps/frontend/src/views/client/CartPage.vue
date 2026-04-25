@@ -49,10 +49,18 @@
                 <div>
                   <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-600 transition">{{ product.name }}</h3>
                   <div class="flex items-center gap-6 mt-2">
-                    <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-100">
-                      <button @click="cart.updateQuantity(product.id, product.quantity - 1)" class="text-slate-400 hover:text-brand-600 font-bold">-</button>
-                      <span class="text-sm font-black tabular-nums text-slate-700 min-w-[20px] text-center">{{ product.quantity }}</span>
-                      <button @click="cart.updateQuantity(product.id, product.quantity + 1)" class="text-slate-400 hover:text-brand-600 font-bold">+</button>
+                    <div class="flex items-center rounded-xl border border-slate-100 bg-white overflow-hidden">
+                      <button
+                        @click="cart.updateQuantity(product.id, product.quantity - 1)"
+                        class="flex h-9 w-9 items-center justify-center text-slate-400 hover:bg-brand-50 hover:text-brand-600 font-bold transition"
+                        :aria-label="`Diminuer la quantité de ${product.name}`"
+                      >−</button>
+                      <span class="w-8 text-center text-sm font-black tabular-nums text-slate-700">{{ product.quantity }}</span>
+                      <button
+                        @click="cart.updateQuantity(product.id, product.quantity + 1)"
+                        class="flex h-9 w-9 items-center justify-center text-slate-400 hover:bg-brand-50 hover:text-brand-600 font-bold transition"
+                        :aria-label="`Augmenter la quantité de ${product.name}`"
+                      >+</button>
                     </div>
                     <p class="text-sm font-bold text-slate-400">{{ formatPrice(product.price) }} FCFA</p>
                   </div>
@@ -158,9 +166,89 @@
             </div>
             <div
               v-else-if="selectedProvider === 'card'"
-              class="mb-6 rounded-2xl border border-sky-400/20 bg-sky-400/10 px-4 py-4 text-xs text-sky-100"
+              class="mb-6 space-y-4 rounded-2xl border border-sky-400/20 bg-sky-400/10 px-4 py-4"
             >
-              Le paiement par carte est prêt dans l’architecture et sera activé dès que la passerelle carte sera configurée.
+              <div class="text-xs text-sky-100">
+                Renseignez les informations carte pour préparer le paiement sécurisé.
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="sm:col-span-2">
+                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
+                    Nom sur la carte
+                  </span>
+                  <input
+                    v-model="cardForm.holderName"
+                    type="text"
+                    autocomplete="cc-name"
+                    placeholder="Ex: Ibrahima Dia"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
+                  />
+                </label>
+
+                <label class="sm:col-span-2">
+                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
+                    Numéro de carte
+                  </span>
+                  <input
+                    v-model="cardForm.number"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="cc-number"
+                    maxlength="19"
+                    placeholder="1234 5678 9012 3456"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
+                  />
+                </label>
+
+                <label>
+                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
+                    Expiration
+                  </span>
+                  <input
+                    v-model="cardForm.expiry"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="cc-exp"
+                    maxlength="5"
+                    placeholder="MM/AA"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
+                  />
+                </label>
+
+                <label>
+                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
+                    CVC
+                  </span>
+                  <input
+                    v-model="cardForm.cvc"
+                    type="password"
+                    inputmode="numeric"
+                    autocomplete="cc-csc"
+                    maxlength="4"
+                    placeholder="123"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
+                  />
+                </label>
+
+                <label class="sm:col-span-2">
+                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
+                    Téléphone de confirmation
+                  </span>
+                  <input
+                    v-model="cardForm.phone"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="+221 77 792 5804"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
+                  />
+                </label>
+              </div>
+
+              <p class="text-[10px] leading-relaxed text-sky-100/80">
+                Si la passerelle carte n’est pas encore activée sur le serveur, l’application vous le signalera clairement avant validation.
+              </p>
             </div>
 
             <!-- Checkout error banner -->
@@ -240,6 +328,7 @@ const cart   = useCartStore();
 const router = useRouter();
 const {
   checkout,
+  cardForm,
   checkoutError,
   lastOrder,
   loadPaymentOptions,

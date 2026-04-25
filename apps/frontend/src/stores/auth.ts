@@ -64,6 +64,7 @@ export const useAuthStore = defineStore('auth', {
           lastName: data.lastName,
           country: data.country,
           phone: data.phone,
+          addresses: data.addresses,
         };
         writeStorageJson(STORAGE_KEYS.authUser, this.user);
       } catch {
@@ -111,6 +112,7 @@ export const useAuthStore = defineStore('auth', {
         lastName: data.lastName,
         country: data.country,
         phone: data.phone,
+        addresses: data.addresses,
       };
       writeStorageJson(STORAGE_KEYS.authUser, this.user);
       return data;

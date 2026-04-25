@@ -8,6 +8,7 @@ export type AuthUser = {
   lastName?: string;
   country?: string | null;
   phone?: string | null;
+  addresses?: UserAddress[];
 };
 
 export type AuthSession = {
@@ -127,6 +128,20 @@ export type PaymentInitiationResult = {
   orderPaymentStatus: string;
 };
 
+export type PaymentTransaction = {
+  id: string;
+  reference: string;
+  provider: string;
+  status: string;
+  amount: number;
+  currency: string;
+  orderId: string;
+  checkoutUrl?: string | null;
+  instructions?: string | null;
+  createdAt: string;
+  order?: Order | null;
+};
+
 export type OrderQueryParams = {
   page?: number;
   limit?: number;
@@ -146,9 +161,22 @@ export type UserProfile = {
   role: UserRole;
   country: string | null;
   phone: string | null;
+  addresses: UserAddress[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+};
+
+export type UserAddress = {
+  id?: string;
+  label: string;
+  line1: string;
+  line2?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  phone?: string;
+  isDefault?: boolean;
 };
 
 export type UserQueryParams = {

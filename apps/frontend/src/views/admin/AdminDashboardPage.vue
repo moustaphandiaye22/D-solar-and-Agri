@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-6xl">
     <!-- Admin Navigation -->
-    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit border border-slate-200 shadow-inner">
+    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit max-w-full overflow-x-auto border border-slate-200 shadow-inner">
       <RouterLink 
         to="/admin" 
         exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
@@ -17,6 +17,14 @@
       >
         <PackageIcon class="h-4 w-4" />
         Commandes
+      </RouterLink>
+      <RouterLink 
+        to="/admin/payments" 
+        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
+      >
+        <ShieldIcon class="h-4 w-4" />
+        Paiements
       </RouterLink>
       <RouterLink 
         to="/admin/users" 
@@ -60,6 +68,24 @@
         <p class="text-3xl font-extrabold text-slate-900">{{ stat.value }}</p>
       </div>
     </div>
+
+    <section class="mb-10 rounded-3xl border border-slate-200 bg-white p-8">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Stock</p>
+          <h2 class="mt-2 text-xl font-bold text-slate-900">Alertes de stock faible</h2>
+        </div>
+      </div>
+      <div class="mt-6 grid gap-3 md:grid-cols-2">
+        <div v-for="alert in lowStockAlerts" :key="alert.id" class="rounded-2xl border px-4 py-4" :class="alert.level === 'critical' ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50'">
+          <p class="text-sm font-bold text-slate-900">{{ alert.name }}</p>
+          <p class="mt-1 text-xs font-medium" :class="alert.level === 'critical' ? 'text-rose-700' : 'text-amber-700'">
+            {{ alert.stock }} unité(s) restante(s)
+          </p>
+        </div>
+        <p v-if="!lowStockAlerts.length" class="text-sm text-slate-400">Aucune alerte de stock faible.</p>
+      </div>
+    </section>
 
     <section class="mb-10 rounded-3xl border border-slate-200 bg-white p-8">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -368,6 +394,7 @@ import {
 import { fetchAdminOrderSummary } from '../../services/orders';
 import {
   fetchProducts,
+  fetchLowStockAlerts,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -388,6 +415,7 @@ const stats = reactive({
   revenue: 0,
 });
 const products = ref<Product[]>([]);
+const lowStockAlerts = ref<Array<{ id: string; name: string; stock: number; level: string }>>([]);
 const availableCategories = ref<string[]>([]);
 const searchQuery = ref('');
 const loading = ref(false);
@@ -453,6 +481,7 @@ const loadData = async () => {
       fetchProductCategories(),
       fetchAdminOrderSummary(),
     ]);
+    lowStockAlerts.value = await fetchLowStockAlerts();
 
     stats.users = usersRes.meta.total;
     products.value = productsRes.data;

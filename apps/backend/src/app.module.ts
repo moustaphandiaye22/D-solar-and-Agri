@@ -7,6 +7,7 @@ import { InfrastructureModule } from "./infrastructure/infrastructure.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { CloudinaryModule } from "./modules/cloudinary/cloudinary.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { HealthModule } from "./modules/health/health.module";
 import { OrdersModule } from "./modules/orders/orders.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { ProductsModule } from "./modules/products/products.module";
@@ -39,6 +40,7 @@ import { ContactModule } from "./modules/contact/contact.module";
     ProductsModule,
     OrdersModule,
     NotificationsModule,
+    HealthModule,
     PaymentsModule,
     ReviewsModule,
     ContactModule,

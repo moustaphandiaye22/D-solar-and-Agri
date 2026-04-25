@@ -2,7 +2,12 @@
   <div class="min-h-screen text-slate-900 flex flex-col">
     <AppNavbar />
 
-    <main class="flex-1 mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+    <main
+      class="flex-1"
+      :class="isAuthPage
+        ? 'flex items-center justify-center p-4 sm:p-6'
+        : 'mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8'"
+    >
       <RouterView v-slot="{ Component }">
         <Transition name="fade" mode="out-in">
           <component :is="Component" />
@@ -66,6 +71,9 @@ import type { ToastType } from './stores/toast';
 
 const route       = useRoute();
 const toastStore  = useToastStore();
+
+const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+const isAuthPage = computed(() => AUTH_PATHS.includes(route.path));
 
 const showFooter = computed(() => !['/login', '/register'].includes(route.path));
 
