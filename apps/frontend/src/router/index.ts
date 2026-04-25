@@ -15,6 +15,8 @@ import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue';
 import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
 import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
 import FavoritesPage from '../views/client/FavoritesPage.vue';
+import NotificationsPage from '../views/client/NotificationsPage.vue';
+import { getStorageItem, readStorageJson, STORAGE_KEYS } from '../lib/storage';
 
 const routes = [
   // Public
@@ -34,6 +36,7 @@ const routes = [
   { path: '/orders', component: OrdersHistoryPage, meta: { requiresAuth: true } },
   { path: '/profile', component: ProfilePage, meta: { requiresAuth: true } },
   { path: '/favorites', component: FavoritesPage, meta: { requiresAuth: true } },
+  { path: '/notifications', component: NotificationsPage, meta: { requiresAuth: true } },
 
   // Admin (protected + role)
   { path: '/admin', component: AdminDashboardPage, meta: { requiresAuth: true, roles: ['admin'] } },
@@ -51,8 +54,8 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  const accessToken = localStorage.getItem('accessToken');
-  const user = JSON.parse(localStorage.getItem('authUser') ?? 'null') as
+  const accessToken = getStorageItem(STORAGE_KEYS.accessToken);
+  const user = readStorageJson<{ role?: string } | null>(STORAGE_KEYS.authUser, null) as
     | { role?: string }
     | null;
   const roles = to.meta.roles as string[] | undefined;

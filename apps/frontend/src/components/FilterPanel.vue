@@ -89,7 +89,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { SearchIcon, LayoutGridIcon, ZapIcon, BanknoteIcon } from 'lucide-vue-next';
+import { formatCurrency as formatPrice } from '../utils/format';
 
 const props = defineProps<{
   filters: {
@@ -98,6 +100,7 @@ const props = defineProps<{
     minWattage: number;
     maxPrice: number;
   };
+  categories?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -105,13 +108,20 @@ const emit = defineEmits<{
   (e: 'reset'): void;
 }>();
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+const formatCategoryLabel = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'panel') return 'Panneaux';
+  if (normalized === 'battery') return 'Batteries';
+  if (normalized === 'inverter') return 'Onduleurs';
+  if (normalized === 'kit') return 'Kits';
+  return value;
+};
 
-const categoryOptions = [
-  { label: 'Toutes',    value: 'all' },
-  { label: 'Panneaux',  value: 'panel' },
-  { label: 'Batteries', value: 'battery' },
-  { label: 'Onduleurs', value: 'inverter' },
-  { label: 'Kits',      value: 'kit' },
-];
+const categoryOptions = computed(() => [
+  { label: 'Toutes', value: 'all' },
+  ...((props.categories ?? []).map((value) => ({
+    label: formatCategoryLabel(value),
+    value,
+  }))),
+]);
 </script>

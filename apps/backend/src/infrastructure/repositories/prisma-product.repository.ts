@@ -27,7 +27,7 @@ export class PrismaProductRepository implements IProductRepository {
     const data = {
       name: entity.name,
       description: entity.description,
-      category: entity.category as any,
+      category: entity.category,
       price: new Prisma.Decimal(entity.price),
       wattage: entity.wattage,
       stock: entity.stock,
@@ -68,7 +68,7 @@ export class PrismaProductRepository implements IProductRepository {
     const skip = (page - 1) * pageSize;
     const where: Prisma.ProductWhereInput = {
       isApproved: true,
-      category: filters?.category as any,
+      category: filters?.category,
       wattage: filters?.minWattage ? { gte: filters.minWattage } : undefined,
       price: filters?.maxPrice ? { lte: new Prisma.Decimal(filters.maxPrice) } : undefined,
     };
@@ -94,7 +94,7 @@ export class PrismaProductRepository implements IProductRepository {
     });
   }
 
-  private toEntity(raw: any): ProductEntity {
+  private toEntity(raw: Prisma.ProductGetPayload<Record<string, never>>): ProductEntity {
     return new ProductEntity({
       id: raw.id,
       name: raw.name,

@@ -61,6 +61,24 @@
           </Transition>
         </RouterLink>
 
+        <RouterLink
+          v-if="auth.user"
+          to="/notifications"
+          class="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+          title="Notifications"
+        >
+          <BellIcon class="h-5 w-5" />
+          <Transition name="scale-pop">
+            <span
+              v-if="notificationCount > 0"
+              key="notification-badge"
+              class="absolute -right-0.5 -top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-black text-white ring-2 ring-white"
+            >
+              {{ notificationCount > 99 ? '99+' : notificationCount }}
+            </span>
+          </Transition>
+        </RouterLink>
+
         <!-- Guest buttons -->
         <template v-if="!auth.user">
           <RouterLink
@@ -214,10 +232,11 @@
 
 <script setup lang="ts">
 import { RouterLink, useRouter } from 'vue-router';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, type FunctionalComponent } from 'vue';
 import {
   ShoppingCartIcon,
   HeartIcon,
+  BellIcon,
   UserIcon,
   ChevronDownIcon,
   LogOutIcon,
@@ -233,10 +252,12 @@ import {
 import { useAuthStore } from '../stores/auth';
 import { useCartStore } from '../stores/cart';
 import { useFavoritesStore } from '../stores/favorites';
+import { useNotificationsStore } from '../stores/notifications';
 
 const auth = useAuthStore();
 const cart = useCartStore();
 const favorites = useFavoritesStore();
+const notifications = useNotificationsStore();
 const router = useRouter();
 const dropdownOpen = ref(false);
 const mobileOpen = ref(false);
@@ -246,9 +267,10 @@ const cartCount = computed(() =>
   cart.items.reduce((sum, item) => sum + item.quantity, 0),
 );
 const favCount = computed(() => favorites.count);
+const notificationCount = computed(() => notifications.count);
 
 const navLinks = computed(() => {
-  const links: { to: string; label: string; icon: any }[] = [
+  const links: Array<{ to: string; label: string; icon: FunctionalComponent }> = [
     { to: '/preambule', label: 'Préambule', icon: InfoIcon },
     { to: '/products', label: 'Produits', icon: TagIcon },
     { to: '/contact', label: 'Contact', icon: PhoneIcon },
@@ -262,11 +284,13 @@ const navLinks = computed(() => {
 const dropdownItems = computed(() => {
   if (auth.user?.role === 'admin') {
     return [
+      { to: '/notifications', label: 'Notifications', icon: BellIcon },
       { to: '/profile', label: 'Mon profil', icon: UserIcon },
     ];
   }
   return [
     { to: '/dashboard', label: 'Mon tableau de bord', icon: LayoutDashboardIcon },
+    { to: '/notifications', label: 'Notifications', icon: BellIcon },
     { to: '/orders',    label: 'Mes commandes',        icon: PackageIcon },
     { to: '/profile',   label: 'Mon profil',           icon: UserIcon },
   ];
@@ -287,6 +311,9 @@ const handleClickOutside = (e: MouseEvent) => {
 
 onMounted(() => {
   void auth.hydrateProfile();
+  if (auth.user) {
+    void notifications.hydrate();
+  }
   document.addEventListener('click', handleClickOutside);
 });
 

@@ -55,6 +55,7 @@
       <div v-if="filterOpen" class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card lg:hidden">
         <FilterPanel
           :filters="filters"
+          :categories="categories"
           @update:filters="Object.assign(filters, $event); currentPage = 1; loadProducts()"
           @reset="resetFilters"
         />
@@ -74,6 +75,7 @@
         </div>
         <FilterPanel
           :filters="filters"
+          :categories="categories"
           @update:filters="Object.assign(filters, $event); currentPage = 1; loadProducts()"
           @reset="resetFilters"
         />
@@ -219,9 +221,11 @@ import {
 } from 'lucide-vue-next';
 import ProductCard from '../../components/ProductCard.vue';
 import FilterPanel from '../../components/FilterPanel.vue';
-import { fetchProducts } from '../../services/products';
+import { fetchProductCategories, fetchProducts } from '../../services/products';
 import { useCartStore } from '../../stores/cart';
 import { useToastStore } from '../../stores/toast';
+import type { Product, ProductQueryParams } from '../../types/models';
+import { formatNumber as formatPrice } from '../../utils/format';
 
 const cart = useCartStore();
 const toast = useToastStore();
@@ -229,7 +233,8 @@ const toast = useToastStore();
 const loading = ref(false);
 const filterOpen = ref(false);
 const viewMode = ref<'grid' | 'list'>('grid');
-const products = ref<any[]>([]);
+const products = ref<Product[]>([]);
+const categories = ref<string[]>([]);
 const currentPage = ref(1);
 const ITEMS_PER_PAGE = 12;
 const meta = ref({
@@ -274,49 +279,34 @@ const visiblePages = computed(() => {
   return pages;
 });
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v);
-
 const loadProducts = async () => {
   loading.value = true;
   try {
-    const params: any = {
+    const params: ProductQueryParams = {
       page: currentPage.value,
       limit: ITEMS_PER_PAGE,
     };
     if (filters.query)                    params.search = filters.query;
-    if (filters.category !== 'all')       params.category = filters.category;
+    if (filters.category !== 'all')       params.category = filters.category as Product['category'];
     if (filters.minWattage > 0)           params.minWattage = filters.minWattage;
     if (filters.maxPrice < 3_000_000)     params.maxPrice = filters.maxPrice;
 
     const response = await fetchProducts(params);
-    const data = response?.data ?? [];
-    const respMeta = response?.meta;
-
-    if (Array.isArray(data) && data.length) {
-      products.value = data.map((p: any) => ({
-        id:       String(p.id),
-        name:     String(p.name),
-        category: String(p.category),
-        price:    Number(p.price),
-        wattage:  Number(p.wattage),
-        stock:    Number(p.stock ?? 0),
-        image:    p.imageUrl || null,
-      }));
-      meta.value = {
-        total: respMeta?.total ?? data.length,
-        page: respMeta?.page ?? currentPage.value,
-        pageSize: respMeta?.pageSize ?? ITEMS_PER_PAGE,
-        totalPages: respMeta?.totalPages ?? 1,
-      };
-    } else {
-      products.value = [];
-      meta.value = { total: 0, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
-    }
+    products.value = response.data;
+    meta.value = response.meta;
   } catch {
     products.value = [];
     meta.value = { total: 0, page: 1, pageSize: ITEMS_PER_PAGE, totalPages: 1 };
   } finally {
     loading.value = false;
+  }
+};
+
+const loadCategories = async () => {
+  try {
+    categories.value = await fetchProductCategories();
+  } catch {
+    categories.value = [];
   }
 };
 
@@ -333,11 +323,19 @@ const resetFilters = () => {
   loadProducts();
 };
 
-const addToCart = (product: any) => {
-  cart.add({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 });
+const addToCart = (product: Product) => {
+  cart.add({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    image: product.image ?? undefined,
+    quantity: 1,
+  });
   toast.success(`${product.name} ajouté au panier !`);
 };
 
 watch(currentPage, loadProducts);
-onMounted(loadProducts);
+onMounted(async () => {
+  await Promise.all([loadProducts(), loadCategories()]);
+});
 </script>

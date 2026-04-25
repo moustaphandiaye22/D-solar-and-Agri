@@ -1,13 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
-import { ProductCategory } from '../enums/product-category.enum';
+import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 export class ProductQueryDto {
   @IsOptional()
-  @IsEnum(ProductCategory)
-  category?: ProductCategory;
+  @IsString()
+  category?: string;
 
   @IsOptional()
+  @IsString()
   search?: string;
 
   @IsOptional()

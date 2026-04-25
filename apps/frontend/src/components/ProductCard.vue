@@ -5,7 +5,7 @@
     <!-- Image -->
     <RouterLink :to="`/products/${product.id}`" class="relative block shrink-0 overflow-hidden bg-slate-100">
       <img
-        :src="product.image || product.imageUrl"
+        :src="product.image || 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80'"
         :alt="product.name"
         class="h-52 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         loading="lazy"
@@ -79,23 +79,18 @@ import {
   CheckIcon,
 } from 'lucide-vue-next';
 import { useCartStore } from '../stores/cart';
+import type { Product } from '../types/models';
+import { formatNumber as formatPrice } from '../utils/format';
 
 const props = defineProps<{
-  product: {
-    id: string;
-    name: string;
-    category: string;
-    price: number;
-    wattage: number;
-    image?: string;
-    imageUrl?: string;
-  };
+  product: Pick<
+    Product,
+    'id' | 'name' | 'category' | 'price' | 'wattage' | 'image'
+  >;
 }>();
 
 const cart = useCartStore();
 const added = ref(false);
-
-const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
 
 const categoryIcon = computed(() => {
   const cat = props.product.category?.toLowerCase();
@@ -120,7 +115,7 @@ const handleAddToCart = () => {
     name: props.product.name,
     price: props.product.price,
     quantity: 1,
-    image: props.product.image,
+    image: props.product.image ?? undefined,
   });
   added.value = true;
   setTimeout(() => { added.value = false; }, 1800);

@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import {
   XIcon,
@@ -61,26 +61,13 @@ import {
 } from 'lucide-vue-next';
 import AppNavbar from './components/AppNavbar.vue';
 import AppFooter from './components/AppFooter.vue';
-import { useCartStore } from './stores/cart';
 import { useToastStore } from './stores/toast';
 import type { ToastType } from './stores/toast';
 
 const route       = useRoute();
-const cart        = useCartStore();
 const toastStore  = useToastStore();
 
 const showFooter = computed(() => !['/login', '/register'].includes(route.path));
-
-// Notify on cart additions
-watch(
-  () => cart.items.length,
-  (newVal, oldVal) => {
-    if (newVal > oldVal) {
-      const item = cart.items[cart.items.length - 1];
-      toastStore.success(`« ${item.name} » ajouté au panier.`);
-    }
-  },
-);
 
 // ── Toast style map ──────────────────────────────────────────
 const toastStyle = (type: ToastType) =>

@@ -150,8 +150,13 @@ import {
   EyeOffIcon,
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
-
 import { useToastStore } from '../../stores/toast';
+import { extractApiErrorMessage } from '../../utils/api';
+import {
+  hasMinTrimmedLength,
+  isValidEmail,
+  isValidPhoneNumber,
+} from '../../utils/validation';
 
 const auth   = useAuthStore();
 const router = useRouter();
@@ -166,18 +171,51 @@ const form = reactive({
   email: '',
   password: '',
   role: 'client' as const,
+  phone: '',
+  country: '',
 });
 
 const submit = async () => {
   errorMsg.value = '';
+
+  if (!hasMinTrimmedLength(form.firstName, 2)) {
+    errorMsg.value = 'Le prénom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.lastName, 2)) {
+    errorMsg.value = 'Le nom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (!isValidEmail(form.email)) {
+    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.password, 8)) {
+    errorMsg.value = 'Le mot de passe doit contenir au moins 8 caractères.';
+    return;
+  }
+  if (form.phone.trim() && !isValidPhoneNumber(form.phone)) {
+    errorMsg.value = 'Veuillez saisir un numéro de téléphone valide.';
+    return;
+  }
+
   loading.value = true;
   try {
-    await auth.register(form);
+    await auth.register({
+      ...form,
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || undefined,
+      country: form.country.trim() || undefined,
+    });
     toast.success('Compte créé avec succès. Bienvenue !');
     void router.push('/dashboard');
-  } catch (err: any) {
-    const msg = err?.response?.data?.message ?? "Erreur lors de l'inscription. Veuillez vérifier vos informations.";
-    errorMsg.value = Array.isArray(msg) ? msg.join(' · ') : msg;
+  } catch (err: unknown) {
+    errorMsg.value = extractApiErrorMessage(
+      err,
+      "Erreur lors de l'inscription. Veuillez vérifier vos informations.",
+    );
   } finally {
     loading.value = false;
   }

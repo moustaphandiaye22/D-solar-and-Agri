@@ -5,6 +5,7 @@
       v-if="orderSuccess && lastOrder" 
       :show="orderSuccess" 
       :order="lastOrder" 
+      :payment-result="paymentResult"
       @close="orderSuccess = false" 
     />
 
@@ -124,47 +125,42 @@
                  <button 
                     v-for="provider in paymentOptions" 
                     :key="provider.code"
-                    @click="selectedProvider = provider.code"
+                    @click="!provider.disabled && (selectedProvider = provider.code)"
                     class="flex items-center justify-between rounded-2xl border px-4 py-4 transition-all duration-300"
-                    :class="selectedProvider === provider.code ? 'border-brand-500 bg-brand-500/10' : 'border-slate-800 bg-slate-800/30 hover:border-slate-700'"
+                    :class="provider.disabled
+                      ? 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
+                      : selectedProvider === provider.code
+                        ? 'border-brand-500 bg-brand-500/10'
+                        : 'border-slate-800 bg-slate-800/30 hover:border-slate-700'"
                  >
                     <div class="flex items-center gap-3">
                       <div class="h-8 w-8 rounded-lg bg-white flex items-center justify-center p-1 overflow-hidden">
-                        <img v-if="provider.image" :src="provider.image" class="h-full w-full object-contain" />
-                        <component v-else :is="provider.icon" class="h-full w-full text-slate-900" />
+                       <img v-if="provider.image" :src="provider.image" class="h-full w-full object-contain" />
                       </div>
-                      <span class="text-sm font-bold" :class="selectedProvider === provider.code ? 'text-white' : 'text-slate-400'">{{ provider.label }}</span>
+                      <div class="text-left">
+                        <span class="block text-sm font-bold" :class="selectedProvider === provider.code && !provider.disabled ? 'text-white' : 'text-slate-400'">{{ provider.label }}</span>
+                        <span v-if="provider.message" class="block text-[10px] text-slate-500">{{ provider.message }}</span>
+                      </div>
                     </div>
                     <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors"
-                         :class="selectedProvider === provider.code ? 'border-brand-500 bg-brand-500' : 'border-slate-700'">
-                       <CheckIcon v-if="selectedProvider === provider.code" class="h-3 w-3 text-white stroke-[4]" />
+                         :class="selectedProvider === provider.code && !provider.disabled ? 'border-brand-500 bg-brand-500' : 'border-slate-700'">
+                       <CheckIcon v-if="selectedProvider === provider.code && !provider.disabled" class="h-3 w-3 text-white stroke-[4]" />
                     </div>
                  </button>
               </div>
+            </div>
 
-              <!-- Card Details Form (Conditional) -->
-              <Transition name="slide-fade">
-                <div v-if="selectedProvider === 'card'" class="mt-6 space-y-4 rounded-2xl bg-slate-800/50 p-6 border border-slate-700">
-                  <div class="space-y-1.5">
-                    <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Numéro de carte</label>
-                    <input v-model="cardDetails.number" type="text" placeholder="0000 0000 0000 0000" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
-                  </div>
-                  <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                      <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Expiration</label>
-                      <input v-model="cardDetails.expiry" type="text" placeholder="MM/YY" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
-                    </div>
-                    <div class="space-y-1.5">
-                      <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">CVV</label>
-                      <input v-model="cardDetails.cvv" type="text" placeholder="123" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition" />
-                    </div>
-                  </div>
-                  <div class="space-y-1.5">
-                    <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Nom sur la carte</label>
-                    <input v-model="cardDetails.name" type="text" placeholder="MOUSTAPHA NDIAYE" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition uppercase" />
-                  </div>
-                </div>
-              </Transition>
+            <div
+              v-if="selectedProvider === 'bank-transfer'"
+              class="mb-6 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-4 text-xs text-amber-100"
+            >
+              Le virement bancaire crée la commande immédiatement puis laisse le paiement en attente de validation admin.
+            </div>
+            <div
+              v-else-if="selectedProvider === 'card'"
+              class="mb-6 rounded-2xl border border-sky-400/20 bg-sky-400/10 px-4 py-4 text-xs text-sky-100"
+            >
+              Le paiement par carte est prêt dans l’architecture et sera activé dès que la passerelle carte sera configurée.
             </div>
 
             <!-- Checkout error banner -->
@@ -178,7 +174,7 @@
             <button 
               class="group relative flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-600 px-4 py-5 text-sm font-bold text-white transition-all duration-300 hover:bg-brand-500 hover:scale-[1.02] active:scale-95 disabled:opacity-30 disabled:hover:scale-100 shadow-xl shadow-brand-900/20" 
               @click="checkout"
-              :disabled="!cart.items.length || processing || !selectedProvider"
+              :disabled="!cart.items.length || processing || !selectedProvider || !paymentOptions.length"
             >
               <template v-if="processing">
                 <Loader2Icon class="h-5 w-5 animate-spin" />
@@ -208,7 +204,7 @@
              </div>
              <div>
                 <p class="text-xs font-bold text-slate-900">Besoin d'aide ?</p>
-                <p class="text-[10px] text-slate-500">Appelez le <span class="text-brand-600 font-bold">+221 33 000 00 00</span></p>
+                <p class="text-[10px] text-slate-500">Appelez le <span class="text-brand-600 font-bold">+221 77 792 5804</span></p>
              </div>
           </div>
         </aside>
@@ -218,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { 
   ArrowLeftIcon, 
@@ -232,99 +228,31 @@ import {
   Loader2Icon,
   CheckIcon,
   PhoneIcon,
-  CreditCardIcon as CardIcon,
   AlertCircleIcon,
   MapPinIcon,
 } from 'lucide-vue-next';
-import { createOrder } from '../../services/orders';
-import { fetchPaymentProviders, initiatePayment } from '../../services/payments';
 import { useCartStore } from '../../stores/cart';
-import { useToastStore } from '../../stores/toast';
 import InvoiceModal from '../../components/InvoiceModal.vue';
+import { useCartCheckout } from '../../composables/useCartCheckout';
+import { formatNumber as formatPrice } from '../../utils/format';
 
 const cart   = useCartStore();
-const toast  = useToastStore();
 const router = useRouter();
-const processing = ref(false);
-const checkoutError = ref('');
-const orderSuccess = ref(false);
-const lastOrder = ref<any>(null);
-const selectedProvider = ref('orange-money');
-const paymentReference = ref('');
-const cardDetails = reactive({
-  number: '',
-  expiry: '',
-  cvv: '',
-  name: '',
-});
-const shippingAddress = ref('');
-
-const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
-
-const paymentOptions = [
-  { 
-    code: 'orange-money', 
-    label: 'Orange Money', 
-    image: '/logos/orange.jpg' 
-  },
-  { 
-    code: 'wave', 
-    label: 'Wave', 
-    image: '/logos/wave.jpg' 
-  },
-  { code: 'card', label: 'Carte Bancaire', icon: CardIcon },
-];
-
-const checkout = async () => {
-  if (!cart.items.length || !selectedProvider.value) return;
-  if (!shippingAddress.value.trim()) {
-    toast.error('Veuillez saisir votre adresse de livraison.');
-    return;
-  }
-  checkoutError.value = '';
-  processing.value = true;
-  try {
-    // 1. Create Order
-    const order = await createOrder({
-      items: cart.items.map((item) => ({
-        productId: item.id,
-        quantity: item.quantity,
-      })),
-      paymentMethod: selectedProvider.value,
-      shippingAddress: shippingAddress.value,
-    });
-
-    // 2. Initiate Payment (Simulated for this flow)
-    await initiatePayment({
-      provider: selectedProvider.value as any,
-      amount: Number(order.totalAmount),
-      currency: 'XOF',
-      items: cart.items.map((item) => ({ name: item.name, quantity: item.quantity })),
-      orderId: order.id,
-    });
-
-    // 3. Success State
-    lastOrder.value = order;
-    orderSuccess.value = true;
-    cart.clear();
-    
-    // Smooth scroll to top
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (err: any) {
-    const msg = err?.response?.data?.message ?? 'Une erreur est survenue lors de la validation. Veuillez réessayer.';
-    checkoutError.value = Array.isArray(msg) ? msg.join(' · ') : msg;
-    toast.error(checkoutError.value);
-  } finally {
-    processing.value = false;
-  }
-};
-
-const printReceipt = () => {
-  window.print();
-};
+const {
+  checkout,
+  checkoutError,
+  lastOrder,
+  loadPaymentOptions,
+  orderSuccess,
+  paymentResult,
+  paymentOptions,
+  processing,
+  selectedProvider,
+  shippingAddress,
+} = useCartCheckout();
 
 onMounted(async () => {
-  // Logic if needed
+  await loadPaymentOptions();
 });
 </script>
 

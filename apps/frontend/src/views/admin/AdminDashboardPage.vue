@@ -61,6 +61,44 @@
       </div>
     </div>
 
+    <section class="mb-10 rounded-3xl border border-slate-200 bg-white p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Catégories</p>
+          <h2 class="mt-2 text-xl font-bold text-slate-900">Gestion des catégories</h2>
+          <p class="mt-1 max-w-2xl text-sm text-slate-500">
+            Ajoutez une nouvelle catégorie pour qu’elle soit disponible immédiatement dans l’admin et dans les filtres du catalogue.
+          </p>
+        </div>
+        <form class="flex w-full max-w-xl flex-col gap-3 sm:flex-row" @submit.prevent="handleAddCategory">
+          <input
+            v-model.trim="newCategory"
+            type="text"
+            placeholder="Ex: Pompe solaire"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-500 outline-none transition"
+          />
+          <button
+            type="submit"
+            :disabled="addingCategory"
+            class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+          >
+            {{ addingCategory ? 'Ajout...' : 'Ajouter' }}
+          </button>
+        </form>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span
+          v-for="category in availableCategories"
+          :key="category"
+          class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600"
+        >
+          {{ formatCategoryLabel(category) }}
+        </span>
+        <p v-if="!availableCategories.length" class="text-sm text-slate-400">Aucune catégorie disponible.</p>
+      </div>
+    </section>
+
     <!-- Products Management Section -->
     <section class="rounded-3xl border border-slate-200 bg-white p-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
@@ -90,7 +128,7 @@
               <td class="py-4 pl-4">
                 <div class="flex items-center gap-3">
                   <div class="h-10 w-10 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200">
-                    <img v-if="product.imageUrl" :src="product.imageUrl" class="h-full w-full object-cover" />
+                    <img v-if="product.image" :src="product.image" class="h-full w-full object-cover" />
                     <BoxIcon v-else class="h-5 w-5 text-slate-300" />
                   </div>
                   <span class="text-sm font-bold text-slate-900">{{ product.name }}</span>
@@ -179,10 +217,9 @@
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Catégorie</label>
                 <select v-model="form.category" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 outline-none transition">
-                  <option value="panel">Panneau</option>
-                  <option value="battery">Batterie</option>
-                  <option value="inverter">Onduleur</option>
-                  <option value="kit">Kit complet</option>
+                  <option v-for="category in availableCategories" :key="category" :value="category">
+                    {{ formatCategoryLabel(category) }}
+                  </option>
                 </select>
               </div>
 
@@ -323,15 +360,26 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { 
   ShieldIcon, BoxIcon, UsersIcon, TrendingUpIcon, 
-  ActivityIcon, PlusIcon, XIcon, SearchIcon, PencilIcon,
+  PlusIcon, XIcon, SearchIcon, PencilIcon,
   Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
   PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
   PackageIcon, FileTextIcon
 } from 'lucide-vue-next';
-import { api } from '../../lib/axios';
-import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../../services/products';
+import { fetchAdminOrderSummary } from '../../services/orders';
+import {
+  fetchProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  fetchProductCategories,
+  createProductCategory,
+} from '../../services/products';
+import { fetchUsers } from '../../services/users';
 import { uploadFile, uploadImage } from '../../lib/cloudinary';
 import { useToastStore } from '../../stores/toast';
+import type { Product, ProductPayload } from '../../types/models';
+import { extractApiErrorMessage } from '../../utils/api';
+import { formatCurrency as formatPrice } from '../../utils/format';
 
 // State
 const stats = reactive({
@@ -339,7 +387,8 @@ const stats = reactive({
   productsCount: 0,
   revenue: 0,
 });
-const products = ref<any[]>([]);
+const products = ref<Product[]>([]);
+const availableCategories = ref<string[]>([]);
 const searchQuery = ref('');
 const loading = ref(false);
 const showModal = ref(false);
@@ -351,12 +400,14 @@ const uploadError = ref('');
 const uploadingPdf = ref(false);
 const pdfUploadError = ref('');
 const deleteId = ref<string | null>(null);
+const newCategory = ref('');
+const addingCategory = ref(false);
 const adminCurrentPage = ref(1);
 const ADMIN_PAGE_SIZE = 10;
 const adminMeta = ref({ total: 0, totalPages: 1 });
 const toast = useToastStore();
 
-const form = reactive({
+const form = reactive<ProductPayload>({
   name: '',
   description: '',
   category: 'panel',
@@ -379,30 +430,43 @@ const filteredProducts = computed(() => {
   return products.value.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
 });
 
-// Methods
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+const formatCategoryLabel = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'panel') return 'Panneau';
+  if (normalized === 'battery') return 'Batterie';
+  if (normalized === 'inverter') return 'Onduleur';
+  if (normalized === 'kit') return 'Kit complet';
+  return value;
+};
+
+const sortCategories = (items: string[]) =>
+  Array.from(new Set(items.map((item) => item.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
+
+const getInitialCategory = () => availableCategories.value[0] ?? 'panel';
 
 const loadData = async () => {
   loading.value = true;
   try {
-    const [usersRes, productsRes, ordersRes] = await Promise.all([
-      api.get('/users'),
+    const [usersRes, productsRes, categoriesRes, summaryRes] = await Promise.all([
+      fetchUsers({ page: 1, limit: 1 }),
       fetchProducts({ page: adminCurrentPage.value, limit: ADMIN_PAGE_SIZE }),
-      api.get('/orders'),
+      fetchProductCategories(),
+      fetchAdminOrderSummary(),
     ]);
-    
-    stats.users = usersRes.data?.meta?.total ?? usersRes.data?.data?.length ?? 0;
-    
-    const allProducts = productsRes.data ?? productsRes;
-    products.value = allProducts;
-    stats.productsCount = allProducts.length;
+
+    stats.users = usersRes.meta.total;
+    products.value = productsRes.data;
+    availableCategories.value = sortCategories([
+      ...categoriesRes,
+      ...productsRes.data.map((product) => product.category),
+    ]);
+    stats.productsCount = productsRes.meta.total;
     adminMeta.value = {
-      total: productsRes.meta?.total ?? allProducts.length,
-      totalPages: productsRes.meta?.totalPages ?? 1,
+      total: productsRes.meta.total,
+      totalPages: productsRes.meta.totalPages,
     };
-    
-    const allOrders = ordersRes.data?.data ?? ordersRes.data ?? [];
-    stats.revenue = allOrders.reduce((sum: number, o: any) => sum + Number(o.totalAmount || 0), 0);
+
+    stats.revenue = summaryRes.revenue;
   } catch (err) {
     console.error('Error loading dashboard data:', err);
   } finally {
@@ -419,22 +483,22 @@ const adminGoToPage = (page: number) => {
 const openAddModal = () => {
   isEditing.value = false;
   editingId.value = null;
-  Object.assign(form, { name: '', description: '', category: 'panel', price: 0, wattage: 0, stock: 0, imageUrl: '', pdfUrl: '' });
+  Object.assign(form, { name: '', description: '', category: getInitialCategory(), price: 0, wattage: 0, stock: 0, imageUrl: '', pdfUrl: '' });
   showModal.value = true;
 };
 
-const openEditModal = (product: any) => {
+const openEditModal = (product: Product) => {
   isEditing.value = true;
   editingId.value = product.id;
   Object.assign(form, {
     name: product.name,
     description: product.description,
     category: product.category,
-    price: Number(product.price),
-    wattage: Number(product.wattage),
-    stock: Number(product.stock),
-    imageUrl: product.imageUrl,
-    pdfUrl: product.pdfUrl || '',
+    price: product.price,
+    wattage: product.wattage,
+    stock: product.stock,
+    imageUrl: product.image ?? '',
+    pdfUrl: product.pdfUrl ?? '',
   });
   showModal.value = true;
 };
@@ -451,8 +515,8 @@ const handleImageUpload = async (e: Event) => {
   try {
     form.imageUrl = await uploadImage(file);
     toast.success('Image téléchargée avec succès !');
-  } catch (err: any) {
-    uploadError.value = err.message || "Erreur lors de l'upload.";
+  } catch (err: unknown) {
+    uploadError.value = extractApiErrorMessage(err, "Erreur lors de l'upload.");
     toast.error(uploadError.value);
   } finally {
     uploadingImage.value = false;
@@ -471,8 +535,8 @@ const handlePdfUpload = async (e: Event) => {
   try {
     form.pdfUrl = await uploadFile(file);
     toast.success('Fiche technique téléchargée !');
-  } catch (err: any) {
-    pdfUploadError.value = err.message || "Erreur lors de l'upload.";
+  } catch (err: unknown) {
+    pdfUploadError.value = extractApiErrorMessage(err, "Erreur lors de l'upload.");
     toast.error(pdfUploadError.value);
   } finally {
     uploadingPdf.value = false;
@@ -482,6 +546,11 @@ const handlePdfUpload = async (e: Event) => {
 const handleSubmit = async () => {
   submitting.value = true;
   try {
+    form.category = form.category.trim();
+    if (!form.category) {
+      toast.error('Veuillez choisir une catégorie.');
+      return;
+    }
     if (isEditing.value && editingId.value) {
       await updateProduct(editingId.value, form);
       toast.success('Produit mis à jour !');
@@ -491,11 +560,33 @@ const handleSubmit = async () => {
     }
     showModal.value = false;
     await loadData();
-  } catch (err: any) {
-    const msg = err?.response?.data?.message ?? 'Une erreur est survenue.';
-    toast.error(Array.isArray(msg) ? msg.join(' · ') : msg);
+  } catch (err: unknown) {
+    toast.error(extractApiErrorMessage(err, 'Une erreur est survenue.'));
   } finally {
     submitting.value = false;
+  }
+};
+
+const handleAddCategory = async () => {
+  const value = newCategory.value.trim();
+  if (!value) {
+    toast.error('Saisissez un nom de catégorie.');
+    return;
+  }
+
+  addingCategory.value = true;
+  try {
+    const saved = await createProductCategory(value);
+    availableCategories.value = sortCategories([...availableCategories.value, saved]);
+    form.category = saved;
+    newCategory.value = '';
+    toast.success('Catégorie ajoutée avec succès.');
+  } catch (err: unknown) {
+    toast.error(
+      extractApiErrorMessage(err, 'Impossible d’ajouter la catégorie.'),
+    );
+  } finally {
+    addingCategory.value = false;
   }
 };
 

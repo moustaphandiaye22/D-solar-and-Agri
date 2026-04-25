@@ -1,49 +1,53 @@
 import { defineStore } from 'pinia';
-import { api } from '../lib/axios';
-
-type AuthUser = {
-  sub: string;
-  email: string;
-  role: 'client' | 'admin';
-  firstName?: string;
-  lastName?: string;
-  country?: string;
-  phone?: string;
-};
+import {
+  getStorageItem,
+  removeStorageItem,
+  readStorageJson,
+  setStorageItem,
+  STORAGE_KEYS,
+  writeStorageJson,
+} from '../lib/storage';
+import {
+  fetchCurrentUser,
+  loginUser,
+  logoutUserSession,
+  refreshUserSession,
+  registerUser,
+  updateCurrentUser,
+} from '../services/auth';
+import type {
+  AuthSession,
+  AuthUser,
+  LoginPayload,
+  RegisterPayload,
+  UpdateProfilePayload,
+} from '../types/models';
+import { useCartStore } from './cart';
+import { useFavoritesStore } from './favorites';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('authUser') ?? 'null') as AuthUser | null,
-    accessToken: localStorage.getItem('accessToken') ?? '',
-    refreshToken: localStorage.getItem('refreshToken') ?? '',
+    user: readStorageJson<AuthUser | null>(STORAGE_KEYS.authUser, null),
+    accessToken: getStorageItem(STORAGE_KEYS.accessToken) ?? '',
+    refreshToken: getStorageItem(STORAGE_KEYS.refreshToken) ?? '',
     loading: false,
   }),
   getters: {
     isAuthenticated: (state) => !!state.accessToken,
   },
   actions: {
-    async login(payload: { email: string; password: string }) {
+    async login(payload: LoginPayload) {
       this.loading = true;
       try {
-        const { data } = await api.post('/auth/login', payload);
-        this.persistSession(data);
+        this.persistSession(await loginUser(payload));
       } finally {
         this.loading = false;
       }
     },
-    async register(payload: {
-      firstName: string;
-      lastName: string;
-      email: string;
-      password: string;
-      role: 'client';
-      country?: string;
-      phone?: string;
-    }) {
+    async register(payload: RegisterPayload) {
       this.loading = true;
       try {
-        const { data } = await api.post('/auth/register', payload);
-        this.persistSession(data);
+        this.persistSession(await registerUser(payload));
       } finally {
         this.loading = false;
       }
@@ -51,7 +55,7 @@ export const useAuthStore = defineStore('auth', {
     async hydrateProfile() {
       if (!this.accessToken) return;
       try {
-        const { data } = await api.get('/users/me');
+        const data = await fetchCurrentUser();
         this.user = {
           sub: data.id,
           email: data.email,
@@ -61,49 +65,44 @@ export const useAuthStore = defineStore('auth', {
           country: data.country,
           phone: data.phone,
         };
-        localStorage.setItem('authUser', JSON.stringify(this.user));
+        writeStorageJson(STORAGE_KEYS.authUser, this.user);
       } catch {
         this.logout();
       }
     },
     async refreshSession() {
       if (!this.refreshToken) return;
-      const { data } = await api.post('/auth/refresh', {
-        refreshToken: this.refreshToken,
-      });
-      this.persistSession(data);
+      this.persistSession(await refreshUserSession(this.refreshToken));
     },
     async logout() {
+      const cartStore = useCartStore();
+      const favoritesStore = useFavoritesStore();
+
       try {
         if (this.accessToken && this.refreshToken) {
-          await api.post('/auth/logout', { refreshToken: this.refreshToken });
+          await logoutUserSession(this.refreshToken);
         }
       } catch { /* silently ignore network errors */ } finally {
+        cartStore.clear();
+        favoritesStore.clear();
         this.user = null;
         this.accessToken = '';
         this.refreshToken = '';
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('authUser');
-        localStorage.removeItem('cart');
-        localStorage.removeItem('favorites');
+        removeStorageItem(STORAGE_KEYS.accessToken);
+        removeStorageItem(STORAGE_KEYS.refreshToken);
+        removeStorageItem(STORAGE_KEYS.authUser);
       }
     },
-    persistSession(data: { user: AuthUser; accessToken: string; refreshToken: string }) {
+    persistSession(data: AuthSession) {
       this.user = data.user;
       this.accessToken = data.accessToken;
       this.refreshToken = data.refreshToken;
-      localStorage.setItem('accessToken', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
-      localStorage.setItem('authUser', JSON.stringify(data.user));
+      setStorageItem(STORAGE_KEYS.accessToken, data.accessToken);
+      setStorageItem(STORAGE_KEYS.refreshToken, data.refreshToken);
+      writeStorageJson(STORAGE_KEYS.authUser, data.user);
     },
-    async updateProfile(payload: {
-      firstName?: string;
-      lastName?: string;
-      country?: string;
-      phone?: string;
-    }) {
-      const { data } = await api.patch('/users/me', payload);
+    async updateProfile(payload: UpdateProfilePayload) {
+      const data = await updateCurrentUser(payload);
       this.user = {
         sub: data.id,
         email: data.email,
@@ -113,7 +112,7 @@ export const useAuthStore = defineStore('auth', {
         country: data.country,
         phone: data.phone,
       };
-      localStorage.setItem('authUser', JSON.stringify(this.user));
+      writeStorageJson(STORAGE_KEYS.authUser, this.user);
       return data;
     },
   },

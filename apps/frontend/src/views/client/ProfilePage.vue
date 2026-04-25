@@ -20,6 +20,10 @@
       </div>
 
       <form class="space-y-8" @submit.prevent="submit">
+        <div v-if="errorMsg" class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {{ errorMsg }}
+        </div>
+
         <!-- Identity Section -->
         <div>
           <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
@@ -116,11 +120,17 @@ import {
   Loader2Icon
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
+import { extractApiErrorMessage } from '../../utils/api';
+import {
+  hasMinTrimmedLength,
+  isValidPhoneNumber,
+} from '../../utils/validation';
 
 const auth = useAuthStore();
 const router = useRouter();
 const loading = ref(false);
 const success = ref(false);
+const errorMsg = ref('');
 
 const form = reactive({
   firstName: '',
@@ -139,11 +149,41 @@ watchEffect(() => {
 });
 
 const submit = async () => {
+  errorMsg.value = '';
+  success.value = false;
+
+  if (!hasMinTrimmedLength(form.firstName, 2)) {
+    errorMsg.value = 'Le prénom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.lastName, 2)) {
+    errorMsg.value = 'Le nom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (form.phone.trim() && !isValidPhoneNumber(form.phone)) {
+    errorMsg.value = 'Veuillez saisir un numéro de téléphone valide.';
+    return;
+  }
+  if (form.country.trim() && !hasMinTrimmedLength(form.country, 2)) {
+    errorMsg.value = 'Veuillez saisir un pays ou une ville valide.';
+    return;
+  }
+
   loading.value = true;
   try {
-    await auth.updateProfile(form);
+    await auth.updateProfile({
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      phone: form.phone.trim(),
+      country: form.country.trim(),
+    });
     success.value = true;
     setTimeout(() => { success.value = false; }, 3000);
+  } catch (error: unknown) {
+    errorMsg.value = extractApiErrorMessage(
+      error,
+      'Impossible de mettre votre profil à jour pour le moment.',
+    );
   } finally {
     loading.value = false;
   }

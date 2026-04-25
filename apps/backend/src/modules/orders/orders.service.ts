@@ -14,6 +14,7 @@ import { UserRole } from '../../shared/enums/user-role.enum';
 import { DomainEventBus } from '../../domain/common/events/domain-event.bus';
 import { IOrderRepository } from '../../domain/orders/repositories/order.repository.interface';
 import { OrderEntity } from '../../domain/orders/entities/order.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 
 type OrderItemSnapshot = {
   productId: string;
@@ -28,6 +29,7 @@ export class OrdersService {
     @Inject('IOrderRepository')
     private readonly orderRepository: IOrderRepository,
     private readonly eventBus: DomainEventBus,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async findAll(
@@ -42,6 +44,7 @@ export class OrdersService {
         total: result.total,
         page,
         pageSize,
+        totalPages: Math.ceil(result.total / pageSize) || 1,
       },
     };
   }
@@ -59,8 +62,13 @@ export class OrdersService {
         total: result.total,
         page,
         pageSize,
+        totalPages: Math.ceil(result.total / pageSize) || 1,
       },
     };
+  }
+
+  async getAdminSummary() {
+    return this.orderRepository.getAdminSummary();
   }
 
   async findOne(id: string) {
@@ -93,6 +101,15 @@ export class OrdersService {
       this.eventBus.publish(event);
     }
     order.markEventsAsCommitted();
+
+    await this.notificationsService.notifyOrderCreated({
+      orderId: saved.id,
+      customerId: customer.id,
+      customerEmail: customer.email,
+      customerName: `${customer.firstName} ${customer.lastName}`.trim(),
+      amount: Number(saved.totalAmount),
+      paymentMethod: dto.paymentMethod,
+    });
 
     return saved;
   }

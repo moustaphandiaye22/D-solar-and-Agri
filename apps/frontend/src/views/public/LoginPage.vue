@@ -94,8 +94,9 @@ import {
   EyeOffIcon,
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
-
 import { useToastStore } from '../../stores/toast';
+import { extractApiErrorMessage } from '../../utils/api';
+import { hasMinTrimmedLength, isValidEmail } from '../../utils/validation';
 
 const auth   = useAuthStore();
 const router = useRouter();
@@ -111,14 +112,29 @@ const form = reactive({
 
 const submit = async () => {
   errorMsg.value = '';
+
+  if (!isValidEmail(form.email)) {
+    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.password, 8)) {
+    errorMsg.value = 'Le mot de passe doit contenir au moins 8 caractères.';
+    return;
+  }
+
   loading.value = true;
   try {
-    await auth.login(form);
+    await auth.login({
+      email: form.email.trim(),
+      password: form.password,
+    });
     toast.success('Connexion réussie. Bienvenue !');
     void router.push(auth.user?.role === 'admin' ? '/admin' : '/dashboard');
-  } catch (err: any) {
-    const msg = err?.response?.data?.message ?? 'Email ou mot de passe incorrect.';
-    errorMsg.value = Array.isArray(msg) ? msg.join(' · ') : msg;
+  } catch (err: unknown) {
+    errorMsg.value = extractApiErrorMessage(
+      err,
+      'Email ou mot de passe incorrect.',
+    );
   } finally {
     loading.value = false;
   }

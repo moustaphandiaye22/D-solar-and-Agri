@@ -63,6 +63,7 @@ export class UsersService {
         total,
         page,
         pageSize,
+        totalPages: Math.ceil(total / pageSize) || 1,
       },
     };
   }

@@ -1,5 +1,5 @@
 import {
-  ForbiddenException,
+  BadRequestException,
   Inject,
   Injectable,
   NotFoundException,
@@ -10,8 +10,8 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { IProductRepository } from "../../domain/products/repositories/product.repository.interface";
 import { ProductEntity } from "../../domain/products/entities/product.entity";
 import { PaginatedResponse } from "../../shared/pagination/paginated-response";
-import { ProductCategory } from "./enums/product-category.enum";
 import { CreateProductDto } from "./dto/create-product.dto";
+import { CreateProductCategoryDto } from "./dto/create-product-category.dto";
 import { ProductQueryDto } from "./dto/product-query.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
 import { DomainEventBus } from "../../domain/common/events/domain-event.bus";
@@ -57,22 +57,17 @@ export class ProductsService {
   findOne(id: string) {
     return this.prisma.product.findFirst({
       where: { id, isApproved: true },
-      include: {
-        reviews: {
-          include: { author: true },
-          orderBy: { createdAt: "desc" },
-        },
-      },
     });
   }
 
   async create(dto: CreateProductDto) {
     const productId = crypto.randomUUID();
+    const normalizedCategory = this.normalizeCategory(dto.category);
     const product = ProductEntity.create(
       productId,
       dto.name,
       dto.description,
-      dto.category,
+      normalizedCategory,
       dto.price,
       dto.wattage,
       dto.stock,
@@ -82,6 +77,7 @@ export class ProductsService {
     );
 
     await this.productRepository.save(product);
+    await this.ensureCategoryExists(normalizedCategory);
 
     for (const event of product.getUncommittedEvents()) {
       this.eventBus.publish(event);
@@ -96,11 +92,14 @@ export class ProductsService {
   async update(id: string, dto: UpdateProductDto) {
     const product = await this.productRepository.findById(id);
     if (!product) throw new NotFoundException('Product not found');
+    const normalizedCategory = dto.category
+      ? this.normalizeCategory(dto.category)
+      : undefined;
 
     product.updateDetails({
       name: dto.name,
       description: dto.description,
-      category: dto.category as string | undefined, // Cast to match entity
+      category: normalizedCategory,
       price: typeof dto.price === "number" ? dto.price : undefined,
       wattage: dto.wattage,
       stock: dto.stock,
@@ -110,6 +109,9 @@ export class ProductsService {
     });
 
     await this.productRepository.save(product);
+    if (normalizedCategory) {
+      await this.ensureCategoryExists(normalizedCategory);
+    }
 
     for (const event of product.getUncommittedEvents()) {
       this.eventBus.publish(event);
@@ -147,6 +149,34 @@ export class ProductsService {
     });
   }
 
+  async findCategories(): Promise<string[]> {
+    const [savedCategories, usedCategories] = await this.prisma.$transaction([
+      this.prisma.productCategoryOption.findMany({
+        orderBy: { name: 'asc' },
+        select: { name: true },
+      }),
+      this.prisma.product.findMany({
+        distinct: ['category'],
+        orderBy: { category: 'asc' },
+        select: { category: true },
+      }),
+    ]);
+
+    return Array.from(
+      new Set(
+        [...savedCategories.map((item) => item.name), ...usedCategories.map((item) => item.category)]
+          .map((value) => value.trim())
+          .filter(Boolean),
+      ),
+    ).sort((a, b) => a.localeCompare(b, 'fr'));
+  }
+
+  async createCategory(dto: CreateProductCategoryDto): Promise<{ name: string }> {
+    const name = this.normalizeCategory(dto.name);
+    await this.ensureCategoryExists(name);
+    return { name };
+  }
+
   private buildPublicProductsWhere(
     query: ProductQueryDto,
   ): Prisma.ProductWhereInput {
@@ -155,7 +185,7 @@ export class ProductsService {
       ...(query.search ? {
         name: { contains: query.search, mode: Prisma.QueryMode.insensitive }
       } : {}),
-      category: query.category as ProductCategory | undefined,
+      category: query.category ? this.normalizeCategory(query.category) : undefined,
       wattage:
         typeof query.minWattage === "number"
           ? { gte: query.minWattage }
@@ -165,5 +195,21 @@ export class ProductsService {
           ? { lte: new Prisma.Decimal(query.maxPrice) }
           : undefined,
     };
+  }
+
+  private normalizeCategory(category: string): string {
+    const normalized = category.trim();
+    if (!normalized) {
+      throw new BadRequestException('Category is required');
+    }
+    return normalized;
+  }
+
+  private async ensureCategoryExists(name: string): Promise<void> {
+    await this.prisma.productCategoryOption.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
   }
 }
