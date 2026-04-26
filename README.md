@@ -1,4 +1,4 @@
-# ☀️ SolarMarket - Plateforme E-Commerce d'Équipements Solaires
+# ☀️ SVelox Energie  - Plateforme E-Commerce d'Équipements Solaires
 
 Bienvenue sur la documentation de **Velox energy**, une solution full-stack moderne de commerce électronique spécialisée dans la transition énergétique. Nous proposons une plateforme complète pour la vente d'équipements solaires (panneaux, batteries, onduleurs, kits) avec une expérience utilisateur fluide et une administration robuste.
 
