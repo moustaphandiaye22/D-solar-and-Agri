@@ -145,6 +145,7 @@ import {
   HelpCircleIcon,
   ArrowRightIcon,
   ShoppingCartIcon,
+  BellIcon,
   UserIcon,
   PhoneIcon,
   SearchIcon,
@@ -159,11 +160,17 @@ import {
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 import { fetchMyOrders } from '../../services/orders';
+import {
+  formatCurrency,
+  formatDate as formatLocaleDate,
+  formatNumber as formatPrice,
+} from '../../utils/format';
+import type { Order } from '../../types/models';
 
 const auth = useAuthStore();
 
 const loadingOrders = ref(true);
-const orders = ref<any[]>([]);
+const orders = ref<Order[]>([]);
 
 // Show latest 5 orders only on dashboard
 const recentOrders = computed(() => orders.value.slice(0, 5));
@@ -195,25 +202,21 @@ const stats = ref([
 const actions = [
   { label: 'Catalogue',  to: '/products', icon: SearchIcon },
   { label: 'Panier',     to: '/cart',     icon: ShoppingCartIcon },
+  { label: 'Notifications', to: '/notifications', icon: BellIcon },
   { label: 'Profil',     to: '/profile',  icon: UserIcon },
-  { label: 'Contact',    to: '/contact',  icon: PhoneIcon },
 ];
 
-// ── Formatters ─────────────────────────────────────────────────
-const formatPrice = (v: number | string) =>
-  new Intl.NumberFormat('fr-FR').format(Number(v));
-
 const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString('fr-FR', {
+  formatLocaleDate(dateStr, {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
   });
 
-const summarizeItems = (items: any) => {
+const summarizeItems = (items: Order['items']) => {
   const list = Array.isArray(items) ? items : [];
   if (!list.length) return 'Aucun article';
-  const total = list.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0);
+  const total = list.reduce((s, item) => s + (Number(item.quantity) || 1), 0);
   return `${total} article${total > 1 ? 's' : ''}`;
 };
 
@@ -245,8 +248,8 @@ const statusIcon = (s: string) => ({
 // ── Data fetching ───────────────────────────────────────────────
 onMounted(async () => {
   try {
-    const res = await fetchMyOrders();
-    const list: any[] = res?.data ?? res ?? [];
+    const res = await fetchMyOrders({ page: 1, limit: 1000 });
+    const list = res.data;
     orders.value = list;
 
     stats.value[0].value = String(list.length);
@@ -256,8 +259,7 @@ onMounted(async () => {
       0,
     );
     if (totalSpent > 0) {
-      stats.value[1].value =
-        new Intl.NumberFormat('fr-FR').format(Math.floor(totalSpent * 0.3)) + ' FCFA';
+      stats.value[1].value = formatCurrency(Math.floor(totalSpent * 0.3));
     }
   } catch {
     // silently fail, UI already handles empty state

@@ -317,19 +317,36 @@ import {
   CreditCardIcon, SmartphoneIcon, TrendingUpIcon, CheckCircle2Icon,
   BoxIcon, UsersIcon
 } from 'lucide-vue-next';
-import { api } from '../../lib/axios';
+import {
+  fetchAdminOrders,
+  updateOrderStatus as saveOrderStatus,
+} from '../../services/orders';
 import { useToastStore } from '../../stores/toast';
+import { extractApiErrorMessage } from '../../utils/api';
+import {
+  formatCurrency,
+  formatDate as formatLocaleDate,
+  formatNumber as formatPrice,
+} from '../../utils/format';
+import type { Order, OrderStatus } from '../../types/models';
+
+type OrderFilter = 'all' | OrderStatus;
 
 const toast = useToastStore();
-const orders = ref<any[]>([]);
+const orders = ref<Order[]>([]);
 const loading = ref(false);
 const search = ref('');
-const activeFilter = ref('all');
+const activeFilter = ref<OrderFilter>('all');
 const currentPage = ref(1);
 const PAGE_SIZE = 10;
-const selectedOrder = ref<any>(null);
+const selectedOrder = ref<Order | null>(null);
 
-const orderStatuses = [
+const orderStatuses: Array<{
+  value: OrderStatus;
+  label: string;
+  active: string;
+  inactive: string;
+}> = [
   { value: 'pending',   label: 'Attente',  active: 'bg-amber-500 text-white', inactive: 'border border-amber-200 text-amber-600 hover:bg-amber-50' },
   { value: 'paid',      label: 'Payée',    active: 'bg-blue-500 text-white',   inactive: 'border border-blue-200 text-blue-600 hover:bg-blue-50' },
   { value: 'shipped',   label: 'Expédiée', active: 'bg-purple-500 text-white', inactive: 'border border-purple-200 text-purple-600 hover:bg-purple-50' },
@@ -337,7 +354,7 @@ const orderStatuses = [
   { value: 'cancelled', label: 'Annulée',  active: 'bg-rose-500 text-white',   inactive: 'border border-rose-200 text-rose-600 hover:bg-rose-50' },
 ];
 
-const statusFilters = computed(() => [
+const statusFilters = computed<Array<{ value: OrderFilter; label: string; count: number }>>(() => [
   { value: 'all',       label: 'Toutes',   count: orders.value.length },
   { value: 'pending',   label: 'En attente', count: orders.value.filter(o => o.status === 'pending').length },
   { value: 'paid',      label: 'Payées',   count: orders.value.filter(o => o.status === 'paid').length },
@@ -352,9 +369,12 @@ const statsCards = computed(() => {
     { label: 'Total commandes', value: orders.value.length, icon: PackageIcon, bg: 'bg-blue-50', color: 'text-blue-600' },
     { label: 'En attente', value: orders.value.filter(o => o.status === 'pending').length, icon: PackageSearchIcon, bg: 'bg-amber-50', color: 'text-amber-600' },
     { label: 'Livrées', value: orders.value.filter(o => o.status === 'delivered').length, icon: CheckCircle2Icon, bg: 'bg-emerald-50', color: 'text-emerald-600' },
-    { label: 'CA Total', value: formatPrice(total) + ' F', icon: TrendingUpIcon, bg: 'bg-purple-50', color: 'text-purple-600' },
+    { label: 'CA Total', value: formatCurrency(total), icon: TrendingUpIcon, bg: 'bg-purple-50', color: 'text-purple-600' },
   ];
 });
+
+const includesQuery = (value: string | null | undefined, query: string) =>
+  value?.toLowerCase().includes(query) ?? false;
 
 const filteredOrders = computed(() => {
   let list = orders.value;
@@ -365,9 +385,9 @@ const filteredOrders = computed(() => {
     const q = search.value.toLowerCase();
     list = list.filter(o =>
       o.id.toLowerCase().includes(q) ||
-      o.customer?.firstName?.toLowerCase().includes(q) ||
-      o.customer?.lastName?.toLowerCase().includes(q) ||
-      o.customer?.email?.toLowerCase().includes(q)
+      includesQuery(o.customer?.firstName, q) ||
+      includesQuery(o.customer?.lastName, q) ||
+      includesQuery(o.customer?.email, q)
     );
   }
   return list;
@@ -382,11 +402,11 @@ const paginatedOrders = computed(() => {
 
 watch([search, activeFilter], () => { currentPage.value = 1; });
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v);
-const formatDate = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+const formatDate = (d: string) =>
+  formatLocaleDate(d, { day: '2-digit', month: 'short', year: 'numeric' });
 
 const paymentIcon = (method: string) => {
-  if (method?.toLowerCase().includes('card')) return CreditCardIcon;
+  if (method.toLowerCase().includes('card')) return CreditCardIcon;
   return SmartphoneIcon;
 };
 
@@ -401,28 +421,31 @@ const statusBadge = (status: string) => {
   return map[status] ?? { classes: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400', label: status };
 };
 
-const openDetail = (order: any) => {
+const openDetail = (order: Order) => {
   selectedOrder.value = { ...order };
 };
 
 const updateStatus = async (orderId: string, status: string) => {
   try {
-    await api.patch(`/orders/${orderId}/status`, { status });
-    const order = orders.value.find(o => o.id === orderId);
-    if (order) order.status = status;
-    if (selectedOrder.value?.id === orderId) selectedOrder.value.status = status;
-    toast.success(`Statut mis à jour : ${statusBadge(status).label}`);
-  } catch (err: any) {
-    const msg = err?.response?.data?.message ?? 'Erreur lors de la mise à jour.';
-    toast.error(Array.isArray(msg) ? msg.join(' · ') : msg);
+    const updatedOrder = await saveOrderStatus(orderId, status as OrderStatus);
+    const orderIndex = orders.value.findIndex((order) => order.id === orderId);
+    if (orderIndex >= 0) {
+      orders.value.splice(orderIndex, 1, updatedOrder);
+    }
+    if (selectedOrder.value?.id === orderId) {
+      selectedOrder.value = updatedOrder;
+    }
+    toast.success(`Statut mis à jour : ${statusBadge(updatedOrder.status).label}`);
+  } catch (err: unknown) {
+    toast.error(extractApiErrorMessage(err, 'Erreur lors de la mise à jour.'));
   }
 };
 
 onMounted(async () => {
   loading.value = true;
   try {
-    const { data } = await api.get('/orders');
-    orders.value = data?.data ?? data ?? [];
+    const response = await fetchAdminOrders({ page: 1, limit: 1000 });
+    orders.value = response.data;
   } catch {
     toast.error('Erreur lors du chargement des commandes.');
   } finally {

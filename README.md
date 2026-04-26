@@ -96,3 +96,22 @@ npx prisma generate
 
 ---
 *SolarMarket - Propulser l'énergie propre à travers le Sénégal et l'Afrique.* ⚡🌍
+
+## 📚 Documentation API
+Les endpoints de l'API sont documentés avec Swagger. Accédez à `/api/docs` lorsque le backend est en cours d'exécution.
+
+## 🧪 Tests
+Pour exécuter les tests :
+```bash
+# Tests unitaires du backend
+npm run test:backend
+
+# Tests unitaires du frontend
+npm run test:frontend
+```
+
+## 🤝 Contribuer
+Les contributions sont les bienvenues ! Veuillez lire notre [guide de contribution](CONTRIBUTING.md) pour plus de détails.
+
+## 📄 Licence
+Ce projet est sous licence MIT - voir le fichier [LICENSE](LICENSE) pour plus de détails.

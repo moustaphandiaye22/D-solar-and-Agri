@@ -77,9 +77,9 @@
           &copy; {{ new Date().getFullYear() }} Velox Energie. Tous droits réservés.
         </p>
         <div class="flex items-center gap-6">
-          <a href="#" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Vie privée</a>
-          <a href="#" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">CGU</a>
-          <a href="#" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Mentions légales</a>
+          <RouterLink to="/privacy" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Vie privée</RouterLink>
+          <RouterLink to="/terms" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">CGU</RouterLink>
+          <RouterLink to="/legal" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Mentions légales</RouterLink>
         </div>
       </div>
     </div>

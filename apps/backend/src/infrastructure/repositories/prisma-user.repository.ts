@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { UserRole as PrismaUserRole, type Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { IUserRepository } from '../../domain/users/repositories';
 import { UserEntity } from '../../domain/users/entities';
+
+type UserRecord = Prisma.UserGetPayload<Record<string, never>>;
 
 @Injectable()
 export class PrismaUserRepository implements IUserRepository {
@@ -24,7 +27,7 @@ export class PrismaUserRepository implements IUserRepository {
       lastName: entity.lastName,
       email: entity.email,
       passwordHash: entity.passwordHash ?? '', // Needs to be handled properly
-      role: entity.role as any,
+      role: entity.role as PrismaUserRole,
       country: entity.country,
       phone: entity.phone,
       isActive: entity.isActive,
@@ -70,6 +73,7 @@ export class PrismaUserRepository implements IUserRepository {
         role: true,
         country: true,
         phone: true,
+        addresses: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
@@ -92,6 +96,7 @@ export class PrismaUserRepository implements IUserRepository {
         role: true,
         country: true,
         phone: true,
+        addresses: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
@@ -120,7 +125,7 @@ export class PrismaUserRepository implements IUserRepository {
     return { data: data.map((u) => this.toEntity(u)), total };
   }
 
-  private toEntity(raw: any): UserEntity {
+  private toEntity(raw: UserRecord): UserEntity {
     return new UserEntity({
       id: raw.id,
       firstName: raw.firstName,

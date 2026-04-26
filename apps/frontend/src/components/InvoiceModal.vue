@@ -3,7 +3,7 @@
     <div v-if="show" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
       <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] bg-white shadow-2xl">
         <!-- Close Button -->
-        <button @click="$emit('close')" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
+        <button @click="$emit('close')" aria-label="Fermer la facture" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
           <XIcon class="h-5 w-5" />
         </button>
 
@@ -21,10 +21,14 @@
                 </div>
               </div>
               <div class="space-y-0.5 text-xs text-slate-500 font-medium">
-                <p>Avenue Cheikh Anta Diop, Dakar</p>
-                <p>Sénégal, CP 11000</p>
-                <p>Tél : +221 71 045 54 98 / 33 949 10 56</p>
-                <p>NINEA : 012685254</p>
+                <p>{{ COMPANY.addressLine1 }}</p>
+                <p>{{ COMPANY.addressLine2 }}</p>
+                <p>Tél / WhatsApp : {{ COMPANY.phone }}</p>
+                <p>Email : {{ COMPANY.email }}</p>
+                <p>N.I.N.E.A : {{ COMPANY.ninea }}</p>
+                <p>RC : {{ COMPANY.rc }}</p>
+                <p>Capital : {{ COMPANY.capital }}</p>
+                <p>Compte : {{ COMPANY.bankAccount }}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -77,8 +81,19 @@
                     {{ order.paymentStatus === 'paid' ? 'Payé' : 'En attente' }}
                   </span>
                 </div>
+                <div v-if="paymentResult?.paymentReference" class="flex justify-between gap-4">
+                  <span class="text-slate-400 font-medium">Référence</span>
+                  <span class="font-bold text-right text-slate-700">{{ paymentResult.paymentReference }}</span>
+                </div>
               </div>
             </div>
+          </div>
+
+          <div
+            v-if="paymentResult?.instructions"
+            class="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900"
+          >
+            {{ paymentResult.instructions }}
           </div>
 
           <!-- Items Table -->
@@ -128,7 +143,7 @@
           <!-- Footer note -->
           <div class="mt-10 pt-6 border-t border-slate-100 text-center">
             <p class="text-xs text-slate-400 font-medium">
-              Merci de votre confiance — Velox Energie · Plateau, Dakar, Sénégal · +221 71 045 54 98
+              Merci de votre confiance — Velox Energie · {{ companySummaryLine }}
             </p>
           </div>
         </div>
@@ -150,16 +165,20 @@
 
 <script setup lang="ts">
 import { XIcon, PrinterIcon } from 'lucide-vue-next';
+import { COMPANY } from '../constants/company';
+import type { Order, PaymentInitiationResult } from '../types/models';
+import { formatDate as formatLocaleDate, formatNumber } from '../utils/format';
 
 const props = defineProps<{
   show: boolean;
-  order: any;
+  order: Order;
+  paymentResult?: PaymentInitiationResult | null;
 }>();
 
 defineEmits(['close']);
 
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat('fr-FR').format(Math.round(value));
+const formatPrice = (value: number) => formatNumber(Math.round(value));
+const companySummaryLine = `${COMPANY.addressLine1} · ${COMPANY.phone} · N.I.N.E.A: ${COMPANY.ninea}`;
 
 /** HT = TTC / 1.18 — formule exacte */
 const getHT = (ttc: number) => Math.round(Number(ttc) / 1.18);
@@ -167,7 +186,7 @@ const getHT = (ttc: number) => Math.round(Number(ttc) / 1.18);
 const getTVA = (ttc: number) => Number(ttc) - getHT(ttc);
 
 const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString('fr-FR', {
+  formatLocaleDate(dateStr, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -194,7 +213,7 @@ const printInvoice = () => {
 
   const itemsRows = (o.items ?? [])
     .map(
-      (item: any) => `
+      (item) => `
       <tr>
         <td>
           <strong>${item.name ?? '—'}</strong>
@@ -362,10 +381,14 @@ const printInvoice = () => {
         </div>
       </div>
       <div class="company-info">
-        <p>Avenue Cheikh Anta Diop, Dakar</p>
-        <p>Sénégal, CP 11000</p>
-        <p>Tél : +221 71 045 54 98 / 33 949 10 56</p>
-        <p>NINEA : 012685254</p>
+        <p>${COMPANY.addressLine1}</p>
+        <p>${COMPANY.addressLine2}</p>
+        <p>Tél / WhatsApp : ${COMPANY.phone}</p>
+        <p>Email : ${COMPANY.email}</p>
+        <p>N.I.N.E.A : ${COMPANY.ninea}</p>
+        <p>RC : ${COMPANY.rc}</p>
+        <p>Capital : ${COMPANY.capital}</p>
+        <p>Compte : ${COMPANY.bankAccount}</p>
       </div>
     </div>
     <div class="invoice-meta">
@@ -444,7 +467,7 @@ const printInvoice = () => {
   <!-- Footer -->
   <div class="footer">
     <p>Merci de votre confiance &mdash; Velox Energie</p>
-    <p>Plateau, Dakar, Sénégal &bull; +221 71 045 54 98 &bull; NINEA : 012685254</p>
+    <p>${companySummaryLine.replace(/·/g, '&bull;')}</p>
   </div>
 
   <script>

@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import {
+  readStorageJson,
+  removeStorageItem,
+  STORAGE_KEYS,
+  writeStorageJson,
+} from '../lib/storage';
 
 type FavoriteItem = {
   id: string;
@@ -11,9 +17,7 @@ type FavoriteItem = {
 };
 
 export const useFavoritesStore = defineStore('favorites', () => {
-  const items = ref<FavoriteItem[]>(
-    JSON.parse(localStorage.getItem('favorites') ?? '[]')
-  );
+  const items = ref<FavoriteItem[]>(readStorageJson(STORAGE_KEYS.favorites, [] as FavoriteItem[]));
 
   const isFavorite = computed(() => (id: string) =>
     items.value.some((item) => item.id === id)
@@ -28,17 +32,27 @@ export const useFavoritesStore = defineStore('favorites', () => {
     } else {
       items.value.push(product);
     }
-    localStorage.setItem('favorites', JSON.stringify(items.value));
+    if (!items.value.length) {
+      removeStorageItem(STORAGE_KEYS.favorites);
+      return;
+    }
+
+    writeStorageJson(STORAGE_KEYS.favorites, items.value);
   };
 
   const remove = (id: string) => {
     items.value = items.value.filter((i) => i.id !== id);
-    localStorage.setItem('favorites', JSON.stringify(items.value));
+    if (!items.value.length) {
+      removeStorageItem(STORAGE_KEYS.favorites);
+      return;
+    }
+
+    writeStorageJson(STORAGE_KEYS.favorites, items.value);
   };
 
   const clear = () => {
     items.value = [];
-    localStorage.removeItem('favorites');
+    removeStorageItem(STORAGE_KEYS.favorites);
   };
 
   return { items, isFavorite, count, toggle, remove, clear };

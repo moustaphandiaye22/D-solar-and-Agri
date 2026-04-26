@@ -23,7 +23,7 @@ export class ProductEntity extends AggregateRootBase {
   readonly id: string;
   name: string;
   description: string;
-  readonly category: string;
+  category: string;
   price: number;
   wattage: number;
   stock: number;
@@ -130,7 +130,7 @@ export class ProductEntity extends AggregateRootBase {
   }): void {
     if (updates.name) this.name = updates.name;
     if (updates.description) this.description = updates.description;
-    if (updates.category) (this as any).category = updates.category; // bypass readonly for internal update
+    if (updates.category) this.category = updates.category;
     if (updates.price !== undefined) this.price = updates.price;
     if (updates.wattage !== undefined) this.wattage = updates.wattage;
     if (updates.stock !== undefined) this.stock = updates.stock;

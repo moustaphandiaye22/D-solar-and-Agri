@@ -1,8 +1,15 @@
 import { Injectable } from "@nestjs/common";
+import { OrderStatus as PrismaOrderStatus, Prisma, Product, User } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { IOrderRepository } from "../../domain/orders/repositories";
 import { OrderEntity, OrderItem } from "../../domain/orders/entities";
 import { CreateOrderDto } from "../../modules/orders/dto/create-order.dto";
+
+type OrderWithCustomer = Prisma.OrderGetPayload<{
+  include: { customer: true };
+}>;
+
+type OrderItemsJson = Prisma.InputJsonValue;
 
 @Injectable()
 export class PrismaOrderRepository implements IOrderRepository {
@@ -29,9 +36,9 @@ export class PrismaOrderRepository implements IOrderRepository {
   async save(entity: OrderEntity): Promise<OrderEntity> {
     const data = {
       customerId: entity.customerId,
-      items: entity.items as any,
+      items: entity.items as unknown as OrderItemsJson,
       totalAmount: entity.totalAmount,
-      status: entity.status as any,
+      status: entity.status as PrismaOrderStatus,
       paymentMethod: entity.paymentMethod,
       paymentStatus: entity.paymentStatus,
       shippingAddress: entity.shippingAddress,
@@ -40,7 +47,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     const order = await this.prisma.order.upsert({
       where: { id: entity.id },
       update: {
-        status: entity.status as any,
+        status: entity.status as PrismaOrderStatus,
         paymentStatus: entity.paymentStatus,
       },
       create: {
@@ -64,7 +71,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     const order = await this.prisma.order.create({
       data: {
         customerId,
-        items: [] as any,
+        items: [] as unknown as OrderItemsJson,
         totalAmount: 0,
         paymentMethod: dto.paymentMethod,
         shippingAddress: dto.shippingAddress,
@@ -120,7 +127,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     return { data: data.map((o) => this.toEntity(o)), total };
   }
 
-  async findRawAllPaginated(page: number, pageSize: number): Promise<{ data: any[]; total: number }> {
+  async findRawAllPaginated(page: number, pageSize: number): Promise<{ data: OrderWithCustomer[]; total: number }> {
     const skip = (page - 1) * pageSize;
     const [data, total] = await this.prisma.$transaction([
       this.prisma.order.findMany({
@@ -131,7 +138,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     return { data, total };
   }
 
-  async findRawByCustomerIdPaginated(customerId: string, page: number, pageSize: number): Promise<{ data: any[]; total: number }> {
+  async findRawByCustomerIdPaginated(customerId: string, page: number, pageSize: number): Promise<{ data: OrderWithCustomer[]; total: number }> {
     const skip = (page - 1) * pageSize;
     const where = { customerId };
     const [data, total] = await this.prisma.$transaction([
@@ -143,19 +150,36 @@ export class PrismaOrderRepository implements IOrderRepository {
     return { data, total };
   }
 
-  async findRawById(id: string): Promise<any> {
+  async findRawById(id: string): Promise<OrderWithCustomer | null> {
     return this.prisma.order.findUnique({ where: { id }, include: { customer: true } });
   }
+
+  async getAdminSummary(): Promise<{ revenue: number; paidOrders: number }> {
+    const [aggregate, paidOrders] = await this.prisma.$transaction([
+      this.prisma.order.aggregate({
+        where: { paymentStatus: 'paid' },
+        _sum: { totalAmount: true },
+      }),
+      this.prisma.order.count({
+        where: { paymentStatus: 'paid' },
+      }),
+    ]);
+
+    return {
+      revenue: Number(aggregate._sum.totalAmount ?? 0),
+      paidOrders,
+    };
+  }
   
-  async findProductsByIds(productIds: string[]): Promise<any[]> {
+  async findProductsByIds(productIds: string[]): Promise<Product[]> {
     return this.prisma.product.findMany({ where: { id: { in: productIds } } });
   }
 
-  async findCustomerById(id: string): Promise<any> {
+  async findCustomerById(id: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
-  async saveOrderTransaction(order: OrderEntity, items: OrderItem[]): Promise<any> {
+  async saveOrderTransaction(order: OrderEntity, items: OrderItem[]): Promise<OrderWithCustomer> {
     return this.prisma.$transaction(async (tx) => {
       // decrement stock
       for (const item of items) {
@@ -170,9 +194,9 @@ export class PrismaOrderRepository implements IOrderRepository {
         data: {
           id: order.id,
           customerId: order.customerId,
-          items: order.items as any,
+          items: order.items as unknown as OrderItemsJson,
           totalAmount: order.totalAmount,
-          status: order.status as any,
+          status: order.status as PrismaOrderStatus,
           paymentMethod: order.paymentMethod,
           paymentStatus: order.paymentStatus,
           shippingAddress: order.shippingAddress,
@@ -191,7 +215,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     }
   }
 
-  private toEntity(raw: any): OrderEntity {
+  private toEntity(raw: OrderWithCustomer): OrderEntity {
     return new OrderEntity({
       id: raw.id,
       customerId: raw.customerId,

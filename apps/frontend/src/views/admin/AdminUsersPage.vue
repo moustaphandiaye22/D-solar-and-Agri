@@ -95,7 +95,7 @@
                 </span>
               </td>
               <td class="py-4 text-xs text-slate-500 font-medium">
-                {{ new Date(user.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+                {{ formatDate(user.createdAt, { day: '2-digit', month: 'short', year: 'numeric' }) }}
               </td>
             </tr>
           </tbody>
@@ -111,28 +111,33 @@ import { RouterLink } from 'vue-router';
 import {
   UsersIcon, BoxIcon, PackageIcon, SearchIcon, Loader2Icon
 } from 'lucide-vue-next';
-import { api } from '../../lib/axios';
+import { fetchUsers } from '../../services/users';
 import { useToastStore } from '../../stores/toast';
+import type { UserProfile } from '../../types/models';
+import { formatDate } from '../../utils/format';
 
 const toast = useToastStore();
-const users = ref<any[]>([]);
+const users = ref<UserProfile[]>([]);
 const loading = ref(false);
 const searchQuery = ref('');
+
+const includesQuery = (value: string | null | undefined, query: string) =>
+  value?.toLowerCase().includes(query) ?? false;
 
 const filteredUsers = computed(() => {
   const q = searchQuery.value.toLowerCase();
   return users.value.filter(u => 
-    u.email?.toLowerCase().includes(q) || 
-    u.firstName?.toLowerCase().includes(q) || 
-    u.lastName?.toLowerCase().includes(q)
+    includesQuery(u.email, q) ||
+    includesQuery(u.firstName, q) ||
+    includesQuery(u.lastName, q)
   );
 });
 
 onMounted(async () => {
   loading.value = true;
   try {
-    const { data } = await api.get('/users');
-    users.value = data?.data ?? data ?? [];
+    const response = await fetchUsers({ page: 1, limit: 1000 });
+    users.value = response.data;
   } catch {
     toast.error('Erreur lors du chargement des utilisateurs.');
   } finally {

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getUploadSignature } from '../services/cloudinary';
+import { extractApiErrorMessage } from '../utils/api';
 
 /**
  * Uploads a file (image or PDF) to Cloudinary using a signed request.
@@ -32,10 +33,13 @@ export const uploadFile = async (file: File): Promise<string> => {
     });
 
     return response.data.secure_url;
-  } catch (error: any) {
-    const errorData = error?.response?.data?.error?.message || error?.response?.data || error.message;
-    console.error('Cloudinary upload error details:', errorData);
-    throw new Error(`Erreur Cloudinary: ${errorData}`);
+  } catch (error: unknown) {
+    const message = extractApiErrorMessage(
+      error,
+      "Erreur lors de l'envoi du fichier vers Cloudinary.",
+    );
+    console.error('Cloudinary upload error details:', message);
+    throw new Error(`Erreur Cloudinary: ${message}`);
   }
 };
 

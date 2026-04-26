@@ -20,6 +20,10 @@
       </div>
 
       <form class="space-y-8" @submit.prevent="submit">
+        <div v-if="errorMsg" class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {{ errorMsg }}
+        </div>
+
         <!-- Identity Section -->
         <div>
           <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
@@ -81,6 +85,52 @@
           </div>
         </div>
 
+        <div>
+          <div class="mb-6 flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Adresses de livraison</h2>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:bg-brand-100"
+              @click="addresses.push({ label: 'Nouvelle adresse', line1: '', line2: '', city: '', region: '', country: 'Senegal', phone: '', isDefault: addresses.length === 0 })"
+            >
+              + Ajouter une adresse
+            </button>
+          </div>
+          <div class="space-y-4">
+            <div v-for="(address, index) in addresses" :key="index" class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="mb-3 flex items-center justify-between">
+                <p class="text-sm font-bold text-slate-700">Adresse {{ index + 1 }}</p>
+                <button
+                  v-if="addresses.length > 1"
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                  @click="addresses.splice(index, 1)"
+                >
+                  Supprimer
+                </button>
+              </div>
+              <div class="grid gap-4 md:grid-cols-2">
+                <input v-model="address.label" type="text" placeholder="Libellé" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.phone" type="tel" placeholder="Téléphone" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.line1" type="text" placeholder="Adresse complète" class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.line2" type="text" placeholder="Complément d'adresse" class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.city" type="text" placeholder="Ville" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.region" type="text" placeholder="Région" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.country" type="text" placeholder="Pays" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-600">
+                  <input
+                    type="radio"
+                    name="defaultAddress"
+                    :checked="address.isDefault"
+                    @change="addresses.forEach((item, itemIndex) => { item.isDefault = itemIndex === index; })"
+                  />
+                  Adresse par défaut
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between border-t border-slate-100 pt-8">
            <div v-if="success" class="flex items-center gap-2 text-emerald-600 text-sm font-bold">
               <CheckCircle2Icon class="h-4 w-4" />
@@ -116,11 +166,19 @@ import {
   Loader2Icon
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
+import { updateMyAddresses } from '../../services/users';
+import { extractApiErrorMessage } from '../../utils/api';
+import type { UserAddress } from '../../types/models';
+import {
+  hasMinTrimmedLength,
+  isValidPhoneNumber,
+} from '../../utils/validation';
 
 const auth = useAuthStore();
 const router = useRouter();
 const loading = ref(false);
 const success = ref(false);
+const errorMsg = ref('');
 
 const form = reactive({
   firstName: '',
@@ -128,6 +186,18 @@ const form = reactive({
   phone: '',
   country: '',
 });
+const addresses = ref<UserAddress[]>([
+  {
+    label: 'Adresse principale',
+    line1: '',
+    line2: '',
+    city: '',
+    region: '',
+    country: 'Senegal',
+    phone: '',
+    isDefault: true,
+  },
+]);
 
 watchEffect(() => {
   if (auth.user) {
@@ -135,15 +205,50 @@ watchEffect(() => {
     form.lastName = auth.user.lastName ?? '';
     form.phone = auth.user.phone ?? '';
     form.country = auth.user.country ?? '';
+    if (auth.user.addresses?.length) {
+      addresses.value = auth.user.addresses.map((address) => ({ ...address }));
+    }
   }
 });
 
 const submit = async () => {
+  errorMsg.value = '';
+  success.value = false;
+
+  if (!hasMinTrimmedLength(form.firstName, 2)) {
+    errorMsg.value = 'Le prénom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.lastName, 2)) {
+    errorMsg.value = 'Le nom doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (form.phone.trim() && !isValidPhoneNumber(form.phone)) {
+    errorMsg.value = 'Veuillez saisir un numéro de téléphone valide.';
+    return;
+  }
+  if (form.country.trim() && !hasMinTrimmedLength(form.country, 2)) {
+    errorMsg.value = 'Veuillez saisir un pays ou une ville valide.';
+    return;
+  }
+
   loading.value = true;
   try {
-    await auth.updateProfile(form);
+    await auth.updateProfile({
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      phone: form.phone.trim(),
+      country: form.country.trim(),
+    });
+    await updateMyAddresses(addresses.value);
+    await auth.hydrateProfile();
     success.value = true;
     setTimeout(() => { success.value = false; }, 3000);
+  } catch (error: unknown) {
+    errorMsg.value = extractApiErrorMessage(
+      error,
+      'Impossible de mettre votre profil à jour pour le moment.',
+    );
   } finally {
     loading.value = false;
   }

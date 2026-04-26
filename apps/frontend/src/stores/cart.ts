@@ -1,4 +1,10 @@
 import { defineStore } from 'pinia';
+import {
+  readStorageJson,
+  removeStorageItem,
+  STORAGE_KEYS,
+  writeStorageJson,
+} from '../lib/storage';
 
 export type CartItem = {
   id: string;
@@ -10,7 +16,7 @@ export type CartItem = {
 
 export const useCartStore = defineStore('cart', {
   state: () => ({
-    items: JSON.parse(localStorage.getItem('cartItems') ?? '[]') as CartItem[],
+    items: readStorageJson(STORAGE_KEYS.cart, [] as CartItem[]),
   }),
   getters: {
     total: (state) =>
@@ -40,10 +46,15 @@ export const useCartStore = defineStore('cart', {
     },
     clear() {
       this.items = [];
-      this.persist();
+      removeStorageItem(STORAGE_KEYS.cart);
     },
     persist() {
-      localStorage.setItem('cartItems', JSON.stringify(this.items));
+      if (!this.items.length) {
+        removeStorageItem(STORAGE_KEYS.cart);
+        return;
+      }
+
+      writeStorageJson(STORAGE_KEYS.cart, this.items);
     },
   },
 });

@@ -5,6 +5,7 @@ import { UserRole } from '../../shared/enums/user-role.enum';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { RolesGuard } from '../../shared/guards/roles.guard';
 import { AuthenticatedUser } from '../../shared/interfaces/authenticated-user.interface';
+import { CreateProductCategoryDto } from './dto/create-product-category.dto';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -19,10 +20,28 @@ export class ProductsController {
     return this.productsService.findAll(query);
   }
 
+  @Get('categories')
+  findCategories() {
+    return this.productsService.findCategories();
+  }
+
+  @Get('alerts/low-stock')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  getLowStockAlerts() {
+    return this.productsService.getLowStockAlerts();
+  }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(id);
+  }
+
+  @Post('categories')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  createCategory(@Body() dto: CreateProductCategoryDto) {
+    return this.productsService.createCategory(dto);
   }
 
   @Post()

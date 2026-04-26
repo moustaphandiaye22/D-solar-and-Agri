@@ -316,6 +316,13 @@ import { useCartStore } from '../../stores/cart';
 import { useFavoritesStore } from '../../stores/favorites';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
+import { extractApiErrorMessage } from '../../utils/api';
+import { hasMinTrimmedLength } from '../../utils/validation';
+import {
+  formatDate as formatLocaleDate,
+  formatNumber as formatPrice,
+} from '../../utils/format';
+import type { Product, Review } from '../../types/models';
 
 const route = useRoute();
 const router = useRouter();
@@ -324,12 +331,27 @@ const favorites = useFavoritesStore();
 const auth = useAuthStore();
 const toast = useToastStore();
 
-const productState = ref<any>({});
-const reviews = ref<any[]>([]);
+const productState = ref<Product | null>(null);
+const reviews = ref<Review[]>([]);
 const submittingReview = ref(false);
 const reviewError = ref('');
 
-const product = computed(() => productState.value);
+const product = computed(
+  () =>
+    productState.value ?? {
+      id: '',
+      name: '',
+      description: '',
+      category: 'panel',
+      price: 0,
+      wattage: 0,
+      stock: 0,
+      image: null,
+      pdfUrl: null,
+      specs: [],
+      isApproved: true,
+    },
+);
 const isFav = computed(() => favorites.isFavorite(product.value.id));
 const FALLBACK_PDF_URL = '/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf';
 const documentationUrl = computed(() => product.value.pdfUrl || FALLBACK_PDF_URL);
@@ -341,8 +363,8 @@ const avgRating = computed(() => {
 
 const reviewForm = reactive({ rating: 0, comment: '' });
 
-const formatPrice = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
-const formatDate = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+const formatDate = (d: string) =>
+  formatLocaleDate(d, { day: '2-digit', month: 'short', year: 'numeric' });
 
 const categoryIcon = computed(() => {
   const cat = product.value.category?.toLowerCase();
@@ -385,7 +407,7 @@ const addToCart = () => {
     id: product.value.id,
     name: product.value.name,
     price: product.value.price,
-    image: product.value.image,
+    image: product.value.image ?? undefined,
     quantity: 1
   });
   toast.success(`${product.value.name} ajouté au panier !`);
@@ -396,7 +418,7 @@ const toggleFavorite = () => {
     id: product.value.id,
     name: product.value.name,
     price: product.value.price,
-    image: product.value.image,
+    image: product.value.image ?? undefined,
     category: product.value.category,
     wattage: product.value.wattage,
   });
@@ -416,6 +438,10 @@ const submitReview = async () => {
     reviewError.value = 'Veuillez écrire un commentaire.';
     return;
   }
+  if (!hasMinTrimmedLength(reviewForm.comment, 10)) {
+    reviewError.value = 'Votre commentaire doit contenir au moins 10 caractères.';
+    return;
+  }
   reviewError.value = '';
   submittingReview.value = true;
   try {
@@ -427,8 +453,11 @@ const submitReview = async () => {
     reviewForm.rating = 0;
     reviewForm.comment = '';
     toast.success('Merci pour votre avis !');
-  } catch (err: any) {
-    reviewError.value = err?.response?.data?.message ?? 'Erreur lors de l\'envoi.';
+  } catch (err: unknown) {
+    reviewError.value = extractApiErrorMessage(
+      err,
+      "Erreur lors de l'envoi.",
+    );
   } finally {
     submittingReview.value = false;
   }
@@ -439,23 +468,12 @@ onMounted(async () => {
   try {
     const data = await fetchProduct(id);
     if (data) {
-      productState.value = {
-        id: data.id,
-        name: data.name,
-        description: data.description,
-        category: data.category,
-        price: Number(data.price),
-        wattage: Number(data.wattage),
-        stock: Number(data.stock ?? 0),
-        image: data.imageUrl ?? null,
-        pdfUrl: data.pdfUrl ?? null,
-      };
+      productState.value = data;
     } else {
       router.push('/404');
       return;
     }
-    const reviewsData = await fetchReviewsByProduct(id);
-    reviews.value = Array.isArray(reviewsData) ? reviewsData : (reviewsData?.data ?? []);
+    reviews.value = await fetchReviewsByProduct(id);
   } catch {
     router.push('/404');
   }

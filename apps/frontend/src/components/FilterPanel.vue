@@ -3,18 +3,16 @@
     <!-- Search -->
     <div>
       <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        <SearchIcon class="h-3.5 w-3.5" />
         Recherche
       </label>
       <div class="relative">
         <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          :value="filters.query"
-          @input="emit('update:filters', { ...filters, query: ($event.target as HTMLInputElement).value })"
-          type="text"
-          placeholder="Nom du produit…"
-          class="input-base pl-9"
-        />
+         <input
+           :value="filters.query"
+           @input="emit('update:filters', { ...filters, query: ($event.target as HTMLInputElement).value })"
+           type="text"
+           class="input-base pl-9"
+         />
       </div>
     </div>
 
@@ -89,7 +87,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { SearchIcon, LayoutGridIcon, ZapIcon, BanknoteIcon } from 'lucide-vue-next';
+import { formatCurrency as formatPrice } from '../utils/format';
 
 const props = defineProps<{
   filters: {
@@ -98,6 +98,7 @@ const props = defineProps<{
     minWattage: number;
     maxPrice: number;
   };
+  categories?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -105,13 +106,20 @@ const emit = defineEmits<{
   (e: 'reset'): void;
 }>();
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+const formatCategoryLabel = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'panel') return 'Panneaux';
+  if (normalized === 'battery') return 'Batteries';
+  if (normalized === 'inverter') return 'Onduleurs';
+  if (normalized === 'kit') return 'Kits';
+  return value;
+};
 
-const categoryOptions = [
-  { label: 'Toutes',    value: 'all' },
-  { label: 'Panneaux',  value: 'panel' },
-  { label: 'Batteries', value: 'battery' },
-  { label: 'Onduleurs', value: 'inverter' },
-  { label: 'Kits',      value: 'kit' },
-];
+const categoryOptions = computed(() => [
+  { label: 'Toutes', value: 'all' },
+  ...((props.categories ?? []).map((value) => ({
+    label: formatCategoryLabel(value),
+    value,
+  }))),
+]);
 </script>

@@ -112,6 +112,11 @@
             </div>
 
             <!-- Success / error -->
+            <div v-if="errorMsg" class="flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+              <ExternalLinkIcon class="h-4 w-4 shrink-0" />
+              {{ errorMsg }}
+            </div>
+
             <div v-if="successMsg" class="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
               <CheckCircleIcon class="h-4 w-4 shrink-0" />
               {{ successMsg }}
@@ -165,22 +170,24 @@
           <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="relative">
               <iframe
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-17.4562%2C14.6728%2C-17.3762%2C14.7128&layer=mapnik&marker=14.6928%2C-17.4362"
+                :src="mapEmbedUrl"
                 class="h-56 w-full border-0"
-                title="Localisation Velox Energie — Dakar, Sénégal"
+                title="Localisation Velox Energie — Passy, Sénégal"
                 loading="lazy"
                 allowfullscreen
               ></iframe>
               <!-- Pin label overlay -->
               <div class="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">
                 <MapPinIcon class="h-4 w-4 shrink-0 text-brand-600" />
-                <span class="text-xs font-bold text-slate-800">Plateau, Dakar, Sénégal</span>
+                <span class="text-xs font-bold text-slate-800">{{ COMPANY.locationLabel }}</span>
               </div>
             </div>
             <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
-              <p class="text-xs text-slate-400">Avenue Léopold S. Senghor, Dakar</p>
+              <p class="text-xs text-slate-400">
+                Coordonnées GPS : {{ COMPANY.coordinates.lat }}, {{ COMPANY.coordinates.lng }}
+              </p>
               <a
-                href="https://www.google.com/maps/search/Plateau+Avenue+Léopold+Sédar+Senghor+Dakar+Sénégal"
+                :href="googleMapsUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
@@ -240,6 +247,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
+import { COMPANY } from '../../constants/company';
 import { submitContactForm } from '../../services/contact';
 import {
   MessageSquareIcon,
@@ -258,10 +266,19 @@ import {
   FacebookIcon,
   InstagramIcon,
   ShieldCheckIcon,
+  BanknoteIcon,
+  LandmarkIcon,
 } from 'lucide-vue-next';
+import { extractApiErrorMessage } from '../../utils/api';
+import {
+  hasMinTrimmedLength,
+  isValidEmail,
+  isValidPhoneNumber,
+} from '../../utils/validation';
 
 const sending = ref(false);
 const successMsg = ref('');
+const errorMsg = ref('');
 
 const form = reactive({
   firstName: '',
@@ -273,31 +290,76 @@ const form = reactive({
 });
 
 const submitForm = async () => {
+  errorMsg.value = '';
+  successMsg.value = '';
+
+  if (!hasMinTrimmedLength(form.firstName, 2)) {
+    errorMsg.value = 'Veuillez saisir un prénom valide d’au moins 2 caractères.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.lastName, 2)) {
+    errorMsg.value = 'Veuillez saisir un nom valide d’au moins 2 caractères.';
+    return;
+  }
+  if (!isValidEmail(form.email)) {
+    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    return;
+  }
+  if (form.phone.trim() && !isValidPhoneNumber(form.phone)) {
+    errorMsg.value = 'Veuillez saisir un numéro de téléphone valide au format sénégalais.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.subject, 3)) {
+    errorMsg.value = 'Veuillez choisir ou saisir un sujet clair.';
+    return;
+  }
+  if (!hasMinTrimmedLength(form.message, 10)) {
+    errorMsg.value = 'Votre message doit contenir au moins 10 caractères.';
+    return;
+  }
+
   sending.value = true;
   try {
     await submitContactForm({
-      name: `${form.firstName} ${form.lastName}`,
-      email: form.email,
-      subject: form.subject || 'Contact Request',
-      message: form.message,
+      name: `${form.firstName.trim()} ${form.lastName.trim()}`,
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
     });
     successMsg.value = 'Votre message a été envoyé avec succès ! Nous vous répondrons sous 24h.';
     Object.assign(form, { firstName: '', lastName: '', email: '', phone: '', subject: '', message: '' });
     setTimeout(() => { successMsg.value = ''; }, 5000);
-  } catch (error) {
-    console.error('Failed to send message:', error);
-    alert('Une erreur est survenue lors de l\'envoi du message. Veuillez réessayer.');
+  } catch (error: unknown) {
+    errorMsg.value = extractApiErrorMessage(
+      error,
+      "Une erreur est survenue lors de l'envoi du message. Veuillez réessayer.",
+    );
   } finally {
     sending.value = false;
   }
 };
 
+const bbox = [
+  COMPANY.coordinates.lng - 0.02,
+  COMPANY.coordinates.lat - 0.015,
+  COMPANY.coordinates.lng + 0.02,
+  COMPANY.coordinates.lat + 0.015,
+];
+
+const mapEmbedUrl =
+  `https://www.openstreetmap.org/export/embed.html?bbox=${bbox[0]}%2C${bbox[1]}%2C${bbox[2]}%2C${bbox[3]}&layer=mapnik&marker=${COMPANY.coordinates.lat}%2C${COMPANY.coordinates.lng}`;
+
+const googleMapsUrl =
+  `https://www.google.com/maps/search/?api=1&query=${COMPANY.coordinates.lat},${COMPANY.coordinates.lng}`;
+
 const contactInfos = [
-  { icon: MailIcon, label: 'Email', value: 'support@solarmarket.sn' },
-  { icon: PhoneIcon, label: 'Téléphone', value: '+221 71 045 54 98 / 77 792 58 04' },
-  { icon: PhoneIcon, label: 'Fixe', value: '+221 33 949 10 56' },
-  { icon: ShieldCheckIcon, label: 'NINEA', value: '012685254' },
-  { icon: MapPinIcon, label: 'Adresse', value: 'Plateau, Avenue Léopold S. Senghor, Dakar' },
+  { icon: MailIcon, label: 'Email', value: COMPANY.email },
+  { icon: PhoneIcon, label: 'Téléphone / WhatsApp', value: COMPANY.phone },
+  { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: COMPANY.ninea },
+  { icon: ShieldCheckIcon, label: 'RC', value: COMPANY.rc },
+  { icon: BanknoteIcon, label: 'Capital', value: COMPANY.capital },
+  { icon: LandmarkIcon, label: 'Compte bancaire', value: COMPANY.bankAccount },
+  { icon: MapPinIcon, label: 'Adresse', value: `${COMPANY.addressLine1}, ${COMPANY.addressLine2}` },
 ];
 
 const hours = [

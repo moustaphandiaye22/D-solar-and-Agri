@@ -166,26 +166,15 @@ import ProductCard from '../../components/ProductCard.vue';
 import SectionHeader from '../../components/SectionHeader.vue';
 import SolarCalculator from '../../components/SolarCalculator.vue';
 import { ref, onMounted } from 'vue';
-import { api } from '../../lib/axios';
+import { fetchProducts } from '../../services/products';
+import type { Product } from '../../types/models';
 
-const featuredProducts = ref<any[]>([]);
+const featuredProducts = ref<Product[]>([]);
 
 onMounted(async () => {
   try {
-    const { data } = await api.get('/products');
-    const productsList = Array.isArray(data) ? data : (data.data || []);
-    
-    // Map raw API products to the format expected by components (imageUrl -> image)
-    featuredProducts.value = productsList.slice(0, 3).map((p: any) => ({
-      id: p.id,
-      name: p.name,
-      description: p.description,
-      category: p.category,
-      price: Number(p.price),
-      wattage: Number(p.wattage),
-      stock: Number(p.stock ?? 0),
-      image: p.imageUrl || null,
-    }));
+    const response = await fetchProducts({ page: 1, limit: 3 });
+    featuredProducts.value = response.data;
   } catch (error) {
     console.error('Failed to load featured products', error);
   }
@@ -240,7 +229,7 @@ const features = [
   },
   {
     title: 'Paiement mobile',
-    desc: 'Wave, Orange Money et carte bancaire acceptés. Transactions 100 % sécurisées.',
+    desc: 'Wave et Orange Money acceptés. Transactions 100 % sécurisées.',
     icon: CreditCardIcon,
   },
   {

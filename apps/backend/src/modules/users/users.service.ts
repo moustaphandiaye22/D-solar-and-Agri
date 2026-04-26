@@ -7,6 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { PasswordHasherService } from '../../shared/services/password-hasher.service';
 import { UserRole } from '../../shared/enums/user-role.enum';
 import { CreateUserDto } from './dto/create-user.dto';
+import { AddressItemDto } from './dto/update-addresses.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
@@ -63,6 +64,7 @@ export class UsersService {
         total,
         page,
         pageSize,
+        totalPages: Math.ceil(total / pageSize) || 1,
       },
     };
   }
@@ -131,6 +133,7 @@ export class UsersService {
     role: string;
     country: string | null;
     phone: string | null;
+    addresses: Prisma.JsonValue;
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
@@ -143,6 +146,7 @@ export class UsersService {
       role: user.role,
       country: user.country,
       phone: user.phone,
+      addresses: Array.isArray(user.addresses) ? user.addresses : [],
       isActive: user.isActive,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
@@ -166,6 +170,7 @@ export class UsersService {
       role: true,
       country: true,
       phone: true,
+      addresses: true,
       isActive: true,
       createdAt: true,
       updatedAt: true,
@@ -178,5 +183,31 @@ export class UsersService {
       passwordHash: true,
       refreshTokenHash: true,
     };
+  }
+
+  async updateAddresses(id: string, addresses: AddressItemDto[]) {
+    const normalized = addresses.map((address, index) => ({
+      id: crypto.randomUUID(),
+      label: address.label.trim(),
+      line1: address.line1.trim(),
+      line2: address.line2?.trim() ?? '',
+      city: address.city?.trim() ?? '',
+      region: address.region?.trim() ?? '',
+      country: address.country?.trim() ?? 'Senegal',
+      phone: address.phone?.trim() ?? '',
+      isDefault:
+        address.isDefault === true ||
+        (index === 0 && !addresses.some((item) => item.isDefault)),
+    }));
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: {
+        addresses: normalized as unknown as Prisma.InputJsonValue,
+      },
+      select: this.baseUserSelect(),
+    });
+
+    return this.sanitize(updated);
   }
 }

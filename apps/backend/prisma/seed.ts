@@ -10,6 +10,7 @@ async function main() {
   await prisma.review.deleteMany();
   await prisma.order.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.productCategoryOption.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await argon2.hash('Password123!');
@@ -37,6 +38,16 @@ async function main() {
       country: 'Senegal',
       phone: '773333333',
     },
+  });
+
+  await prisma.productCategoryOption.createMany({
+    data: [
+      { name: 'panel' },
+      { name: 'battery' },
+      { name: 'inverter' },
+      { name: 'kit' },
+    ],
+    skipDuplicates: true,
   });
 
   // 2. Create Products (Administrator registers them directly)

@@ -114,15 +114,27 @@ import { HeartIcon, ZapIcon, SunIcon, ShoppingCartIcon, ArrowRightIcon } from 'l
 import { useFavoritesStore } from '../../stores/favorites';
 import { useCartStore } from '../../stores/cart';
 import { useToastStore } from '../../stores/toast';
+import { formatNumber as formatPrice } from '../../utils/format';
 
 const favorites = useFavoritesStore();
 const cart = useCartStore();
 const toast = useToastStore();
 
-const formatPrice = (v: number) => new Intl.NumberFormat('fr-FR').format(v);
-
-const addToCart = (item: any) => {
-  cart.add({ id: item.id, name: item.name, price: item.price, image: item.image, quantity: 1 });
+const addToCart = (
+  item: {
+    id: string;
+    name: string;
+    price: number;
+    image?: string;
+  },
+) => {
+  cart.add({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    image: item.image ?? undefined,
+    quantity: 1,
+  });
   toast.success(`${item.name} ajouté au panier !`);
 };
 </script>

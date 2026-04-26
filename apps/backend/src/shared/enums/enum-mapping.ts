@@ -4,11 +4,9 @@
  */
 
 import { UserRole } from "./user-role.enum";
-import { ProductCategory } from "../../modules/products/enums/product-category.enum";
 import { OrderStatus } from "../../modules/orders/enums/order-status.enum";
 
 export const DomainEnums = {
   UserRole,
-  ProductCategory,
   OrderStatus,
 } as const;

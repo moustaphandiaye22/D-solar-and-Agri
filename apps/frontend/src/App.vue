@@ -2,7 +2,12 @@
   <div class="min-h-screen text-slate-900 flex flex-col">
     <AppNavbar />
 
-    <main class="flex-1 mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+    <main
+      class="flex-1"
+      :class="isAuthPage
+        ? 'flex items-center justify-center p-4 sm:p-6'
+        : 'mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8'"
+    >
       <RouterView v-slot="{ Component }">
         <Transition name="fade" mode="out-in">
           <component :is="Component" />
@@ -50,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import {
   XIcon,
@@ -61,26 +66,16 @@ import {
 } from 'lucide-vue-next';
 import AppNavbar from './components/AppNavbar.vue';
 import AppFooter from './components/AppFooter.vue';
-import { useCartStore } from './stores/cart';
 import { useToastStore } from './stores/toast';
 import type { ToastType } from './stores/toast';
 
 const route       = useRoute();
-const cart        = useCartStore();
 const toastStore  = useToastStore();
 
-const showFooter = computed(() => !['/login', '/register'].includes(route.path));
+const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+const isAuthPage = computed(() => AUTH_PATHS.includes(route.path));
 
-// Notify on cart additions
-watch(
-  () => cart.items.length,
-  (newVal, oldVal) => {
-    if (newVal > oldVal) {
-      const item = cart.items[cart.items.length - 1];
-      toastStore.success(`« ${item.name} » ajouté au panier.`);
-    }
-  },
-);
+const showFooter = computed(() => !['/login', '/register'].includes(route.path));
 
 // ── Toast style map ──────────────────────────────────────────
 const toastStyle = (type: ToastType) =>
