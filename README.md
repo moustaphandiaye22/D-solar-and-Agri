@@ -57,6 +57,10 @@ Le projet est entièrement automatisé pour la production.
 | `JWT_SECRET` | Signature des tokens de sécurité |
 | `VITE_API_URL` | Point d'entrée de l'API pour le frontend |
 | `CLOUDINARY_URL` | Stockage des images produits |
+| `TWILIO_ACCOUNT_SID` | Identifiant du compte Twilio pour l'envoi SMS |
+| `TWILIO_AUTH_TOKEN` | Jeton secret Twilio |
+| `TWILIO_FROM_PHONE` | Numéro Twilio actif utilisé comme expéditeur SMS |
+| `TWILIO_STATUS_CALLBACK_URL` | URL publique du webhook de statut SMS (`/api/notifications/twilio/status`) |
 
 ---
 

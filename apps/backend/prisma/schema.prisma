@@ -137,21 +137,22 @@ model PaymentTransaction {
 }
 
 model NotificationLog {
-  id         String   @id @default(uuid())
-  type       String
-  channel    String
-  status     String   @default("queued")
-  recipient  String
-  subject    String
-  message    String
-  orderId    String?
-  customerId String?
-  metadata   Json     @default("{}")
-  readAt     DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  order      Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
-  customer   User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  id                String   @id @default(uuid())
+  type              String
+  channel           String
+  status            String   @default("queued")
+  recipient         String
+  subject           String
+  message           String
+  orderId           String?
+  customerId        String?
+  providerMessageId String?  @unique
+  metadata          Json     @default("{}")
+  readAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  order             Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  customer          User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
   @@index([type, createdAt])
   @@index([channel, status])

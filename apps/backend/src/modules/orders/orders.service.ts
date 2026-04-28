@@ -106,9 +106,12 @@ export class OrdersService {
       orderId: saved.id,
       customerId: customer.id,
       customerEmail: customer.email,
+      customerPhone: customer.phone,
       customerName: `${customer.firstName} ${customer.lastName}`.trim(),
       amount: Number(saved.totalAmount),
       paymentMethod: dto.paymentMethod,
+      items,
+      shippingAddress: saved.shippingAddress,
     });
 
     return saved;

@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { NotificationLog } from '@prisma/client';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserRole } from '../../shared/enums/user-role.enum';
 import { AuthenticatedUser } from '../../shared/interfaces/authenticated-user.interface';
@@ -12,6 +14,12 @@ type NotificationPayload = {
   orderId?: string;
   customerId?: string;
   metadata?: Record<string, string | number | boolean | null>;
+};
+
+type OrderItemSummary = {
+  name: string;
+  quantity: number;
+  unitPrice: number;
 };
 
 @Injectable()
@@ -85,9 +93,13 @@ export class NotificationsService {
         orderId: payload.orderId,
         customerId: payload.customerId,
         metadata: payload.metadata ?? {},
-        status: 'sent',
+        status: payload.channel === 'sms' ? 'queued' : 'sent',
       },
     });
+
+    if (payload.channel === 'sms') {
+      return this.sendSms(notification, payload);
+    }
 
     this.logger.log(
       `[${payload.channel}] ${payload.type} -> ${payload.recipient} | ${payload.subject}`,
@@ -100,11 +112,14 @@ export class NotificationsService {
     orderId: string;
     customerId: string;
     customerEmail: string;
+    customerPhone?: string | null;
     customerName: string;
     amount: number;
     paymentMethod: string;
+    items?: OrderItemSummary[];
+    shippingAddress?: string | null;
   }) {
-    return Promise.all([
+    const notifications: Promise<NotificationLog>[] = [
       this.notify({
         type: 'order.created.customer',
         channel: 'email',
@@ -123,7 +138,23 @@ export class NotificationsService {
         orderId: params.orderId,
         customerId: params.customerId,
       }),
-    ]);
+    ];
+
+    if (params.customerPhone) {
+      notifications.push(
+        this.notify({
+          type: 'order.created.customer.sms',
+          channel: 'sms',
+          recipient: params.customerPhone,
+          subject: 'Commande enregistrée',
+          message: this.buildOrderCreatedSms(params),
+          orderId: params.orderId,
+          customerId: params.customerId,
+        }),
+      );
+    }
+
+    return Promise.all(notifications);
   }
 
   async notifyPaymentPending(params: {
@@ -191,5 +222,220 @@ export class NotificationsService {
       message: `Le contact ${params.name} (${params.email}) a envoyé un nouveau message. Identifiant: ${params.contactId}.`,
       metadata: { contactId: params.contactId },
     });
+  }
+
+  isValidTwilioWebhook(
+    signature: string | undefined,
+    params: Record<string, string | undefined>,
+  ): boolean {
+    const callbackUrl = process.env.TWILIO_STATUS_CALLBACK_URL;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+    if (!callbackUrl || !authToken) {
+      const isProduction = process.env.NODE_ENV === 'production';
+      const message =
+        'TWILIO_STATUS_CALLBACK_URL non configure: verification de signature webhook indisponible.';
+
+      if (isProduction) {
+        this.logger.error(message);
+        return false;
+      }
+
+      this.logger.warn(message);
+      return true;
+    }
+
+    if (!signature) {
+      return false;
+    }
+
+    const signedPayload = Object.keys(params)
+      .sort()
+      .reduce((payload, key) => `${payload}${key}${params[key] ?? ''}`, callbackUrl);
+    const expectedSignature = createHmac('sha1', authToken)
+      .update(signedPayload)
+      .digest('base64');
+
+    return this.safeCompare(signature, expectedSignature);
+  }
+
+  async updateSmsStatusFromTwilio(params: Record<string, string | undefined>) {
+    const providerMessageId = params.MessageSid ?? params.SmsSid;
+    const providerStatus = params.MessageStatus ?? params.SmsStatus;
+
+    if (!providerMessageId || !providerStatus) {
+      this.logger.warn('Webhook Twilio ignore: MessageSid ou MessageStatus manquant.');
+      return;
+    }
+
+    const notification = await this.prisma.notificationLog.findUnique({
+      where: { providerMessageId },
+    });
+
+    if (!notification) {
+      this.logger.warn(`Webhook Twilio ignore: notification introuvable pour ${providerMessageId}.`);
+      return;
+    }
+
+    await this.prisma.notificationLog.update({
+      where: { id: notification.id },
+      data: {
+        status: this.normalizeTwilioStatus(providerStatus),
+        metadata: {
+          ...this.asRecord(notification.metadata),
+          provider: 'twilio',
+          providerMessageId,
+          providerStatus,
+          errorCode: params.ErrorCode ?? null,
+          errorMessage: params.ErrorMessage ?? null,
+          lastStatusCallbackAt: new Date().toISOString(),
+        },
+      },
+    });
+
+    this.logger.log(
+      `[sms] ${notification.type} ${providerMessageId} -> ${providerStatus}`,
+    );
+  }
+
+  private buildOrderCreatedSms(params: {
+    orderId: string;
+    customerName: string;
+    amount: number;
+    paymentMethod: string;
+    items?: OrderItemSummary[];
+    shippingAddress?: string | null;
+  }): string {
+    const orderReference = params.orderId.slice(0, 8).toUpperCase();
+    const firstItem = params.items?.[0];
+    const itemLabel = firstItem
+      ? `${this.shorten(firstItem.name, 18)} x${firstItem.quantity}`
+      : 'details commande';
+    const shippingLabel = params.shippingAddress
+      ? this.shorten(params.shippingAddress.split(',')[0], 14)
+      : 'a confirmer';
+
+    return `Velox Energie: commande #${orderReference} recue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Paiement ${params.paymentMethod}. Livraison ${shippingLabel}. Merci.`;
+  }
+
+  private formatAmount(amount: number): string {
+    return Math.round(amount).toString();
+  }
+
+  private shorten(value: string, maxLength: number): string {
+    const normalized = value.replace(/\s+/g, ' ').trim();
+
+    if (normalized.length <= maxLength) {
+      return normalized;
+    }
+
+    return normalized.slice(0, maxLength - 1).trimEnd();
+  }
+
+  private async sendSms(
+    notification: NotificationLog,
+    payload: NotificationPayload,
+  ) {
+    const accountSid = process.env.TWILIO_ACCOUNT_SID;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+    const fromPhone = process.env.TWILIO_FROM_PHONE;
+
+    if (!accountSid || !authToken || !fromPhone) {
+      this.logger.warn('Twilio non configure: SMS conserve en echec.');
+      return this.prisma.notificationLog.update({
+        where: { id: notification.id },
+        data: {
+          status: 'failed',
+          metadata: {
+            ...(payload.metadata ?? {}),
+            error: 'Twilio configuration missing',
+          },
+        },
+      });
+    }
+
+    const response = await fetch(
+      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString('base64')}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          From: fromPhone,
+          To: payload.recipient,
+          Body: payload.message,
+          ...(process.env.TWILIO_STATUS_CALLBACK_URL
+            ? { StatusCallback: process.env.TWILIO_STATUS_CALLBACK_URL }
+            : {}),
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      this.logger.error(
+        `Echec SMS Twilio vers ${payload.recipient}: ${response.status} ${errorText}`,
+      );
+
+      return this.prisma.notificationLog.update({
+        where: { id: notification.id },
+        data: {
+          status: 'failed',
+          metadata: {
+            ...(payload.metadata ?? {}),
+            provider: 'twilio',
+            statusCode: response.status,
+            error: errorText.slice(0, 500),
+          },
+        },
+      });
+    }
+
+    const result = (await response.json()) as { sid?: string; status?: string };
+    this.logger.log(`[sms] ${payload.type} -> ${payload.recipient}`);
+
+    return this.prisma.notificationLog.update({
+      where: { id: notification.id },
+      data: {
+        status: this.normalizeTwilioStatus(result.status ?? 'sent'),
+        providerMessageId: result.sid ?? null,
+        metadata: {
+          ...(payload.metadata ?? {}),
+          provider: 'twilio',
+          providerMessageId: result.sid ?? null,
+          providerStatus: result.status ?? null,
+        },
+      },
+    });
+  }
+
+  private normalizeTwilioStatus(status: string): string {
+    if (status === 'delivered') return 'delivered';
+    if (status === 'failed' || status === 'undelivered') return 'failed';
+    if (status === 'queued' || status === 'accepted' || status === 'scheduled') {
+      return 'queued';
+    }
+    if (status === 'sent' || status === 'sending') return 'sent';
+    return status;
+  }
+
+  private safeCompare(value: string, expected: string): boolean {
+    const valueBuffer = Buffer.from(value);
+    const expectedBuffer = Buffer.from(expected);
+
+    return (
+      valueBuffer.length === expectedBuffer.length &&
+      timingSafeEqual(valueBuffer, expectedBuffer)
+    );
+  }
+
+  private asRecord(value: unknown): Record<string, string | number | boolean | null> {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return {};
+    }
+
+    return value as Record<string, string | number | boolean | null>;
   }
 }
