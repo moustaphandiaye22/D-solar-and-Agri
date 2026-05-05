@@ -18,9 +18,6 @@
       <select v-model="providerFilter" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500">
         <option value="">Tous les modes</option>
         <option value="bank-transfer">Virement</option>
-        <option value="card">Carte</option>
-        <option value="orange-money">Orange Money</option>
-        <option value="wave">Wave</option>
       </select>
       <select v-model="statusFilter" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500">
         <option value="">Tous les statuts</option>

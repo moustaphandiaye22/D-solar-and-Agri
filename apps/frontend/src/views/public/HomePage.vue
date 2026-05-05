@@ -116,11 +116,11 @@
       </div>
     </section>
 
-    <!-- ── Pourquoi Velox Energie ───────────────────────────── -->
+    <!-- ── Pourquoi Velox Energies ───────────────────────────── -->
     <section class="rounded-4xl border border-slate-200 bg-white p-8 shadow-card sm:p-12">
       <SectionHeader
         eyebrow="Avantages"
-        title="Pourquoi choisir Velox Energie ?"
+        title="Pourquoi choisir Velox Energies ?"
         description="Une plateforme pensée pour les réalités africaines — fiable, simple et sécurisée."
       />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -158,7 +158,7 @@ import {
   ShieldCheckIcon,
   TruckIcon,
   HeadphonesIcon,
-  CreditCardIcon,
+  LandmarkIcon,
   CheckCircleIcon,
   StarIcon,
 } from 'lucide-vue-next';
@@ -228,9 +228,9 @@ const features = [
     icon: CheckCircleIcon,
   },
   {
-    title: 'Paiement mobile',
-    desc: 'Wave et Orange Money acceptés. Transactions 100 % sécurisées.',
-    icon: CreditCardIcon,
+    title: 'Virement bancaire',
+    desc: 'Paiement par virement bancaire avec validation administrative.',
+    icon: LandmarkIcon,
   },
   {
     title: 'Garantie constructeur',

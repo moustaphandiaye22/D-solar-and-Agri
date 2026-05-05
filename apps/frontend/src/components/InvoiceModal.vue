@@ -14,10 +14,10 @@
           <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-8 border-b-2 border-slate-100">
             <div>
               <div class="flex items-center gap-3 mb-4">
-                <img src="/logos/logo.jpg" alt="Velox Energie" class="h-12 w-auto" />
+                <img src="/logos/logo.jpg" :alt="COMPANY.displayName" class="h-12 w-auto" />
                 <div>
-                  <p class="text-xl font-black tracking-tight text-slate-900 uppercase">Velox Energie</p>
-                  <p class="text-xs text-slate-400 font-medium">Énergie solaire</p>
+                  <p class="text-xl font-black tracking-tight text-slate-900 uppercase">{{ COMPANY.displayName }}</p>
+                  <p class="text-xs text-slate-400 font-medium">Énergies solaires</p>
                 </div>
               </div>
               <div class="space-y-0.5 text-xs text-slate-500 font-medium">
@@ -28,7 +28,11 @@
                 <p>N.I.N.E.A : {{ COMPANY.ninea }}</p>
                 <p>RC : {{ COMPANY.rc }}</p>
                 <p>Capital : {{ COMPANY.capital }}</p>
-                <p>Compte : {{ COMPANY.bankAccount }}</p>
+                <p>Client : {{ COMPANY.legalName }}</p>
+                <p>Banque : {{ COMPANY.bankName }}</p>
+                <p>Compte : {{ COMPANY.accountNumber }} · Clé RIB : {{ COMPANY.ribKey }}</p>
+                <p>IBAN : {{ COMPANY.iban }}</p>
+                <p>BIC : {{ COMPANY.bic }} · SWIFT : {{ COMPANY.swift }}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -143,7 +147,7 @@
           <!-- Footer note -->
           <div class="mt-10 pt-6 border-t border-slate-100 text-center">
             <p class="text-xs text-slate-400 font-medium">
-              Merci de votre confiance — Velox Energie · {{ companySummaryLine }}
+              Merci de votre confiance — {{ COMPANY.displayName }} · {{ companySummaryLine }}
             </p>
           </div>
         </div>
@@ -234,7 +238,7 @@ const printInvoice = () => {
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Facture #${o.id?.split('-')[0].toUpperCase()} — Velox Energie</title>
+  <title>Facture #${o.id?.split('-')[0].toUpperCase()} — ${COMPANY.displayName}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -374,10 +378,10 @@ const printInvoice = () => {
   <div class="header">
     <div>
       <div class="logo-block">
-        <img src="${logoUrl}" alt="Velox Energie" />
+        <img src="${logoUrl}" alt="${COMPANY.displayName}" />
         <div>
-          <p class="company-name">Velox Energie</p>
-          <p class="company-sub">Énergie solaire</p>
+          <p class="company-name">${COMPANY.displayName}</p>
+          <p class="company-sub">Énergies solaires</p>
         </div>
       </div>
       <div class="company-info">
@@ -388,7 +392,11 @@ const printInvoice = () => {
         <p>N.I.N.E.A : ${COMPANY.ninea}</p>
         <p>RC : ${COMPANY.rc}</p>
         <p>Capital : ${COMPANY.capital}</p>
-        <p>Compte : ${COMPANY.bankAccount}</p>
+        <p>Client : ${COMPANY.legalName}</p>
+        <p>Banque : ${COMPANY.bankName}</p>
+        <p>Compte : ${COMPANY.accountNumber} · Clé RIB : ${COMPANY.ribKey}</p>
+        <p>IBAN : ${COMPANY.iban}</p>
+        <p>BIC : ${COMPANY.bic} · SWIFT : ${COMPANY.swift}</p>
       </div>
     </div>
     <div class="invoice-meta">
@@ -466,7 +474,7 @@ const printInvoice = () => {
 
   <!-- Footer -->
   <div class="footer">
-    <p>Merci de votre confiance &mdash; Velox Energie</p>
+    <p>Merci de votre confiance &mdash; ${COMPANY.displayName}</p>
     <p>${companySummaryLine.replace(/·/g, '&bull;')}</p>
   </div>
 

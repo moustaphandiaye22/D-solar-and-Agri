@@ -172,7 +172,7 @@
               <iframe
                 :src="mapEmbedUrl"
                 class="h-56 w-full border-0"
-                title="Localisation Velox Energie — Passy, Sénégal"
+                title="Localisation Velox Energies — Passy, Sénégal"
                 loading="lazy"
                 allowfullscreen
               ></iframe>
@@ -358,7 +358,11 @@ const contactInfos = [
   { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: COMPANY.ninea },
   { icon: ShieldCheckIcon, label: 'RC', value: COMPANY.rc },
   { icon: BanknoteIcon, label: 'Capital', value: COMPANY.capital },
-  { icon: LandmarkIcon, label: 'Compte bancaire', value: COMPANY.bankAccount },
+  { icon: LandmarkIcon, label: 'Identité du client', value: COMPANY.legalName },
+  { icon: LandmarkIcon, label: 'Banque', value: COMPANY.bankName },
+  { icon: LandmarkIcon, label: 'Compte', value: `${COMPANY.accountNumber} · Clé RIB ${COMPANY.ribKey}` },
+  { icon: LandmarkIcon, label: 'IBAN', value: COMPANY.iban },
+  { icon: LandmarkIcon, label: 'BIC / SWIFT', value: `${COMPANY.bic} / ${COMPANY.swift}` },
   { icon: MapPinIcon, label: 'Adresse', value: `${COMPANY.addressLine1}, ${COMPANY.addressLine2}` },
 ];
 
@@ -378,7 +382,7 @@ const socials = [
 const faqs = [
   {
     q: 'Comment passer une commande ?',
-    a: 'Ajoutez les produits à votre panier, puis validez votre commande avec Orange Money ou Wave. Vous recevrez une confirmation par email.',
+    a: 'Ajoutez les produits à votre panier, puis validez votre commande par virement bancaire. Vous recevrez une confirmation par email.',
   },
   {
     q: 'Quels sont les délais de livraison ?',

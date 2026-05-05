@@ -93,7 +93,7 @@
             <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-500/20 blur-3xl"></div>
             
             <div class="flex items-center gap-2 text-brand-400 mb-8 relative z-10">
-               <CreditCardIcon class="h-4 w-4" />
+               <ShieldCheckIcon class="h-4 w-4" />
                <p class="text-[10px] uppercase font-bold tracking-[0.4em]">Checkout</p>
             </div>
             
@@ -164,92 +164,6 @@
             >
               Le virement bancaire crée la commande immédiatement puis laisse le paiement en attente de validation admin.
             </div>
-            <div
-              v-else-if="selectedProvider === 'card'"
-              class="mb-6 space-y-4 rounded-2xl border border-sky-400/20 bg-sky-400/10 px-4 py-4"
-            >
-              <div class="text-xs text-sky-100">
-                Renseignez les informations carte pour préparer le paiement sécurisé.
-              </div>
-
-              <div class="grid gap-4 sm:grid-cols-2">
-                <label class="sm:col-span-2">
-                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
-                    Nom sur la carte
-                  </span>
-                  <input
-                    v-model="cardForm.holderName"
-                    type="text"
-                    autocomplete="cc-name"
-                    placeholder="Ex: Ibrahima Dia"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
-                  />
-                </label>
-
-                <label class="sm:col-span-2">
-                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
-                    Numéro de carte
-                  </span>
-                  <input
-                    v-model="cardForm.number"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="cc-number"
-                    maxlength="19"
-                    placeholder="1234 5678 9012 3456"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
-                  />
-                </label>
-
-                <label>
-                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
-                    Expiration
-                  </span>
-                  <input
-                    v-model="cardForm.expiry"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="cc-exp"
-                    maxlength="5"
-                    placeholder="MM/AA"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
-                  />
-                </label>
-
-                <label>
-                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
-                    CVC
-                  </span>
-                  <input
-                    v-model="cardForm.cvc"
-                    type="password"
-                    inputmode="numeric"
-                    autocomplete="cc-csc"
-                    maxlength="4"
-                    placeholder="123"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
-                  />
-                </label>
-
-                <label class="sm:col-span-2">
-                  <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-sky-100/80">
-                    Téléphone de confirmation
-                  </span>
-                  <input
-                    v-model="cardForm.phone"
-                    type="tel"
-                    inputmode="tel"
-                    autocomplete="tel"
-                    placeholder="+221 77 792 5804"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-white outline-none transition focus:border-brand-500 placeholder:text-slate-500"
-                  />
-                </label>
-              </div>
-
-              <p class="text-[10px] leading-relaxed text-sky-100/80">
-                Si la passerelle carte n’est pas encore activée sur le serveur, l’application vous le signalera clairement avant validation.
-              </p>
-            </div>
 
             <!-- Checkout error banner -->
             <Transition name="slide-fade">
@@ -310,7 +224,6 @@ import {
   Trash2Icon, 
   BoxIcon, 
   PackageOpenIcon,
-  CreditCardIcon,
   ShieldCheckIcon,
   ShieldIcon,
   Loader2Icon,
@@ -328,7 +241,6 @@ const cart   = useCartStore();
 const router = useRouter();
 const {
   checkout,
-  cardForm,
   checkoutError,
   lastOrder,
   loadPaymentOptions,

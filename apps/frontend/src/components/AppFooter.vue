@@ -6,8 +6,8 @@
         <!-- Brand -->
         <div class="space-y-5">
           <RouterLink to="/" class="inline-flex items-center gap-2">
-            <img src="/logos/logo.jpg" alt="Velox Energie" class="h-9 w-auto invert mix-blend-screen" />
-            <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-brand-500">Velox Energie</span>
+            <img src="/logos/logo.jpg" alt="Velox Energies" class="h-9 w-auto invert mix-blend-screen" />
+            <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-brand-500">Velox Energies</span>
           </RouterLink>
           <p class="text-sm leading-relaxed text-slate-400">
             La première marketplace dédiée aux solutions solaires en Afrique de l'Ouest. Nous connectons installateurs locaux et particuliers pour accélérer la transition énergétique.
@@ -74,7 +74,7 @@
       <!-- Bottom bar -->
       <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 sm:flex-row">
         <p class="text-xs font-medium text-slate-500">
-          &copy; {{ new Date().getFullYear() }} Velox Energie. Tous droits réservés.
+          &copy; {{ new Date().getFullYear() }} Velox Energies. Tous droits réservés.
         </p>
         <div class="flex items-center gap-6">
           <RouterLink to="/privacy" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Vie privée</RouterLink>

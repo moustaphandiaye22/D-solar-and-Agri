@@ -1,6 +1,6 @@
-# ☀️ SVelox Energie  - Plateforme E-Commerce d'Équipements Solaires
+# ☀️ Velox Energies - Plateforme E-Commerce d'Équipements Solaires
 
-Bienvenue sur la documentation de **Velox energy**, une solution full-stack moderne de commerce électronique spécialisée dans la transition énergétique. Nous proposons une plateforme complète pour la vente d'équipements solaires (panneaux, batteries, onduleurs, kits) avec une expérience utilisateur fluide et une administration robuste.
+Bienvenue sur la documentation de **Velox Energies**, une solution full-stack moderne de commerce électronique spécialisée dans la transition énergétique. Nous proposons une plateforme complète pour la vente d'équipements solaires (panneaux, batteries, onduleurs, kits) avec une expérience utilisateur fluide et une administration robuste.
 
 ---
 
@@ -9,7 +9,7 @@ Bienvenue sur la documentation de **Velox energy**, une solution full-stack mode
 ### 👤 Espace Client
 - **Catalogue Intelligent :** Recherche plein texte, filtrage par puissance (Wattage), catégorie et prix.
 - **Expérience Achat :** Panier dynamique avec persistance, système de favoris (Wishlist) et checkout sécurisé.
-- **Paiements Multiples :** Intégration de solutions locales et internationales (Orange Money, Wave, Carte Bancaire).
+- **Paiement par virement bancaire :** Paiement client via le compte Ecobank Sénégal de VELOX ENERGIES SA.
 - **Interactivité :** 
   - **Calculateur Solaire :** Estimez vos besoins énergétiques et obtenez des recommandations personnalisées.
   - **Avis & Notes :** Système de feedback communautaire pour chaque produit.
