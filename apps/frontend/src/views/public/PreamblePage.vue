@@ -1,18 +1,30 @@
 <template>
   <div class="space-y-16 pb-20">
     <!-- ── Hero Section ─────────────────────────────────────────────── -->
-    <section class="relative overflow-hidden rounded-4xl bg-ink px-8 py-20 text-white shadow-soft lg:px-14 lg:py-24">
-      <div class="relative z-10 mx-auto max-w-4xl text-center">
-        <span class="mb-6 inline-block rounded-full border border-brand-700/40 bg-brand-900/60 px-4 py-1.5 text-sm font-semibold text-brand-300">
-          Notre Fondateur & Visionnaire
-        </span>
-        <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
-          Ibrahima Dia
-        </h1>
-        <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
-          Ingénieur en GM et figure clé du secteur énergétique au Sénégal et au Bénin, 
-          moteur de l'innovation dans les énergies renouvelables.
-        </p>
+    <section class="relative overflow-hidden rounded-4xl bg-ink px-8 py-16 text-white shadow-soft lg:px-14 lg:py-20">
+      <div class="relative z-10 mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <div class="text-center lg:text-left">
+          <span class="mb-6 inline-block rounded-full border border-brand-700/40 bg-brand-900/60 px-4 py-1.5 text-sm font-semibold text-brand-300">
+            Notre Fondateur & Visionnaire
+          </span>
+          <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
+            Ibrahima Dia
+          </h1>
+          <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl lg:mx-0">
+            Ingénieur en GM et figure clé du secteur énergétique au Sénégal et au Bénin, 
+            moteur de l'innovation dans les énergies renouvelables.
+          </p>
+        </div>
+
+        <div class="mx-auto w-full max-w-xs sm:max-w-sm">
+          <div class="overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-2 shadow-2xl shadow-black/30 backdrop-blur">
+            <img
+              :src="founderPortraitUrl"
+              alt="Portrait de Ibrahima Dia, fondateur de Velox Energies"
+              class="aspect-square w-full rounded-[1.5rem] object-cover"
+            />
+          </div>
+        </div>
       </div>
       
       <!-- Abstract Background Pattern -->
@@ -190,6 +202,9 @@ import {
   MapPinIcon,
   QuoteIcon
 } from 'lucide-vue-next';
+
+const founderPortraitUrl =
+  'https://res.cloudinary.com/dcvplhk66/image/upload/v1777975735/solar-marketplace/logos/ibrahima-dia.jpg';
 </script>
 
 <style scoped>

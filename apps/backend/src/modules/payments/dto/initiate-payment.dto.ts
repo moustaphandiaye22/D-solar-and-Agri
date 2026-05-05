@@ -2,9 +2,6 @@ import { IsArray, IsIn, IsNumber, IsOptional, IsString, Min } from 'class-valida
 
 export enum PaymentProviderCode {
   BANK_TRANSFER = 'bank-transfer',
-  CARD = 'card',
-  ORANGE_MONEY = 'orange-money',
-  WAVE = 'wave',
 }
 
 export class InitiatePaymentDto {

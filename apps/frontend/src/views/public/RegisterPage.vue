@@ -114,7 +114,7 @@
               </li>
               <li class="flex items-start gap-3 text-xs text-slate-400 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
-                Paiements sécurisés (Wave, Orange Money)
+                Paiement sécurisé par virement bancaire
               </li>
               <li class="flex items-start gap-3 text-xs text-slate-400 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />

@@ -315,7 +315,7 @@ export class NotificationsService {
       ? this.shorten(params.shippingAddress.split(',')[0], 14)
       : 'a confirmer';
 
-    return `Velox Energie: commande #${orderReference} recue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Paiement ${params.paymentMethod}. Livraison ${shippingLabel}. Merci.`;
+    return `Velox Energies: commande #${orderReference} recue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Paiement ${params.paymentMethod}. Livraison ${shippingLabel}. Merci.`;
   }
 
   private formatAmount(amount: number): string {

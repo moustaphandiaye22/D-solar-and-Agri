@@ -156,7 +156,7 @@ async function main() {
       ] as any,
       totalAmount: 550000, // (2 * 150000) + 250000
       status: 'paid',
-      paymentMethod: 'Orange Money',
+      paymentMethod: 'bank-transfer',
       paymentStatus: 'paid',
       shippingAddress: 'Dakar, Parcelles Assainies, Unité 12',
     },
@@ -175,7 +175,7 @@ async function main() {
       ] as any,
       totalAmount: 1200000,
       status: 'pending',
-      paymentMethod: 'Wave',
+      paymentMethod: 'bank-transfer',
       paymentStatus: 'pending',
       shippingAddress: 'Dakar, Almadies, Zone 4',
     },

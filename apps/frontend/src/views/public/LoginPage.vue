@@ -5,7 +5,7 @@
           <KeyIcon class="h-6 w-6 text-white" />
         </div>
         <h1 class="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Connexion</h1>
-        <p class="mt-3 text-slate-500 font-medium">Bon retour sur Velox Energie.</p>
+        <p class="mt-3 text-slate-500 font-medium">Bon retour sur Velox Energies.</p>
       </div>
 
       <!-- Inline error -->
