@@ -5,6 +5,7 @@ import type {
   UserAddress,
   UserProfile,
   UserQueryParams,
+  UserRole,
 } from '../types/models';
 import { asApiRecord } from '../utils/api';
 
@@ -82,4 +83,12 @@ export const fetchUsers = async (
     data: users,
     meta: normalizeMeta(data?.meta, fallbackPage, fallbackPageSize, users.length),
   };
+};
+
+export const updateAdminUser = async (
+  userId: string,
+  payload: { role?: UserRole; isActive?: boolean },
+): Promise<UserProfile> => {
+  const { data } = await api.patch(`/users/${userId}/admin`, payload);
+  return normalizeUser(data);
 };

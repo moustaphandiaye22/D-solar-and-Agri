@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { Roles } from '../../shared/decorators/roles.decorator';
 import { UserRole } from '../../shared/enums/user-role.enum';
@@ -7,7 +7,9 @@ import { RolesGuard } from '../../shared/guards/roles.guard';
 import { PaginationQueryDto } from '../../shared/pagination/pagination-query.dto';
 import { UpdateAddressesDto } from './dto/update-addresses.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { AdminUpdateUserDto } from './dto/admin-update-user.dto';
 import { UsersService } from './users.service';
+import { AuthenticatedUser } from '../../shared/interfaces/authenticated-user.interface';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -23,6 +25,17 @@ export class UsersController {
       ...result,
       data: result.data.map((user) => this.usersService.sanitize(user)),
     };
+  }
+
+  @Patch(':id/admin')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  async adminUpdateUser(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: AdminUpdateUserDto,
+  ) {
+    return this.usersService.adminUpdateUser(id, dto, user.sub);
   }
 
   @Get('me')

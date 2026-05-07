@@ -1,10 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-8">
-    <nav class="flex gap-2 p-1.5 bg-slate-100/80 rounded-2xl w-fit border border-slate-200 shadow-inner">
-      <RouterLink to="/admin" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700">Inventaire</RouterLink>
-      <RouterLink to="/admin/orders" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700">Commandes</RouterLink>
-      <RouterLink to="/admin/payments" exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700">Paiements</RouterLink>
-    </nav>
+    <AdminNav />
 
     <header class="flex items-center justify-between gap-4">
       <div>
@@ -18,6 +14,8 @@
       <select v-model="providerFilter" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500">
         <option value="">Tous les modes</option>
         <option value="bank-transfer">Virement</option>
+        <option value="orange-money">Orange Money</option>
+        <option value="wave">Wave</option>
       </select>
       <select v-model="statusFilter" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500">
         <option value="">Tous les statuts</option>
@@ -46,8 +44,10 @@
         <tbody class="divide-y divide-slate-100">
           <tr v-for="payment in payments" :key="payment.id">
             <td class="px-6 py-4 text-sm font-bold text-slate-900">{{ payment.reference }}</td>
-            <td class="px-6 py-4 text-sm text-slate-600">{{ payment.provider }}</td>
-            <td class="px-6 py-4 text-sm text-slate-600">{{ payment.status }}</td>
+            <td class="px-6 py-4 text-sm text-slate-600">{{ translateProvider(payment.provider) }}</td>
+            <td class="px-6 py-4 text-sm font-semibold" :class="paymentStatusClass(payment.status)">
+              {{ translatePaymentStatus(payment.status) }}
+            </td>
             <td class="px-6 py-4 text-sm font-bold text-slate-900">{{ formatPrice(payment.amount) }} {{ payment.currency }}</td>
             <td class="px-6 py-4 text-sm text-slate-600">#{{ payment.orderId.slice(0, 8) }}</td>
             <td class="px-6 py-4 text-sm text-slate-500">{{ formatDate(payment.createdAt) }}</td>
@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import AdminNav from '../../components/AdminNav.vue';
 import { exportAdminPaymentTransactions, fetchAdminPaymentTransactions } from '../../services/admin-payments';
 import { formatDate as formatLocaleDate, formatNumber as formatPrice } from '../../utils/format';
 import type { PaymentTransaction } from '../../types/models';
@@ -71,6 +71,34 @@ const providerFilter = ref('');
 const statusFilter = ref('');
 
 const formatDate = (value: string) => formatLocaleDate(value, { day: '2-digit', month: 'short', year: 'numeric' });
+
+const translateProvider = (provider: string) => {
+  const map: Record<string, string> = {
+    'bank-transfer': 'Virement bancaire',
+    'orange-money': 'Orange Money',
+    wave: 'Wave',
+  };
+  return map[provider] ?? provider;
+};
+
+const translatePaymentStatus = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'En attente',
+    awaiting_customer_action: 'Action client requise',
+    awaiting_manual_confirmation: 'Validation manuelle',
+    paid: 'Payé',
+    failed: 'Échoué',
+    cancelled: 'Annulé',
+  };
+  return map[status] ?? status;
+};
+
+const paymentStatusClass = (status: string) => {
+  if (status === 'paid') return 'text-emerald-600';
+  if (status === 'failed' || status === 'cancelled') return 'text-rose-600';
+  if (status === 'awaiting_manual_confirmation') return 'text-amber-600';
+  return 'text-slate-600';
+};
 
 const loadPayments = async () => {
   loading.value = true;

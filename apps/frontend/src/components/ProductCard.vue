@@ -41,16 +41,23 @@
 
       <div class="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
         <!-- Price -->
-        <div>
+        <div v-if="!isKit">
           <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Prix TTC</p>
           <p class="mt-0.5 font-display text-xl font-black tabular-nums text-slate-900">
             {{ formatPrice(product.price) }}
             <span class="text-[10px] font-bold text-slate-400">FCFA</span>
           </p>
         </div>
+        <div v-else class="max-w-[9rem]">
+          <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Prix sur devis</p>
+          <p class="mt-1 text-xs font-bold leading-snug text-slate-700">
+            Demander un devis par WhatsApp ou mail
+          </p>
+        </div>
 
         <!-- Add to cart -->
         <button
+          v-if="!isKit"
           @click.prevent="handleAddToCart"
           :disabled="added"
           :title="added ? 'Ajouté !' : 'Ajouter au panier'"
@@ -61,6 +68,26 @@
           <ShoppingCartIcon v-else class="h-4 w-4" />
           <span class="text-[11px] font-extrabold">{{ added ? 'Ajouté !' : 'Panier' }}</span>
         </button>
+        <div v-else class="flex gap-2">
+          <a
+            :href="whatsAppQuoteUrl"
+            target="_blank"
+            rel="noopener"
+            title="Demander un devis par WhatsApp"
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+          >
+            <MessageCircleIcon class="h-4 w-4" />
+          </a>
+          <a
+            :href="mailQuoteUrl"
+            target="_blank"
+            rel="noopener"
+            title="Demander un devis par mail"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-brand-200 hover:text-brand-600 active:scale-95"
+          >
+            <MailIcon class="h-4 w-4" />
+          </a>
+        </div>
       </div>
     </div>
   </article>
@@ -77,10 +104,18 @@ import {
   BoxIcon,
   ShoppingCartIcon,
   CheckIcon,
+  MailIcon,
+  MessageCircleIcon,
 } from 'lucide-vue-next';
 import { useCartStore } from '../stores/cart';
+import { useSettingsStore } from '../stores/settings';
 import type { Product } from '../types/models';
 import { formatNumber as formatPrice } from '../utils/format';
+import {
+  getKitQuoteMailUrl,
+  getKitQuoteWhatsAppUrl,
+  isKitProduct,
+} from '../utils/product-quotes';
 
 const props = defineProps<{
   product: Pick<
@@ -90,7 +125,15 @@ const props = defineProps<{
 }>();
 
 const cart = useCartStore();
+const settingsStore = useSettingsStore();
 const added = ref(false);
+const isKit = computed(() => isKitProduct(props.product));
+const whatsAppQuoteUrl = computed(() =>
+  getKitQuoteWhatsAppUrl(props.product.name, settingsStore.company.whatsapp),
+);
+const mailQuoteUrl = computed(() =>
+  getKitQuoteMailUrl(props.product.name, settingsStore.company.email),
+);
 
 const categoryIcon = computed(() => {
   const cat = props.product.category?.toLowerCase();

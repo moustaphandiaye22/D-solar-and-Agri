@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-4xl p-4 md:p-0">
+  <div class="mx-auto max-w-7xl p-4 md:p-0">
     <!-- Success / Professional Invoice View -->
     <InvoiceModal 
       v-if="orderSuccess && lastOrder" 
@@ -19,7 +19,7 @@
         </button>
       </div>
 
-      <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_500px] xl:grid-cols-[minmax(0,1fr)_560px]">
         <section class="rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
           <div class="flex items-center justify-between mb-10">
              <div class="flex items-center gap-3">
@@ -88,16 +88,16 @@
 
         <!-- Checkout Sidebar -->
         <aside class="space-y-6">
-          <div class="rounded-[2.5rem] bg-slate-900 p-8 text-white shadow-2xl shadow-slate-300 relative overflow-hidden">
+          <div class="rounded-[2.5rem] bg-slate-900 p-6 text-white shadow-2xl shadow-slate-300 relative overflow-hidden md:p-8">
             <!-- Decorative light -->
             <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-500/20 blur-3xl"></div>
             
-            <div class="flex items-center gap-2 text-brand-400 mb-8 relative z-10">
+            <div class="flex items-center gap-2 text-brand-400 mb-6 relative z-10">
                <ShieldCheckIcon class="h-4 w-4" />
                <p class="text-[10px] uppercase font-bold tracking-[0.4em]">Checkout</p>
             </div>
             
-            <div class="space-y-5 border-b border-slate-800 pb-8 mb-8 relative z-10">
+            <div class="space-y-4 border-b border-slate-800 pb-6 mb-6 relative z-10">
                <div class="flex justify-between text-sm">
                   <span class="text-slate-400 font-medium">Sous-total</span>
                   <span class="font-bold tabular-nums">{{ formatPrice(cart.total) }} FCFA</span>
@@ -127,30 +127,30 @@
             </div>
 
             <!-- Payment Methods Selection -->
-            <div class="mb-10 space-y-4 relative z-10">
-              <p class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-4">Mode de paiement</p>
-              <div class="grid gap-3">
+            <div class="mb-6 space-y-3 relative z-10">
+              <p class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em]">Mode de paiement</p>
+              <div class="grid gap-3 sm:grid-cols-3">
                  <button 
                     v-for="provider in paymentOptions" 
                     :key="provider.code"
                     @click="!provider.disabled && (selectedProvider = provider.code)"
-                    class="flex items-center justify-between rounded-2xl border px-4 py-4 transition-all duration-300"
+                    class="relative flex min-h-[5.25rem] items-center justify-between rounded-2xl border px-3 py-3 transition-all duration-300 sm:flex-col sm:items-start sm:justify-center sm:gap-2"
                     :class="provider.disabled
                       ? 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
                       : selectedProvider === provider.code
                         ? 'border-brand-500 bg-brand-500/10'
                         : 'border-slate-800 bg-slate-800/30 hover:border-slate-700'"
                  >
-                    <div class="flex items-center gap-3">
+                    <div class="flex min-w-0 items-center gap-3 sm:w-full">
                       <div class="h-8 w-8 rounded-lg bg-white flex items-center justify-center p-1 overflow-hidden">
                        <img v-if="provider.image" :src="provider.image" class="h-full w-full object-contain" />
                       </div>
-                      <div class="text-left">
-                        <span class="block text-sm font-bold" :class="selectedProvider === provider.code && !provider.disabled ? 'text-white' : 'text-slate-400'">{{ provider.label }}</span>
-                        <span v-if="provider.message" class="block text-[10px] text-slate-500">{{ provider.message }}</span>
+                      <div class="min-w-0 text-left">
+                        <span class="block truncate text-sm font-bold" :class="selectedProvider === provider.code && !provider.disabled ? 'text-white' : 'text-slate-400'">{{ provider.label }}</span>
+                        <span v-if="provider.message" class="block truncate text-[10px] text-slate-500">{{ provider.message }}</span>
                       </div>
                     </div>
-                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors"
+                    <div class="h-5 w-5 rounded-full border-2 flex shrink-0 items-center justify-center transition-colors sm:absolute sm:right-3 sm:top-3"
                          :class="selectedProvider === provider.code && !provider.disabled ? 'border-brand-500 bg-brand-500' : 'border-slate-700'">
                        <CheckIcon v-if="selectedProvider === provider.code && !provider.disabled" class="h-3 w-3 text-white stroke-[4]" />
                     </div>

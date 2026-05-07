@@ -184,11 +184,16 @@ export class OrdersService {
   }
 
   private assertProductCanBeOrdered(
-    product: { isApproved: boolean; stock: number; name: string; id: string },
+    product: { isApproved: boolean; stock: number; name: string; id: string; category: string },
     quantity: number,
   ): void {
     if (!product.isApproved) {
       throw new ForbiddenException(`Product ${product.id} is not approved`);
+    }
+    if (product.category.toLowerCase() === 'kit') {
+      throw new BadRequestException(
+        `Le kit ${product.name} est disponible uniquement sur devis.`,
+      );
     }
     if (product.stock < quantity) {
       throw new BadRequestException(

@@ -12,6 +12,7 @@ import { OrdersModule } from "./modules/orders/orders.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { ProductsModule } from "./modules/products/products.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
+import { SettingsModule } from "./modules/settings/settings.module";
 import { UsersModule } from "./modules/users/users.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ContactModule } from "./modules/contact/contact.module";
@@ -43,6 +44,7 @@ import { ContactModule } from "./modules/contact/contact.module";
     HealthModule,
     PaymentsModule,
     ReviewsModule,
+    SettingsModule,
     ContactModule,
   ],
 })

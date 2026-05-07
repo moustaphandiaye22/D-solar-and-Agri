@@ -1,40 +1,6 @@
 <template>
   <div class="mx-auto max-w-6xl">
-    <!-- Admin Navigation -->
-    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit max-w-full overflow-x-auto border border-slate-200 shadow-inner">
-      <RouterLink 
-        to="/admin" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <BoxIcon class="h-4 w-4" />
-        Inventaire
-      </RouterLink>
-      <RouterLink 
-        to="/admin/orders" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <PackageIcon class="h-4 w-4" />
-        Commandes
-      </RouterLink>
-      <RouterLink 
-        to="/admin/payments" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <ShieldIcon class="h-4 w-4" />
-        Paiements
-      </RouterLink>
-      <RouterLink 
-        to="/admin/users" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <UsersIcon class="h-4 w-4" />
-        Utilisateurs
-      </RouterLink>
-    </nav>
+    <AdminNav />
 
     <!-- Header -->
     <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-10">
@@ -383,14 +349,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { RouterLink } from 'vue-router';
 import { 
   ShieldIcon, BoxIcon, UsersIcon, TrendingUpIcon, 
   PlusIcon, XIcon, SearchIcon, PencilIcon,
   Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
   PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
-  PackageIcon, FileTextIcon
+  FileTextIcon
 } from 'lucide-vue-next';
+import AdminNav from '../../components/AdminNav.vue';
 import { fetchAdminOrderSummary } from '../../services/orders';
 import {
   fetchProducts,

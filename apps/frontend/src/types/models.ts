@@ -111,7 +111,7 @@ export type Order = {
   updatedAt: string;
 };
 
-export type PaymentProviderCode = 'bank-transfer';
+export type PaymentProviderCode = 'bank-transfer' | 'orange-money' | 'wave';
 
 export type PaymentInitiationResult = {
   provider: PaymentProviderCode | string;
@@ -140,6 +140,15 @@ export type PaymentTransaction = {
   instructions?: string | null;
   createdAt: string;
   order?: Order | null;
+};
+
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
 };
 
 export type OrderQueryParams = {

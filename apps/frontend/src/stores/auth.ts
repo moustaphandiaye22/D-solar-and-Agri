@@ -24,6 +24,7 @@ import type {
 } from '../types/models';
 import { useCartStore } from './cart';
 import { useFavoritesStore } from './favorites';
+import { useNotificationsStore } from './notifications';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -67,6 +68,7 @@ export const useAuthStore = defineStore('auth', {
           addresses: data.addresses,
         };
         writeStorageJson(STORAGE_KEYS.authUser, this.user);
+        void useNotificationsStore().hydrate();
       } catch {
         this.logout();
       }
@@ -78,6 +80,7 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       const cartStore = useCartStore();
       const favoritesStore = useFavoritesStore();
+      const notificationsStore = useNotificationsStore();
 
       try {
         if (this.accessToken && this.refreshToken) {
@@ -86,6 +89,7 @@ export const useAuthStore = defineStore('auth', {
       } catch { /* silently ignore network errors */ } finally {
         cartStore.clear();
         favoritesStore.clear();
+        notificationsStore.clear();
         this.user = null;
         this.accessToken = '';
         this.refreshToken = '';
@@ -101,6 +105,7 @@ export const useAuthStore = defineStore('auth', {
       setStorageItem(STORAGE_KEYS.accessToken, data.accessToken);
       setStorageItem(STORAGE_KEYS.refreshToken, data.refreshToken);
       writeStorageJson(STORAGE_KEYS.authUser, data.user);
+      void useNotificationsStore().hydrate();
     },
     async updateProfile(payload: UpdateProfilePayload) {
       const data = await updateCurrentUser(payload);

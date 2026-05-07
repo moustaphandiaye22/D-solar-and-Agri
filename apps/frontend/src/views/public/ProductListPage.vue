@@ -127,7 +127,15 @@
                     <h3 class="mt-1.5 text-base font-bold text-slate-900 group-hover:text-brand-600 transition truncate">{{ product.name }}</h3>
                     <p class="text-xs text-slate-400 mt-1">{{ product.wattage }}W</p>
                   </div>
-                  <p class="text-xl font-black text-slate-900 tabular-nums shrink-0">{{ formatPrice(product.price) }} <span class="text-xs font-medium text-slate-400">FCFA</span></p>
+                  <p
+                    v-if="!isKitProduct(product)"
+                    class="text-xl font-black text-slate-900 tabular-nums shrink-0"
+                  >
+                    {{ formatPrice(product.price) }} <span class="text-xs font-medium text-slate-400">FCFA</span>
+                  </p>
+                  <p v-else class="max-w-[11rem] text-right text-xs font-bold leading-snug text-slate-600">
+                    Prix sur devis selon besoin, installation et secteur
+                  </p>
                 </div>
                 <div class="mt-3 flex items-center gap-3">
                   <RouterLink
@@ -137,11 +145,21 @@
                     Voir détails
                   </RouterLink>
                   <button
+                    v-if="!isKitProduct(product)"
                     @click="addToCart(product)"
                     class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:border-brand-200 hover:text-brand-600 transition"
                   >
                     + Panier
                   </button>
+                  <a
+                    v-else
+                    :href="getKitQuoteWhatsAppUrl(product.name, settingsStore.company.whatsapp)"
+                    target="_blank"
+                    rel="noopener"
+                    class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
+                  >
+                    Devis WhatsApp
+                  </a>
                 </div>
               </div>
             </div>
@@ -223,11 +241,14 @@ import ProductCard from '../../components/ProductCard.vue';
 import FilterPanel from '../../components/FilterPanel.vue';
 import { fetchProductCategories, fetchProducts } from '../../services/products';
 import { useCartStore } from '../../stores/cart';
+import { useSettingsStore } from '../../stores/settings';
 import { useToastStore } from '../../stores/toast';
 import type { Product, ProductQueryParams } from '../../types/models';
 import { formatNumber as formatPrice } from '../../utils/format';
+import { getKitQuoteWhatsAppUrl, isKitProduct } from '../../utils/product-quotes';
 
 const cart = useCartStore();
+const settingsStore = useSettingsStore();
 const toast = useToastStore();
 
 const loading = ref(false);
@@ -324,6 +345,11 @@ const resetFilters = () => {
 };
 
 const addToCart = (product: Product) => {
+  if (isKitProduct(product)) {
+    toast.info('Les kits sont disponibles uniquement sur devis.');
+    return;
+  }
+
   cart.add({
     id: product.id,
     name: product.name,

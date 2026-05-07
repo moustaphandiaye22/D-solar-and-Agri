@@ -104,11 +104,20 @@ export const fetchAdminOrders = async (
   };
 };
 
-export const fetchAdminOrderSummary = async (): Promise<{ revenue: number; paidOrders: number }> => {
+export type AdminOrderSummary = {
+  revenue: number;
+  paidOrders: number;
+  totalOrders: number;
+  statusCounts: Partial<Record<OrderStatus, number>>;
+};
+
+export const fetchAdminOrderSummary = async (): Promise<AdminOrderSummary> => {
   const { data } = await api.get('/orders/summary');
   return {
     revenue: Number(data?.revenue ?? 0),
     paidOrders: Number(data?.paidOrders ?? 0),
+    totalOrders: Number(data?.totalOrders ?? 0),
+    statusCounts: asApiRecord(data?.statusCounts) as Partial<Record<OrderStatus, number>>,
   };
 };
 
