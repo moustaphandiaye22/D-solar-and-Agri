@@ -25,6 +25,8 @@ export type CheckoutPaymentOption = {
 
 const PAYMENT_PROVIDER_ASSETS: Record<PaymentProviderCode, string> = {
   'bank-transfer': '/logos/logo.jpg',
+  'orange-money': '/logos/orange.jpg',
+  wave: '/logos/wave.jpg',
 };
 
 const DEFAULT_PAYMENT_OPTIONS: CheckoutPaymentOption[] = [
@@ -33,12 +35,24 @@ const DEFAULT_PAYMENT_OPTIONS: CheckoutPaymentOption[] = [
     label: 'Virement bancaire',
     image: PAYMENT_PROVIDER_ASSETS['bank-transfer'],
   },
+  {
+    code: 'orange-money',
+    label: 'Orange Money',
+    image: PAYMENT_PROVIDER_ASSETS['orange-money'],
+  },
+  {
+    code: 'wave',
+    label: 'Wave',
+    image: PAYMENT_PROVIDER_ASSETS.wave,
+  },
 ];
 
 const isSupportedProvider = (
   provider: PaymentProviderDefinition,
 ): provider is PaymentProviderDefinition & { code: PaymentProviderCode } =>
-  provider.code === 'bank-transfer';
+  provider.code === 'bank-transfer' ||
+  provider.code === 'orange-money' ||
+  provider.code === 'wave';
 
 const normalizePaymentOptions = (
   providers: PaymentProviderDefinition[],

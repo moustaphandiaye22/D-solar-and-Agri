@@ -21,7 +21,12 @@ export interface IOrderRepository extends IRepository<OrderEntity, string> {
   findRawAllPaginated(page: number, pageSize: number): Promise<{ data: OrderWithCustomer[]; total: number }>;
   findRawByCustomerIdPaginated(customerId: string, page: number, pageSize: number): Promise<{ data: OrderWithCustomer[]; total: number }>;
   findRawById(id: string): Promise<OrderWithCustomer | null>;
-  getAdminSummary(): Promise<{ revenue: number; paidOrders: number }>;
+  getAdminSummary(): Promise<{
+    revenue: number;
+    paidOrders: number;
+    totalOrders: number;
+    statusCounts: Record<string, number>;
+  }>;
   findProductsByIds(productIds: string[]): Promise<Product[]>;
   findCustomerById(id: string): Promise<User | null>;
 

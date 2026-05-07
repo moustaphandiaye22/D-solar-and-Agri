@@ -57,9 +57,16 @@
         <div class="mb-8 grid gap-4 sm:grid-cols-3">
           <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
             <BanknoteIcon class="mx-auto h-5 w-5 text-slate-400 mb-2" />
-            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Prix</p>
-            <p class="mt-1 text-xl font-extrabold text-slate-900">{{ formatPrice(product.price) }}</p>
-            <p class="text-[10px] font-bold text-slate-500">FCFA</p>
+            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              {{ isKit ? 'Devis' : 'Prix' }}
+            </p>
+            <template v-if="!isKit">
+              <p class="mt-1 text-xl font-extrabold text-slate-900">{{ formatPrice(product.price) }}</p>
+              <p class="text-[10px] font-bold text-slate-500">FCFA</p>
+            </template>
+            <p v-else class="mt-2 text-xs font-bold leading-snug text-slate-700">
+              Prix variable selon le besoin, l'installation et le secteur
+            </p>
           </div>
           <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
             <ZapIcon class="mx-auto h-5 w-5 text-slate-400 mb-2" />
@@ -88,7 +95,7 @@
           </ul>
         </div>
 
-        <div class="mt-auto flex gap-4">
+        <div v-if="!isKit" class="mt-auto flex gap-4">
           <button
             class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             @click="addToCart"
@@ -104,6 +111,38 @@
           >
             <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
           </button>
+        </div>
+        <div v-else class="mt-auto space-y-4">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold leading-relaxed text-amber-900">
+            Les kits solaires sont configurés sur mesure. Demandez un devis pour adapter le prix à votre besoin, au secteur et aux contraintes d'installation.
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <a
+              :href="whatsAppQuoteUrl"
+              target="_blank"
+              rel="noopener"
+              class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-100 transition hover:bg-emerald-700 active:scale-95"
+            >
+              <MessageCircleIcon class="h-5 w-5" />
+              Demander un devis WhatsApp
+            </a>
+            <a
+              :href="mailQuoteUrl"
+              target="_blank"
+              rel="noopener"
+              class="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-bold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 active:scale-95"
+            >
+              <MailIcon class="h-5 w-5" />
+              Demander un devis par mail
+            </a>
+            <button
+              @click="toggleFavorite"
+              :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-400 hover:text-rose-500 hover:border-rose-200'"
+              class="flex h-14 items-center justify-center rounded-2xl border-2 px-5 transition active:scale-95"
+            >
+              <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -308,13 +347,14 @@ import {
   ArrowLeftIcon, ZapIcon, BanknoteIcon, ShieldCheckIcon,
   CheckIcon, ShoppingCartIcon, HeartIcon, StarIcon,
   InfoIcon, SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
-  Loader2Icon, FileTextIcon, DownloadIcon
+  Loader2Icon, FileTextIcon, DownloadIcon, MailIcon, MessageCircleIcon
 } from 'lucide-vue-next';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';
 import { useCartStore } from '../../stores/cart';
 import { useFavoritesStore } from '../../stores/favorites';
 import { useAuthStore } from '../../stores/auth';
+import { useSettingsStore } from '../../stores/settings';
 import { useToastStore } from '../../stores/toast';
 import { extractApiErrorMessage } from '../../utils/api';
 import { hasMinTrimmedLength } from '../../utils/validation';
@@ -323,12 +363,18 @@ import {
   formatNumber as formatPrice,
 } from '../../utils/format';
 import type { Product, Review } from '../../types/models';
+import {
+  getKitQuoteMailUrl,
+  getKitQuoteWhatsAppUrl,
+  isKitProduct,
+} from '../../utils/product-quotes';
 
 const route = useRoute();
 const router = useRouter();
 const cart = useCartStore();
 const favorites = useFavoritesStore();
 const auth = useAuthStore();
+const settingsStore = useSettingsStore();
 const toast = useToastStore();
 
 const productState = ref<Product | null>(null);
@@ -353,6 +399,13 @@ const product = computed(
     },
 );
 const isFav = computed(() => favorites.isFavorite(product.value.id));
+const isKit = computed(() => isKitProduct(product.value));
+const whatsAppQuoteUrl = computed(() =>
+  getKitQuoteWhatsAppUrl(product.value.name, settingsStore.company.whatsapp),
+);
+const mailQuoteUrl = computed(() =>
+  getKitQuoteMailUrl(product.value.name, settingsStore.company.email),
+);
 const FALLBACK_PDF_URL = '/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf';
 const documentationUrl = computed(() => product.value.pdfUrl || FALLBACK_PDF_URL);
 const pdfPreviewFailed = ref(false);
@@ -403,6 +456,11 @@ watch(documentationUrl, () => {
 });
 
 const addToCart = () => {
+  if (isKit.value) {
+    toast.info('Les kits sont disponibles uniquement sur devis.');
+    return;
+  }
+
   cart.add({
     id: product.value.id,
     name: product.value.name,

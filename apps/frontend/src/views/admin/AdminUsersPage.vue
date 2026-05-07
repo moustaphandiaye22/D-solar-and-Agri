@@ -1,32 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl">
-    <!-- Admin Navigation -->
-    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit border border-slate-200 shadow-inner">
-      <RouterLink 
-        to="/admin" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <BoxIcon class="h-4 w-4" />
-        Inventaire
-      </RouterLink>
-      <RouterLink 
-        to="/admin/orders" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <PackageIcon class="h-4 w-4" />
-        Commandes
-      </RouterLink>
-      <RouterLink 
-        to="/admin/users" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <UsersIcon class="h-4 w-4" />
-        Utilisateurs
-      </RouterLink>
-    </nav>
+    <AdminNav />
 
     <!-- Header -->
     <header class="mb-10">
@@ -54,17 +28,19 @@
               <th class="pb-4">Email</th>
               <th class="pb-4">Téléphone</th>
               <th class="pb-4">Rôle</th>
+              <th class="pb-4">Statut</th>
               <th class="pb-4">Inscription</th>
+              <th class="pb-4 text-right pr-4">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-50">
             <tr v-if="loading">
-              <td colspan="5" class="py-10 text-center">
+              <td colspan="7" class="py-10 text-center">
                 <Loader2Icon class="h-6 w-6 animate-spin text-brand-500 mx-auto" />
               </td>
             </tr>
             <tr v-else-if="!filteredUsers.length">
-              <td colspan="5" class="py-10 text-center text-sm font-medium text-slate-400 italic">
+              <td colspan="7" class="py-10 text-center text-sm font-medium text-slate-400 italic">
                 Aucun utilisateur trouvé.
               </td>
             </tr>
@@ -87,15 +63,35 @@
                 {{ user.phone ?? '—' }}
               </td>
               <td class="py-4">
-                <span 
-                  class="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
-                  :class="user.role === 'admin' ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600'"
+                <select
+                  :value="user.role"
+                  @change="updateUserRole(user, ($event.target as HTMLSelectElement).value as UserRole)"
+                  class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 outline-none focus:border-brand-500"
                 >
-                  {{ user.role }}
+                  <option value="client">Client</option>
+                  <option value="vendor">Vendeur</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </td>
+              <td class="py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                  :class="user.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'"
+                >
+                  {{ user.isActive ? 'Actif' : 'Désactivé' }}
                 </span>
               </td>
               <td class="py-4 text-xs text-slate-500 font-medium">
                 {{ formatDate(user.createdAt, { day: '2-digit', month: 'short', year: 'numeric' }) }}
+              </td>
+              <td class="py-4 pr-4 text-right">
+                <button
+                  @click="toggleUserActive(user)"
+                  class="rounded-xl border px-3 py-2 text-xs font-bold transition"
+                  :class="user.isActive ? 'border-rose-200 text-rose-600 hover:bg-rose-50' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'"
+                >
+                  {{ user.isActive ? 'Désactiver' : 'Activer' }}
+                </button>
               </td>
             </tr>
           </tbody>
@@ -107,13 +103,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
 import {
-  UsersIcon, BoxIcon, PackageIcon, SearchIcon, Loader2Icon
+  UsersIcon, SearchIcon, Loader2Icon
 } from 'lucide-vue-next';
-import { fetchUsers } from '../../services/users';
+import AdminNav from '../../components/AdminNav.vue';
+import { fetchUsers, updateAdminUser } from '../../services/users';
 import { useToastStore } from '../../stores/toast';
-import type { UserProfile } from '../../types/models';
+import type { UserProfile, UserRole } from '../../types/models';
 import { formatDate } from '../../utils/format';
 
 const toast = useToastStore();
@@ -132,6 +128,33 @@ const filteredUsers = computed(() => {
     includesQuery(u.lastName, q)
   );
 });
+
+const replaceUser = (updated: UserProfile) => {
+  const index = users.value.findIndex((user) => user.id === updated.id);
+  if (index >= 0) {
+    users.value.splice(index, 1, updated);
+  }
+};
+
+const updateUserRole = async (user: UserProfile, role: UserRole) => {
+  try {
+    const updated = await updateAdminUser(user.id, { role });
+    replaceUser(updated);
+    toast.success('Rôle utilisateur mis à jour.');
+  } catch {
+    toast.error('Impossible de mettre à jour le rôle.');
+  }
+};
+
+const toggleUserActive = async (user: UserProfile) => {
+  try {
+    const updated = await updateAdminUser(user.id, { isActive: !user.isActive });
+    replaceUser(updated);
+    toast.success(updated.isActive ? 'Utilisateur activé.' : 'Utilisateur désactivé.');
+  } catch {
+    toast.error("Impossible de modifier le statut de l'utilisateur.");
+  }
+};
 
 onMounted(async () => {
   loading.value = true;

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { COMPANY } from '../../../shared/constants/company.constant';
+import { SettingsService } from '../../settings/settings.service';
 import {
   PaymentGateway,
   PaymentGatewayContext,
@@ -11,27 +11,31 @@ export class BankTransferGateway implements PaymentGateway {
   readonly code = 'bank-transfer';
   readonly label = 'Virement bancaire';
 
+  constructor(private readonly settingsService: SettingsService) {}
+
   isEnabled() {
     return true;
   }
 
   async initiate(context: PaymentGatewayContext): Promise<PaymentGatewayResult> {
+    const company = await this.settingsService.getCompanySettings();
+
     return {
       provider: this.code,
       status: 'awaiting_manual_confirmation',
       instructions:
-        `Effectuez un virement de ${context.amount} ${context.currency} au nom de ${COMPANY.legalName} sur le compte ${COMPANY.accountNumber} (${COMPANY.bankName}, IBAN ${COMPANY.iban}, SWIFT ${COMPANY.swift}) puis transmettez la référence ${context.reference} à l'administrateur pour validation.`,
+        `Effectuez un virement de ${context.amount} ${context.currency} au nom de ${company.legalName} sur le compte ${company.accountNumber} (${company.bankName}, IBAN ${company.iban}, SWIFT ${company.swift}) puis transmettez la référence ${context.reference} à l'administrateur pour validation.`,
       metadata: {
-        accountHolder: COMPANY.legalName,
-        bankAccount: COMPANY.bankAccount,
-        bankName: COMPANY.bankName,
-        bankCode: COMPANY.bankCode,
-        branchCode: COMPANY.branchCode,
-        accountNumber: COMPANY.accountNumber,
-        ribKey: COMPANY.ribKey,
-        iban: COMPANY.iban,
-        bic: COMPANY.bic,
-        swift: COMPANY.swift,
+        accountHolder: company.legalName,
+        bankAccount: company.bankAccount,
+        bankName: company.bankName,
+        bankCode: company.bankCode,
+        branchCode: company.branchCode,
+        accountNumber: company.accountNumber,
+        ribKey: company.ribKey,
+        iban: company.iban,
+        bic: company.bic,
+        swift: company.swift,
         paymentReference: context.reference,
       },
     };

@@ -309,8 +309,8 @@ const handleClickOutside = (e: MouseEvent) => {
   }
 };
 
-onMounted(() => {
-  void auth.hydrateProfile();
+onMounted(async () => {
+  await auth.hydrateProfile();
   if (auth.user) {
     void notifications.hydrate();
   }

@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import {
   XIcon,
@@ -66,16 +66,22 @@ import {
 } from 'lucide-vue-next';
 import AppNavbar from './components/AppNavbar.vue';
 import AppFooter from './components/AppFooter.vue';
+import { useSettingsStore } from './stores/settings';
 import { useToastStore } from './stores/toast';
 import type { ToastType } from './stores/toast';
 
 const route       = useRoute();
+const settingsStore = useSettingsStore();
 const toastStore  = useToastStore();
 
 const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 const isAuthPage = computed(() => AUTH_PATHS.includes(route.path));
 
 const showFooter = computed(() => !['/login', '/register'].includes(route.path));
+
+onMounted(() => {
+  void settingsStore.hydrate();
+});
 
 // ── Toast style map ──────────────────────────────────────────
 const toastStyle = (type: ToastType) =>

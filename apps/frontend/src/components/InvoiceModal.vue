@@ -14,25 +14,25 @@
           <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-8 border-b-2 border-slate-100">
             <div>
               <div class="flex items-center gap-3 mb-4">
-                <img src="/logos/logo.jpg" :alt="COMPANY.displayName" class="h-12 w-auto" />
+                <img src="/logos/logo.jpg" :alt="company.displayName" class="h-12 w-auto" />
                 <div>
-                  <p class="text-xl font-black tracking-tight text-slate-900 uppercase">{{ COMPANY.displayName }}</p>
+                  <p class="text-xl font-black tracking-tight text-slate-900 uppercase">{{ company.displayName }}</p>
                   <p class="text-xs text-slate-400 font-medium">Énergies solaires</p>
                 </div>
               </div>
               <div class="space-y-0.5 text-xs text-slate-500 font-medium">
-                <p>{{ COMPANY.addressLine1 }}</p>
-                <p>{{ COMPANY.addressLine2 }}</p>
-                <p>Tél / WhatsApp : {{ COMPANY.phone }}</p>
-                <p>Email : {{ COMPANY.email }}</p>
-                <p>N.I.N.E.A : {{ COMPANY.ninea }}</p>
-                <p>RC : {{ COMPANY.rc }}</p>
-                <p>Capital : {{ COMPANY.capital }}</p>
-                <p>Client : {{ COMPANY.legalName }}</p>
-                <p>Banque : {{ COMPANY.bankName }}</p>
-                <p>Compte : {{ COMPANY.accountNumber }} · Clé RIB : {{ COMPANY.ribKey }}</p>
-                <p>IBAN : {{ COMPANY.iban }}</p>
-                <p>BIC : {{ COMPANY.bic }} · SWIFT : {{ COMPANY.swift }}</p>
+                <p>{{ company.addressLine1 }}</p>
+                <p>{{ company.addressLine2 }}</p>
+                <p>Tél / WhatsApp : {{ company.phone }}</p>
+                <p>Email : {{ company.email }}</p>
+                <p>N.I.N.E.A : {{ company.ninea }}</p>
+                <p>RC : {{ company.rc }}</p>
+                <p>Capital : {{ company.capital }}</p>
+                <p>Client : {{ company.legalName }}</p>
+                <p>Banque : {{ company.bankName }}</p>
+                <p>Compte : {{ company.accountNumber }} · Clé RIB : {{ company.ribKey }}</p>
+                <p>IBAN : {{ company.iban }}</p>
+                <p>BIC : {{ company.bic }} · SWIFT : {{ company.swift }}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -147,7 +147,7 @@
           <!-- Footer note -->
           <div class="mt-10 pt-6 border-t border-slate-100 text-center">
             <p class="text-xs text-slate-400 font-medium">
-              Merci de votre confiance — {{ COMPANY.displayName }} · {{ companySummaryLine }}
+              Merci de votre confiance — {{ company.displayName }} · {{ companySummaryLine }}
             </p>
           </div>
         </div>
@@ -168,8 +168,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { XIcon, PrinterIcon } from 'lucide-vue-next';
-import { COMPANY } from '../constants/company';
+import { useSettingsStore } from '../stores/settings';
 import type { Order, PaymentInitiationResult } from '../types/models';
 import { formatDate as formatLocaleDate, formatNumber } from '../utils/format';
 
@@ -181,8 +182,12 @@ const props = defineProps<{
 
 defineEmits(['close']);
 
+const settingsStore = useSettingsStore();
+const company = computed(() => settingsStore.company);
 const formatPrice = (value: number) => formatNumber(Math.round(value));
-const companySummaryLine = `${COMPANY.addressLine1} · ${COMPANY.phone} · N.I.N.E.A: ${COMPANY.ninea}`;
+const companySummaryLine = computed(
+  () => `${company.value.addressLine1} · ${company.value.phone} · N.I.N.E.A: ${company.value.ninea}`,
+);
 
 /** HT = TTC / 1.18 — formule exacte */
 const getHT = (ttc: number) => Math.round(Number(ttc) / 1.18);
@@ -209,6 +214,7 @@ const translateStatus = (status: string) => {
 
 const printInvoice = () => {
   const o = props.order;
+  const business = company.value;
   const logoUrl = `${window.location.origin}/logos/logo.jpg`;
   const paymentStamp =
     o.paymentStatus === 'paid'
@@ -238,7 +244,7 @@ const printInvoice = () => {
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Facture #${o.id?.split('-')[0].toUpperCase()} — ${COMPANY.displayName}</title>
+  <title>Facture #${o.id?.split('-')[0].toUpperCase()} — ${business.displayName}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -378,25 +384,25 @@ const printInvoice = () => {
   <div class="header">
     <div>
       <div class="logo-block">
-        <img src="${logoUrl}" alt="${COMPANY.displayName}" />
+        <img src="${logoUrl}" alt="${business.displayName}" />
         <div>
-          <p class="company-name">${COMPANY.displayName}</p>
+          <p class="company-name">${business.displayName}</p>
           <p class="company-sub">Énergies solaires</p>
         </div>
       </div>
       <div class="company-info">
-        <p>${COMPANY.addressLine1}</p>
-        <p>${COMPANY.addressLine2}</p>
-        <p>Tél / WhatsApp : ${COMPANY.phone}</p>
-        <p>Email : ${COMPANY.email}</p>
-        <p>N.I.N.E.A : ${COMPANY.ninea}</p>
-        <p>RC : ${COMPANY.rc}</p>
-        <p>Capital : ${COMPANY.capital}</p>
-        <p>Client : ${COMPANY.legalName}</p>
-        <p>Banque : ${COMPANY.bankName}</p>
-        <p>Compte : ${COMPANY.accountNumber} · Clé RIB : ${COMPANY.ribKey}</p>
-        <p>IBAN : ${COMPANY.iban}</p>
-        <p>BIC : ${COMPANY.bic} · SWIFT : ${COMPANY.swift}</p>
+        <p>${business.addressLine1}</p>
+        <p>${business.addressLine2}</p>
+        <p>Tél / WhatsApp : ${business.phone}</p>
+        <p>Email : ${business.email}</p>
+        <p>N.I.N.E.A : ${business.ninea}</p>
+        <p>RC : ${business.rc}</p>
+        <p>Capital : ${business.capital}</p>
+        <p>Client : ${business.legalName}</p>
+        <p>Banque : ${business.bankName}</p>
+        <p>Compte : ${business.accountNumber} · Clé RIB : ${business.ribKey}</p>
+        <p>IBAN : ${business.iban}</p>
+        <p>BIC : ${business.bic} · SWIFT : ${business.swift}</p>
       </div>
     </div>
     <div class="invoice-meta">
@@ -474,8 +480,8 @@ const printInvoice = () => {
 
   <!-- Footer -->
   <div class="footer">
-    <p>Merci de votre confiance &mdash; ${COMPANY.displayName}</p>
-    <p>${companySummaryLine.replace(/·/g, '&bull;')}</p>
+    <p>Merci de votre confiance &mdash; ${business.displayName}</p>
+    <p>${companySummaryLine.value.replace(/·/g, '&bull;')}</p>
   </div>
 
   <script>

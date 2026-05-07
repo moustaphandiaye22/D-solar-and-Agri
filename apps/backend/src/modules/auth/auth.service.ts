@@ -37,6 +37,7 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException("Email ou mot de passe incorrect.");
     }
+    this.assertUserIsActive(user);
     await this.assertValidCredentials(user.passwordHash, dto.password);
     return this.issueSessionForUser(user);
   }
@@ -150,11 +151,13 @@ export class AuthService {
     id: string;
     email: string;
     role: string;
+    isActive?: boolean;
     firstName?: string;
     lastName?: string;
     country?: string;
     phone?: string | null;
   }): Promise<AuthResponse> {
+    this.assertUserIsActive(user);
     const payload = this.buildAuthPayload(user);
     const profile = this.buildAuthProfile(user);
 
@@ -180,6 +183,12 @@ export class AuthService {
     const isValid = await this.passwordHasher.verify(passwordHash, password);
     if (!isValid) {
       throw new UnauthorizedException("Email ou mot de passe incorrect.");
+    }
+  }
+
+  private assertUserIsActive(user: { isActive?: boolean }): void {
+    if (user.isActive === false) {
+      throw new UnauthorizedException('Ce compte est désactivé.');
     }
   }
 

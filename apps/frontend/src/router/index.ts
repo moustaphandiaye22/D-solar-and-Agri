@@ -20,6 +20,8 @@ import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue';
 import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
 import AdminPaymentsPage from '../views/admin/AdminPaymentsPage.vue';
 import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
+import AdminContactPage from '../views/admin/AdminContactPage.vue';
+import AdminSettingsPage from '../views/admin/AdminSettingsPage.vue';
 import FavoritesPage from '../views/client/FavoritesPage.vue';
 import NotificationsPage from '../views/client/NotificationsPage.vue';
 import { getStorageItem, readStorageJson, STORAGE_KEYS } from '../lib/storage';
@@ -54,6 +56,8 @@ const routes = [
   { path: '/admin/orders', component: AdminOrdersPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/payments', component: AdminPaymentsPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/users', component: AdminUsersPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/contact', component: AdminContactPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/settings', component: AdminSettingsPage, meta: { requiresAuth: true, roles: ['admin'] } },
 
   // 404 — must be last
   { path: '/:pathMatch(.*)*', component: NotFoundPage },

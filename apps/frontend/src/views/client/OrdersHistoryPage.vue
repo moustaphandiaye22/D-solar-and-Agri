@@ -145,7 +145,7 @@ const downloadInvoice = (order: Order) => {
 const retryPayment = async (order: Order) => {
   try {
     const result = await initiatePayment({
-      provider: 'bank-transfer',
+      provider: order.paymentMethod as 'bank-transfer' | 'orange-money' | 'wave',
       amount: Number(order.totalAmount),
       currency: 'XOF',
       items: order.items.map((item) => ({ name: item.name, quantity: item.quantity })),

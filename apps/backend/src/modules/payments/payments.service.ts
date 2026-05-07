@@ -12,6 +12,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto';
 import { InitiatePaymentDto } from './dto/initiate-payment.dto';
 import { BankTransferGateway } from './gateways/bank-transfer.gateway';
+import { OrangeMoneyGateway } from './gateways/orange-money.gateway';
+import { WaveGateway } from './gateways/wave.gateway';
 import type { PaymentGateway } from './types/payment-gateway.type';
 
 @Injectable()
@@ -22,8 +24,10 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
     bankTransferGateway: BankTransferGateway,
+    orangeMoneyGateway: OrangeMoneyGateway,
+    waveGateway: WaveGateway,
   ) {
-    this.gateways = [bankTransferGateway];
+    this.gateways = [bankTransferGateway, orangeMoneyGateway, waveGateway];
   }
 
   getPaymentProviders() {
@@ -268,8 +272,53 @@ export class PaymentsService {
   }
 
   async handleWebhook(provider: string, payload: unknown) {
-    void payload;
-    return { received: true, provider, status: 'ignored' };
+    if (provider !== 'wave') {
+      return { received: true, provider, status: 'ignored' };
+    }
+
+    const record =
+      typeof payload === 'object' && payload !== null
+        ? (payload as Record<string, unknown>)
+        : {};
+    const checkoutId = typeof record.id === 'string' ? record.id : null;
+    const paymentStatus =
+      typeof record.payment_status === 'string' ? record.payment_status : null;
+
+    if (!checkoutId) {
+      return { received: true, provider, status: 'ignored' };
+    }
+
+    const transaction = await this.prisma.paymentTransaction.findFirst({
+      where: { provider: 'wave', providerReference: checkoutId },
+      include: { order: { include: { customer: true } } },
+    });
+
+    if (!transaction) {
+      return { received: true, provider, status: 'unknown-transaction' };
+    }
+
+    if (paymentStatus === 'succeeded') {
+      await this.prisma.paymentTransaction.update({
+        where: { id: transaction.id },
+        data: { status: PaymentTransactionStatus.paid, paidAt: new Date() },
+      });
+
+      await this.prisma.order.update({
+        where: { id: transaction.orderId },
+        data: { paymentStatus: 'paid', status: 'paid' },
+      });
+
+      await this.notificationsService.notifyPaymentConfirmed({
+        orderId: transaction.orderId,
+        customerId: transaction.customerId,
+        customerEmail: transaction.order.customer.email,
+        customerName: `${transaction.order.customer.firstName} ${transaction.order.customer.lastName}`.trim(),
+        provider: 'Wave',
+        reference: transaction.reference,
+      });
+    }
+
+    return { received: true, provider, status: 'processed' };
   }
 
   private mapTransactionStatus(

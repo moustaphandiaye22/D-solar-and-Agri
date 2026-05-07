@@ -1,32 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl">
-    <!-- Admin Navigation -->
-    <nav class="flex gap-2 mb-8 p-1.5 bg-slate-100/80 rounded-2xl w-fit border border-slate-200 shadow-inner">
-      <RouterLink 
-        to="/admin" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <BoxIcon class="h-4 w-4" />
-        Inventaire
-      </RouterLink>
-      <RouterLink 
-        to="/admin/orders" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <PackageIcon class="h-4 w-4" />
-        Commandes
-      </RouterLink>
-      <RouterLink 
-        to="/admin/users" 
-        exact-active-class="bg-white text-brand-700 shadow-sm ring-1 ring-slate-200"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 transition"
-      >
-        <UsersIcon class="h-4 w-4" />
-        Utilisateurs
-      </RouterLink>
-    </nav>
+    <AdminNav />
 
     <!-- Header -->
     <header class="mb-10">
@@ -310,15 +284,16 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
 import {
   PackageIcon, PackageSearchIcon, SearchIcon, Loader2Icon,
   EyeIcon, ChevronLeftIcon, ChevronRightIcon, XIcon,
   CreditCardIcon, SmartphoneIcon, TrendingUpIcon, CheckCircle2Icon,
-  BoxIcon, UsersIcon
 } from 'lucide-vue-next';
+import AdminNav from '../../components/AdminNav.vue';
 import {
+  fetchAdminOrderSummary,
   fetchAdminOrders,
+  type AdminOrderSummary,
   updateOrderStatus as saveOrderStatus,
 } from '../../services/orders';
 import { useToastStore } from '../../stores/toast';
@@ -340,6 +315,12 @@ const activeFilter = ref<OrderFilter>('all');
 const currentPage = ref(1);
 const PAGE_SIZE = 10;
 const selectedOrder = ref<Order | null>(null);
+const summary = ref<AdminOrderSummary>({
+  revenue: 0,
+  paidOrders: 0,
+  totalOrders: 0,
+  statusCounts: {},
+});
 
 const orderStatuses: Array<{
   value: OrderStatus;
@@ -355,23 +336,20 @@ const orderStatuses: Array<{
 ];
 
 const statusFilters = computed<Array<{ value: OrderFilter; label: string; count: number }>>(() => [
-  { value: 'all',       label: 'Toutes',   count: orders.value.length },
-  { value: 'pending',   label: 'En attente', count: orders.value.filter(o => o.status === 'pending').length },
-  { value: 'paid',      label: 'Payées',   count: orders.value.filter(o => o.status === 'paid').length },
-  { value: 'shipped',   label: 'Expédiées', count: orders.value.filter(o => o.status === 'shipped').length },
-  { value: 'delivered', label: 'Livrées',  count: orders.value.filter(o => o.status === 'delivered').length },
-  { value: 'cancelled', label: 'Annulées', count: orders.value.filter(o => o.status === 'cancelled').length },
+  { value: 'all',       label: 'Toutes',   count: summary.value.totalOrders || orders.value.length },
+  { value: 'pending',   label: 'En attente', count: summary.value.statusCounts.pending ?? 0 },
+  { value: 'paid',      label: 'Payées',   count: summary.value.statusCounts.paid ?? 0 },
+  { value: 'shipped',   label: 'Expédiées', count: summary.value.statusCounts.shipped ?? 0 },
+  { value: 'delivered', label: 'Livrées',  count: summary.value.statusCounts.delivered ?? 0 },
+  { value: 'cancelled', label: 'Annulées', count: summary.value.statusCounts.cancelled ?? 0 },
 ]);
 
-const statsCards = computed(() => {
-  const total = orders.value.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
-  return [
-    { label: 'Total commandes', value: orders.value.length, icon: PackageIcon, bg: 'bg-blue-50', color: 'text-blue-600' },
-    { label: 'En attente', value: orders.value.filter(o => o.status === 'pending').length, icon: PackageSearchIcon, bg: 'bg-amber-50', color: 'text-amber-600' },
-    { label: 'Livrées', value: orders.value.filter(o => o.status === 'delivered').length, icon: CheckCircle2Icon, bg: 'bg-emerald-50', color: 'text-emerald-600' },
-    { label: 'CA Total', value: formatCurrency(total), icon: TrendingUpIcon, bg: 'bg-purple-50', color: 'text-purple-600' },
-  ];
-});
+const statsCards = computed(() => [
+  { label: 'Total commandes', value: summary.value.totalOrders || orders.value.length, icon: PackageIcon, bg: 'bg-blue-50', color: 'text-blue-600' },
+  { label: 'En attente', value: summary.value.statusCounts.pending ?? 0, icon: PackageSearchIcon, bg: 'bg-amber-50', color: 'text-amber-600' },
+  { label: 'Livrées', value: summary.value.statusCounts.delivered ?? 0, icon: CheckCircle2Icon, bg: 'bg-emerald-50', color: 'text-emerald-600' },
+  { label: 'CA payé', value: formatCurrency(summary.value.revenue), icon: TrendingUpIcon, bg: 'bg-purple-50', color: 'text-purple-600' },
+]);
 
 const includesQuery = (value: string | null | undefined, query: string) =>
   value?.toLowerCase().includes(query) ?? false;
@@ -435,6 +413,7 @@ const updateStatus = async (orderId: string, status: string) => {
     if (selectedOrder.value?.id === orderId) {
       selectedOrder.value = updatedOrder;
     }
+    summary.value = await fetchAdminOrderSummary();
     toast.success(`Statut mis à jour : ${statusBadge(updatedOrder.status).label}`);
   } catch (err: unknown) {
     toast.error(extractApiErrorMessage(err, 'Erreur lors de la mise à jour.'));
@@ -444,8 +423,12 @@ const updateStatus = async (orderId: string, status: string) => {
 onMounted(async () => {
   loading.value = true;
   try {
-    const response = await fetchAdminOrders({ page: 1, limit: 1000 });
-    orders.value = response.data;
+    const [ordersResponse, summaryResponse] = await Promise.all([
+      fetchAdminOrders({ page: 1, limit: 1000 }),
+      fetchAdminOrderSummary(),
+    ]);
+    orders.value = ordersResponse.data;
+    summary.value = summaryResponse;
   } catch {
     toast.error('Erreur lors du chargement des commandes.');
   } finally {

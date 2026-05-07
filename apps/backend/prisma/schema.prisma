@@ -111,6 +111,34 @@ model Contact {
   createdAt DateTime @default(now())
 }
 
+model CompanySettings {
+  id            String   @id @default("default")
+  legalName     String
+  displayName   String
+  addressLine1  String
+  addressLine2  String
+  locationLabel String
+  latitude      Float
+  longitude     Float
+  capital       String
+  phone         String
+  whatsapp      String
+  email         String
+  ninea         String
+  rc            String
+  bankName      String
+  bankCode      String
+  branchCode    String
+  accountNumber String
+  ribKey        String
+  iban          String
+  bic           String
+  swift         String
+  bankAccount   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
 model PaymentTransaction {
   id                String                   @id @default(uuid())
   orderId           String

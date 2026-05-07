@@ -15,7 +15,24 @@
 
     <!-- Content -->
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div class="grid gap-10 lg:grid-cols-[1fr_420px]">
+      <!-- Info cards -->
+      <div class="mb-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          v-for="info in contactInfos"
+          :key="info.label"
+          class="flex min-h-[5.25rem] items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4"
+        >
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
+            <component :is="info.icon" class="h-5 w-5 text-brand-600" />
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-900">{{ info.label }}</p>
+            <p class="mt-0.5 break-words text-sm leading-snug text-slate-500">{{ info.value }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
 
         <!-- Contact form -->
         <div class="rounded-2xl border border-slate-200 bg-white p-8">
@@ -135,21 +152,6 @@
 
         <!-- Right side info -->
         <div class="space-y-5">
-          <!-- Info cards -->
-          <div
-            v-for="info in contactInfos"
-            :key="info.label"
-            class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"
-          >
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
-              <component :is="info.icon" class="h-5 w-5 text-brand-600" />
-            </div>
-            <div>
-              <p class="text-sm font-bold text-slate-900">{{ info.label }}</p>
-              <p class="mt-0.5 text-sm text-slate-500">{{ info.value }}</p>
-            </div>
-          </div>
-
           <!-- Office hours -->
           <div class="rounded-2xl border border-slate-200 bg-white p-5">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -179,12 +181,12 @@
               <!-- Pin label overlay -->
               <div class="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">
                 <MapPinIcon class="h-4 w-4 shrink-0 text-brand-600" />
-                <span class="text-xs font-bold text-slate-800">{{ COMPANY.locationLabel }}</span>
+                <span class="text-xs font-bold text-slate-800">{{ company.locationLabel }}</span>
               </div>
             </div>
             <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
               <p class="text-xs text-slate-400">
-                Coordonnées GPS : {{ COMPANY.coordinates.lat }}, {{ COMPANY.coordinates.lng }}
+                Coordonnées GPS : {{ company.coordinates.lat }}, {{ company.coordinates.lng }}
               </p>
               <a
                 :href="googleMapsUrl"
@@ -246,9 +248,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
-import { COMPANY } from '../../constants/company';
+import { computed, reactive, ref } from 'vue';
 import { submitContactForm } from '../../services/contact';
+import { useSettingsStore } from '../../stores/settings';
 import {
   MessageSquareIcon,
   UserIcon,
@@ -279,6 +281,8 @@ import {
 const sending = ref(false);
 const successMsg = ref('');
 const errorMsg = ref('');
+const settingsStore = useSettingsStore();
+const company = computed(() => settingsStore.company);
 
 const form = reactive({
   firstName: '',
@@ -339,32 +343,35 @@ const submitForm = async () => {
   }
 };
 
-const bbox = [
-  COMPANY.coordinates.lng - 0.02,
-  COMPANY.coordinates.lat - 0.015,
-  COMPANY.coordinates.lng + 0.02,
-  COMPANY.coordinates.lat + 0.015,
-];
+const bbox = computed(() => [
+  company.value.coordinates.lng - 0.02,
+  company.value.coordinates.lat - 0.015,
+  company.value.coordinates.lng + 0.02,
+  company.value.coordinates.lat + 0.015,
+]);
 
-const mapEmbedUrl =
-  `https://www.openstreetmap.org/export/embed.html?bbox=${bbox[0]}%2C${bbox[1]}%2C${bbox[2]}%2C${bbox[3]}&layer=mapnik&marker=${COMPANY.coordinates.lat}%2C${COMPANY.coordinates.lng}`;
+const mapEmbedUrl = computed(
+  () =>
+    `https://www.openstreetmap.org/export/embed.html?bbox=${bbox.value[0]}%2C${bbox.value[1]}%2C${bbox.value[2]}%2C${bbox.value[3]}&layer=mapnik&marker=${company.value.coordinates.lat}%2C${company.value.coordinates.lng}`,
+);
 
-const googleMapsUrl =
-  `https://www.google.com/maps/search/?api=1&query=${COMPANY.coordinates.lat},${COMPANY.coordinates.lng}`;
+const googleMapsUrl = computed(
+  () => `https://www.google.com/maps/search/?api=1&query=${company.value.coordinates.lat},${company.value.coordinates.lng}`,
+);
 
-const contactInfos = [
-  { icon: MailIcon, label: 'Email', value: COMPANY.email },
-  { icon: PhoneIcon, label: 'Téléphone / WhatsApp', value: COMPANY.phone },
-  { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: COMPANY.ninea },
-  { icon: ShieldCheckIcon, label: 'RC', value: COMPANY.rc },
-  { icon: BanknoteIcon, label: 'Capital', value: COMPANY.capital },
-  { icon: LandmarkIcon, label: 'Identité du client', value: COMPANY.legalName },
-  { icon: LandmarkIcon, label: 'Banque', value: COMPANY.bankName },
-  { icon: LandmarkIcon, label: 'Compte', value: `${COMPANY.accountNumber} · Clé RIB ${COMPANY.ribKey}` },
-  { icon: LandmarkIcon, label: 'IBAN', value: COMPANY.iban },
-  { icon: LandmarkIcon, label: 'BIC / SWIFT', value: `${COMPANY.bic} / ${COMPANY.swift}` },
-  { icon: MapPinIcon, label: 'Adresse', value: `${COMPANY.addressLine1}, ${COMPANY.addressLine2}` },
-];
+const contactInfos = computed(() => [
+  { icon: MailIcon, label: 'Email', value: company.value.email },
+  { icon: PhoneIcon, label: 'Téléphone / WhatsApp', value: company.value.phone },
+  { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: company.value.ninea },
+  { icon: ShieldCheckIcon, label: 'RC', value: company.value.rc },
+  { icon: BanknoteIcon, label: 'Capital', value: company.value.capital },
+  { icon: LandmarkIcon, label: 'Identité du client', value: company.value.legalName },
+  { icon: LandmarkIcon, label: 'Banque', value: company.value.bankName },
+  { icon: LandmarkIcon, label: 'Compte', value: `${company.value.accountNumber} · Clé RIB ${company.value.ribKey}` },
+  { icon: LandmarkIcon, label: 'IBAN', value: company.value.iban },
+  { icon: LandmarkIcon, label: 'BIC / SWIFT', value: `${company.value.bic} / ${company.value.swift}` },
+  { icon: MapPinIcon, label: 'Adresse', value: `${company.value.addressLine1}, ${company.value.addressLine2}` },
+]);
 
 const hours = [
   { day: 'Lundi – Vendredi', hours: '08h00 – 18h00', open: true },
