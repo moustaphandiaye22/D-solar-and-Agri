@@ -1,0 +1,13 @@
+.git
+.github
+.codex
+node_modules
+apps/*/node_modules
+apps/*/dist
+npm-debug.log*
+.env
+apps/*/.env
+apps/*/.env.local
+apps/*/.env.production
+coverage
+.DS_Store

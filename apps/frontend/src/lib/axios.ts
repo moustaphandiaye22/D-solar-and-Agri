@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getStorageItem, STORAGE_KEYS } from './storage';
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
 });
 
 api.interceptors.request.use((config) => {

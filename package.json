@@ -9,7 +9,24 @@
   "scripts": {
     "dev:frontend": "npm --workspace apps/frontend run dev",
     "dev:backend": "npm --workspace apps/backend run start:dev",
+    "build": "npm run build:backend && npm run build:frontend",
     "build:frontend": "npm --workspace apps/frontend run build",
-    "build:backend": "npm --workspace apps/backend run build"
+    "build:backend": "npm --workspace apps/backend run build",
+    "start": "npm --workspace apps/backend start",
+    "migrate:deploy": "npm --workspace apps/backend run prisma:migrate:deploy",
+    "docker:build:backend": "docker build -f apps/backend/Dockerfile -t velox-backend:latest ."
+  },
+  "engines": {
+    "node": ">=20.11.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "@nestjs/platform-express": "^11.1.26",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.23",
+    "@nestjs/schematics": "^11.1.0",
+    "@nestjs/testing": "^11.1.26"
   }
 }

@@ -1,25 +1,31 @@
-FROM node:18-alpine
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Copie des fichiers de dépendances
-COPY package.json ./
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json apps/backend/package.json
+COPY apps/frontend/package.json apps/frontend/package.json
 
-# Installation des dépendances du backend
-RUN npm install
+RUN npm ci
 
-# Copie du dossier prisma et génération du client
-COPY prisma ./prisma
-RUN npx prisma generate
+COPY apps/backend apps/backend
 
-# Copie de tout le code source du backend
-COPY . .
+RUN npm run build:backend
+RUN npm prune --omit=dev
 
-# Build de l'application NestJS
-RUN npm run build
+FROM node:20-alpine AS runner
 
-# Exposition du port
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/package-lock.json ./package-lock.json
+COPY --from=build /app/apps/backend/package.json ./apps/backend/package.json
+COPY --from=build /app/apps/backend/dist ./apps/backend/dist
+COPY --from=build /app/apps/backend/prisma ./apps/backend/prisma
+COPY --from=build /app/apps/backend/prisma.config.ts ./apps/backend/prisma.config.ts
+
 EXPOSE 3000
 
-# Commande de démarrage en production
-CMD ["node", "dist/main.js"]
+CMD ["node", "apps/backend/dist/main.js"]
