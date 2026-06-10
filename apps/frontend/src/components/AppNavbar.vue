@@ -11,6 +11,12 @@
       <!-- Nav desktop -->
       <nav class="hidden items-center gap-1 md:flex">
         <RouterLink
+          to="/"
+          class="rounded-lg bg-amber-400 px-3 py-2 text-sm font-black text-slate-950 shadow-sm transition hover:bg-amber-300"
+        >
+          TEST LWS
+        </RouterLink>
+        <RouterLink
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
@@ -165,6 +171,13 @@
     <Transition name="mobile-nav">
       <div v-if="mobileOpen" class="border-t border-slate-100 bg-white md:hidden">
         <div class="mx-auto max-w-7xl space-y-0.5 px-4 py-3">
+          <RouterLink
+            to="/"
+            class="flex items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+            @click="mobileOpen = false"
+          >
+            TEST LWS
+          </RouterLink>
           <RouterLink
             v-for="link in navLinks"
             :key="link.to"
