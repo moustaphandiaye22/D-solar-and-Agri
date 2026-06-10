@@ -2,15 +2,16 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-COPY apps/backend/package.json apps/backend/package.json
-COPY apps/frontend/package.json apps/frontend/package.json
+COPY package.json ./
 
-RUN npm ci
+RUN npm install
 
-COPY apps/backend apps/backend
+COPY nest-cli.json tsconfig.json ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
+COPY src ./src
 
-RUN npm run build:backend
+RUN npm run build
 RUN npm prune --omit=dev
 
 FROM node:20-alpine AS runner
@@ -20,12 +21,10 @@ WORKDIR /app
 
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/package-lock.json ./package-lock.json
-COPY --from=build /app/apps/backend/package.json ./apps/backend/package.json
-COPY --from=build /app/apps/backend/dist ./apps/backend/dist
-COPY --from=build /app/apps/backend/prisma ./apps/backend/prisma
-COPY --from=build /app/apps/backend/prisma.config.ts ./apps/backend/prisma.config.ts
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 
 EXPOSE 3000
 
-CMD ["node", "apps/backend/dist/main.js"]
+CMD ["node", "dist/main.js"]

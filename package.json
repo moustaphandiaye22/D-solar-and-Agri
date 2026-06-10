@@ -14,7 +14,7 @@
     "build:backend": "npm --workspace apps/backend run build",
     "start": "npm --workspace apps/backend start",
     "migrate:deploy": "npm --workspace apps/backend run prisma:migrate:deploy",
-    "docker:build:backend": "docker build -f apps/backend/Dockerfile -t velox-backend:latest ."
+    "docker:build:backend": "docker build -f apps/backend/Dockerfile -t velox-backend:latest apps/backend"
   },
   "engines": {
     "node": ">=20.11.0",

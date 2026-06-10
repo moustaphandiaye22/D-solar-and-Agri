@@ -31,7 +31,7 @@ jobs:
         run: npm run build
 
       - name: Build backend Docker image
-        run: docker build -f apps/backend/Dockerfile -t velox-backend:ci .
+        run: docker build -f apps/backend/Dockerfile -t velox-backend:ci apps/backend
 
   deploy-lws:
     name: Deploy backend to LWS
