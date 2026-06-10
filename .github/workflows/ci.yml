@@ -87,7 +87,7 @@ jobs:
             else
               echo "pm2 is not installed on the LWS server. Install pm2 or start the app manually with: npm start"
             fi
-EOF
+          EOF
 
           rm -f "$KEY_FILE"
 
