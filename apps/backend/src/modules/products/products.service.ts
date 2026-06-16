@@ -150,17 +150,21 @@ export class ProductsService {
   }
 
   async findCategories(): Promise<string[]> {
-    const [savedCategories, usedCategories] = await this.prisma.$transaction([
-      this.prisma.productCategoryOption.findMany({
+    const usedCategories = await this.prisma.product.findMany({
+      distinct: ['category'],
+      orderBy: { category: 'asc' },
+      select: { category: true },
+    });
+
+    let savedCategories: Array<{ name: string }> = [];
+    try {
+      savedCategories = await this.prisma.productCategoryOption.findMany({
         orderBy: { name: 'asc' },
         select: { name: true },
-      }),
-      this.prisma.product.findMany({
-        distinct: ['category'],
-        orderBy: { category: 'asc' },
-        select: { category: true },
-      }),
-    ]);
+      });
+    } catch (error) {
+      console.error('[ProductsService] Unable to load saved category options', error);
+    }
 
     return Array.from(
       new Set(
@@ -175,6 +179,57 @@ export class ProductsService {
     const name = this.normalizeCategory(dto.name);
     await this.ensureCategoryExists(name);
     return { name };
+  }
+
+  async updateCategory(
+    currentName: string,
+    dto: CreateProductCategoryDto,
+  ): Promise<{ name: string }> {
+    const oldName = this.normalizeCategory(decodeURIComponent(currentName));
+    const newName = this.normalizeCategory(dto.name);
+
+    if (oldName === newName) {
+      await this.ensureCategoryExists(newName);
+      return { name: newName };
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.productCategoryOption.upsert({
+        where: { name: newName },
+        update: {},
+        create: { name: newName },
+      });
+
+      await tx.product.updateMany({
+        where: { category: oldName },
+        data: { category: newName },
+      });
+
+      await tx.productCategoryOption.deleteMany({
+        where: { name: oldName },
+      });
+    });
+
+    return { name: newName };
+  }
+
+  async deleteCategory(nameParam: string): Promise<{ success: true }> {
+    const name = this.normalizeCategory(decodeURIComponent(nameParam));
+    const usedProducts = await this.prisma.product.count({
+      where: { category: name },
+    });
+
+    if (usedProducts > 0) {
+      throw new BadRequestException(
+        'Cette categorie est utilisee par des produits. Modifiez ces produits avant de la supprimer.',
+      );
+    }
+
+    await this.prisma.productCategoryOption.deleteMany({
+      where: { name },
+    });
+
+    return { success: true };
   }
 
   async getLowStockAlerts(threshold = 5) {

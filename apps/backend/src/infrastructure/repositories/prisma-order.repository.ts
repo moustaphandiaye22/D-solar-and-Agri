@@ -160,32 +160,42 @@ export class PrismaOrderRepository implements IOrderRepository {
     totalOrders: number;
     statusCounts: Record<string, number>;
   }> {
-    const [aggregate, paidOrders, totalOrders, groupedStatuses] = await this.prisma.$transaction([
-      this.prisma.order.aggregate({
-        where: { paymentStatus: 'paid' },
-        _sum: { totalAmount: true },
-      }),
-      this.prisma.order.count({
-        where: { paymentStatus: 'paid' },
-      }),
-      this.prisma.order.count(),
-      this.prisma.order.groupBy({
-        by: ['status'],
-        orderBy: { status: 'asc' },
-        _count: { status: true },
-      }),
-    ]);
+    try {
+      const [aggregate, paidOrders, totalOrders, groupedStatuses] = await this.prisma.$transaction([
+        this.prisma.order.aggregate({
+          where: { paymentStatus: 'paid' },
+          _sum: { totalAmount: true },
+        }),
+        this.prisma.order.count({
+          where: { paymentStatus: 'paid' },
+        }),
+        this.prisma.order.count(),
+        this.prisma.order.groupBy({
+          by: ['status'],
+          orderBy: { status: 'asc' },
+          _count: { status: true },
+        }),
+      ]);
 
-    return {
-      revenue: Number(aggregate._sum.totalAmount ?? 0),
-      paidOrders,
-      totalOrders,
-      statusCounts: groupedStatuses.reduce<Record<string, number>>((counts, item) => {
-        counts[item.status] =
-          (item._count as { status?: number } | undefined)?.status ?? 0;
-        return counts;
-      }, {}),
-    };
+      return {
+        revenue: Number(aggregate._sum.totalAmount ?? 0),
+        paidOrders,
+        totalOrders,
+        statusCounts: groupedStatuses.reduce<Record<string, number>>((counts, item) => {
+          counts[item.status] =
+            (item._count as { status?: number } | undefined)?.status ?? 0;
+          return counts;
+        }, {}),
+      };
+    } catch (error) {
+      console.error('[OrderRepository] Unable to load admin order summary', error);
+      return {
+        revenue: 0,
+        paidOrders: 0,
+        totalOrders: 0,
+        statusCounts: {},
+      };
+    }
   }
   
   async findProductsByIds(productIds: string[]): Promise<Product[]> {

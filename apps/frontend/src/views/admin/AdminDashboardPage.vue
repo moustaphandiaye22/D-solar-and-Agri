@@ -11,15 +11,6 @@
         </div>
         <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">Gestion de l'Inventaire</h1>
       </div>
-      <div class="flex items-center gap-3">
-         <button 
-           @click="openAddModal"
-           class="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100"
-         >
-            <PlusIcon class="h-4 w-4" />
-            Nouveau produit
-         </button>
-      </div>
     </header>
 
     <!-- Admin Stats Grid -->
@@ -53,7 +44,30 @@
       </div>
     </section>
 
-    <section class="mb-10 rounded-3xl border border-slate-200 bg-white p-8">
+    <section class="mb-6 rounded-3xl border border-slate-200 bg-white p-3">
+      <div class="grid gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          @click="activeInventoryTab = 'products'"
+          class="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black transition"
+          :class="activeInventoryTab === 'products' ? 'bg-brand-600 text-white shadow-lg shadow-brand-100' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <BoxIcon class="h-4 w-4" />
+          Liste des produits
+        </button>
+        <button
+          type="button"
+          @click="activeInventoryTab = 'categories'"
+          class="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black transition"
+          :class="activeInventoryTab === 'categories' ? 'bg-brand-600 text-white shadow-lg shadow-brand-100' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <TagsIcon class="h-4 w-4" />
+          Liste des categories
+        </button>
+      </div>
+    </section>
+
+    <section v-if="activeInventoryTab === 'categories'" class="mb-10 rounded-3xl border border-slate-200 bg-white p-8">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Catégories</p>
@@ -79,7 +93,98 @@
         </form>
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-2">
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs font-bold text-slate-400">
+          {{ filteredCategories.length }} categorie(s) affichee(s) sur {{ availableCategories.length }}
+        </p>
+        <div class="relative w-full sm:w-72">
+          <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            v-model.trim="categorySearchQuery"
+            type="text"
+            placeholder="Rechercher une categorie..."
+            class="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-xs outline-none transition focus:border-brand-500"
+          />
+        </div>
+      </div>
+
+      <div class="mt-4 max-h-[26rem] overflow-auto rounded-2xl border border-slate-100">
+        <table v-if="filteredCategories.length" class="w-full text-left">
+          <thead>
+            <tr class="sticky top-0 z-10 border-b border-slate-100 bg-white text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <th class="px-4 py-4">Nom</th>
+              <th class="px-4 py-4">Produits affiches</th>
+              <th class="px-4 py-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <tr v-for="category in filteredCategories" :key="category" class="hover:bg-slate-50/70">
+              <td class="px-4 py-4">
+                <input
+                  v-if="editingCategory === category"
+                  v-model.trim="editCategoryName"
+                  type="text"
+                  class="w-full max-w-xs rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-800 outline-none transition focus:border-brand-500"
+                  @keyup.enter="handleUpdateCategory(category)"
+                  @keyup.esc="cancelEditCategory"
+                />
+                <div v-else>
+                  <p class="text-sm font-bold text-slate-900">{{ formatCategoryLabel(category) }}</p>
+                  <p class="mt-1 text-xs text-slate-400">{{ category }}</p>
+                </div>
+              </td>
+              <td class="py-4 text-sm font-bold text-slate-600 tabular-nums">
+                {{ getCategoryProductCount(category) }}
+              </td>
+              <td class="px-4 py-4">
+                <div class="flex items-center justify-end gap-2">
+                  <template v-if="editingCategory === category">
+                    <button
+                      type="button"
+                      :disabled="savingCategory"
+                      @click="handleUpdateCategory(category)"
+                      class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100 disabled:opacity-50"
+                      title="Enregistrer"
+                    >
+                      <CheckIcon class="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      @click="cancelEditCategory"
+                      class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+                      title="Annuler"
+                    >
+                      <XIcon class="h-4 w-4" />
+                    </button>
+                  </template>
+                  <template v-else>
+                    <button
+                      type="button"
+                      @click="startEditCategory(category)"
+                      class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-brand-50 hover:text-brand-600"
+                      title="Modifier"
+                    >
+                      <PencilIcon class="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      :disabled="deletingCategory === category"
+                      @click="confirmDeleteCategory(category)"
+                      class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                      title="Supprimer"
+                    >
+                      <Trash2Icon class="h-4 w-4" />
+                    </button>
+                  </template>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="text-sm text-slate-400">Aucune categorie disponible.</p>
+      </div>
+
+      <div class="hidden">
         <span
           v-for="category in availableCategories"
           :key="category"
@@ -92,15 +197,30 @@
     </section>
 
     <!-- Products Management Section -->
-    <section class="rounded-3xl border border-slate-200 bg-white p-8">
+    <section v-if="activeInventoryTab === 'products'" class="rounded-3xl border border-slate-200 bg-white p-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
          <div class="flex items-center gap-2">
             <BoxIcon class="h-5 w-5 text-slate-400" />
             <h2 class="text-xl font-bold text-slate-900">Liste des produits</h2>
          </div>
+         <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
          <div class="relative w-full sm:w-64">
             <SearchIcon class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input v-model="searchQuery" type="text" placeholder="Rechercher..." class="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-brand-500 outline-none" />
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Rechercher..."
+              class="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-brand-500 outline-none"
+              @input="handleAdminProductSearch"
+            />
+         </div>
+         <button
+           @click="openAddModal"
+           class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-100 transition hover:bg-brand-700 sm:w-auto"
+         >
+            <PlusIcon class="h-4 w-4" />
+            Nouveau produit
+         </button>
          </div>
       </div>
 
@@ -116,7 +236,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-50">
-            <tr v-for="product in filteredProducts" :key="product.id" class="group hover:bg-slate-50/50 transition">
+            <tr v-for="product in products" :key="product.id" class="group hover:bg-slate-50/50 transition">
               <td class="py-4 pl-4">
                 <div class="flex items-center gap-3">
                   <div class="h-10 w-10 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200">
@@ -152,7 +272,7 @@
           </tbody>
         </table>
 
-        <div v-if="!filteredProducts.length" class="py-20 text-center">
+        <div v-if="!products.length" class="py-20 text-center">
            <PackageOpenIcon class="h-12 w-12 text-slate-200 mx-auto mb-4" />
            <p class="text-sm font-medium text-slate-400 italic">Aucun produit trouvé.</p>
         </div>
@@ -328,6 +448,31 @@
       </div>
     </Transition>
 
+    <!-- Category Delete Confirmation Modal -->
+    <Transition name="fade">
+      <div v-if="categoryDeleteName" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl">
+          <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 mx-auto">
+            <TrashIcon class="h-7 w-7 text-rose-600" />
+          </div>
+          <h3 class="mb-2 text-center text-xl font-extrabold text-slate-900">Supprimer la categorie</h3>
+          <p class="mb-8 text-center text-sm text-slate-500">
+            Cette action supprimera la categorie {{ formatCategoryLabel(categoryDeleteName) }} si aucun produit ne l'utilise.
+          </p>
+          <div class="flex gap-3">
+            <button @click="categoryDeleteName = null" class="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Annuler</button>
+            <button
+              @click="handleDeleteCategory"
+              :disabled="deletingCategory === categoryDeleteName"
+              class="flex-1 rounded-xl bg-rose-600 py-3 text-sm font-bold text-white transition hover:bg-rose-700 disabled:opacity-50"
+            >
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Delete Confirmation Modal -->
     <Transition name="fade">
       <div v-if="deleteId" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -354,7 +499,7 @@ import {
   PlusIcon, XIcon, SearchIcon, PencilIcon,
   Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
   PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
-  FileTextIcon
+  FileTextIcon, CheckIcon, TagsIcon
 } from 'lucide-vue-next';
 import AdminNav from '../../components/AdminNav.vue';
 import { fetchAdminOrderSummary } from '../../services/orders';
@@ -366,6 +511,8 @@ import {
   deleteProduct,
   fetchProductCategories,
   createProductCategory,
+  updateProductCategory,
+  deleteProductCategory,
 } from '../../services/products';
 import { fetchUsers } from '../../services/users';
 import { uploadFile, uploadImage } from '../../lib/cloudinary';
@@ -383,7 +530,9 @@ const stats = reactive({
 const products = ref<Product[]>([]);
 const lowStockAlerts = ref<Array<{ id: string; name: string; stock: number; level: string }>>([]);
 const availableCategories = ref<string[]>([]);
+const activeInventoryTab = ref<'products' | 'categories'>('products');
 const searchQuery = ref('');
+const categorySearchQuery = ref('');
 const loading = ref(false);
 const showModal = ref(false);
 const isEditing = ref(false);
@@ -396,8 +545,14 @@ const pdfUploadError = ref('');
 const deleteId = ref<string | null>(null);
 const newCategory = ref('');
 const addingCategory = ref(false);
+const editingCategory = ref<string | null>(null);
+const editCategoryName = ref('');
+const savingCategory = ref(false);
+const deletingCategory = ref<string | null>(null);
+const categoryDeleteName = ref<string | null>(null);
 const adminCurrentPage = ref(1);
 const ADMIN_PAGE_SIZE = 10;
+let adminSearchTimeout: ReturnType<typeof setTimeout> | undefined;
 const adminMeta = ref({ total: 0, totalPages: 1 });
 const toast = useToastStore();
 
@@ -419,9 +574,12 @@ const statCards = computed(() => [
   { label: 'Chiffre d\'Affaires', value: formatPrice(stats.revenue), icon: TrendingUpIcon, bgColor: 'bg-emerald-50', color: 'text-emerald-600' },
 ]);
 
-const filteredProducts = computed(() => {
-  const q = searchQuery.value.toLowerCase();
-  return products.value.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+const filteredCategories = computed(() => {
+  const q = categorySearchQuery.value.trim().toLowerCase();
+  if (!q) return availableCategories.value;
+  return availableCategories.value.filter((category) =>
+    `${category} ${formatCategoryLabel(category)}`.toLowerCase().includes(q),
+  );
 });
 
 const formatCategoryLabel = (value: string) => {
@@ -438,18 +596,42 @@ const sortCategories = (items: string[]) =>
 
 const getInitialCategory = () => availableCategories.value[0] ?? 'panel';
 
+const getCategoryProductCount = (category: string) =>
+  products.value.filter((product) => product.category === category).length;
+
+const buildAdminProductParams = () => {
+  const params = { page: adminCurrentPage.value, limit: ADMIN_PAGE_SIZE, search: undefined as string | undefined };
+  const search = searchQuery.value.trim();
+  if (search) {
+    params.search = search;
+  }
+  return params;
+};
+
 const loadData = async () => {
   loading.value = true;
   try {
-    const [usersRes, productsRes, categoriesRes, summaryRes] = await Promise.all([
+    const [usersResult, productsResult, categoriesResult, summaryResult, lowStockResult] = await Promise.allSettled([
       fetchUsers({ page: 1, limit: 1 }),
-      fetchProducts({ page: adminCurrentPage.value, limit: ADMIN_PAGE_SIZE }),
+      fetchProducts(buildAdminProductParams()),
       fetchProductCategories(),
       fetchAdminOrderSummary(),
+      fetchLowStockAlerts(),
     ]);
-    lowStockAlerts.value = await fetchLowStockAlerts();
 
-    stats.users = usersRes.meta.total;
+    const productsRes =
+      productsResult.status === 'fulfilled'
+        ? productsResult.value
+        : { data: [], meta: { total: 0, totalPages: 1 } };
+    const categoriesRes =
+      categoriesResult.status === 'fulfilled' ? categoriesResult.value : [];
+    const summaryRes =
+      summaryResult.status === 'fulfilled'
+        ? summaryResult.value
+        : { revenue: 0, paidOrders: 0, totalOrders: 0, statusCounts: {} };
+
+    stats.users =
+      usersResult.status === 'fulfilled' ? usersResult.value.meta.total : 0;
     products.value = productsRes.data;
     availableCategories.value = sortCategories([
       ...categoriesRes,
@@ -462,6 +644,8 @@ const loadData = async () => {
     };
 
     stats.revenue = summaryRes.revenue;
+    lowStockAlerts.value =
+      lowStockResult.status === 'fulfilled' ? lowStockResult.value : [];
   } catch (err) {
     console.error('Error loading dashboard data:', err);
   } finally {
@@ -473,6 +657,16 @@ const adminGoToPage = (page: number) => {
   if (page < 1 || page > adminMeta.value.totalPages) return;
   adminCurrentPage.value = page;
   loadData();
+};
+
+const handleAdminProductSearch = () => {
+  if (adminSearchTimeout) {
+    clearTimeout(adminSearchTimeout);
+  }
+  adminSearchTimeout = setTimeout(() => {
+    adminCurrentPage.value = 1;
+    loadData();
+  }, 300);
 };
 
 const openAddModal = () => {
@@ -582,6 +776,68 @@ const handleAddCategory = async () => {
     );
   } finally {
     addingCategory.value = false;
+  }
+};
+
+const startEditCategory = (category: string) => {
+  editingCategory.value = category;
+  editCategoryName.value = category;
+};
+
+const cancelEditCategory = () => {
+  editingCategory.value = null;
+  editCategoryName.value = '';
+};
+
+const handleUpdateCategory = async (category: string) => {
+  const nextName = editCategoryName.value.trim();
+  if (!nextName) {
+    toast.error('Saisissez un nom de categorie.');
+    return;
+  }
+
+  savingCategory.value = true;
+  try {
+    const saved = await updateProductCategory(category, nextName);
+    availableCategories.value = sortCategories(
+      availableCategories.value.map((item) => item === category ? saved : item),
+    );
+    products.value = products.value.map((product) =>
+      product.category === category ? { ...product, category: saved } : product,
+    );
+    if (form.category === category) {
+      form.category = saved;
+    }
+    cancelEditCategory();
+    toast.success('Categorie mise a jour.');
+  } catch (err: unknown) {
+    toast.error(extractApiErrorMessage(err, 'Impossible de modifier la categorie.'));
+  } finally {
+    savingCategory.value = false;
+  }
+};
+
+const confirmDeleteCategory = (category: string) => {
+  categoryDeleteName.value = category;
+};
+
+const handleDeleteCategory = async () => {
+  if (!categoryDeleteName.value) return;
+
+  const category = categoryDeleteName.value;
+  deletingCategory.value = category;
+  try {
+    await deleteProductCategory(category);
+    availableCategories.value = availableCategories.value.filter((item) => item !== category);
+    if (form.category === category) {
+      form.category = getInitialCategory();
+    }
+    categoryDeleteName.value = null;
+    toast.success('Categorie supprimee.');
+  } catch (err: unknown) {
+    toast.error(extractApiErrorMessage(err, 'Impossible de supprimer la categorie.'));
+  } finally {
+    deletingCategory.value = null;
   }
 };
 

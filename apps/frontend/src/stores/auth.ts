@@ -78,25 +78,29 @@ export const useAuthStore = defineStore('auth', {
       this.persistSession(await refreshUserSession(this.refreshToken));
     },
     async logout() {
+      const refreshToken = this.refreshToken;
       const cartStore = useCartStore();
       const favoritesStore = useFavoritesStore();
       const notificationsStore = useNotificationsStore();
 
       try {
-        if (this.accessToken && this.refreshToken) {
-          await logoutUserSession(this.refreshToken);
+        if (this.accessToken && refreshToken) {
+          await logoutUserSession(refreshToken);
         }
       } catch { /* silently ignore network errors */ } finally {
-        cartStore.clear();
-        favoritesStore.clear();
-        notificationsStore.clear();
-        this.user = null;
-        this.accessToken = '';
-        this.refreshToken = '';
-        removeStorageItem(STORAGE_KEYS.accessToken);
-        removeStorageItem(STORAGE_KEYS.refreshToken);
-        removeStorageItem(STORAGE_KEYS.authUser);
+        this.clearLocalSession();
       }
+    },
+    clearLocalSession() {
+      useCartStore().clear();
+      useFavoritesStore().clear();
+      useNotificationsStore().clear();
+      this.user = null;
+      this.accessToken = '';
+      this.refreshToken = '';
+      removeStorageItem(STORAGE_KEYS.accessToken);
+      removeStorageItem(STORAGE_KEYS.refreshToken);
+      removeStorageItem(STORAGE_KEYS.authUser);
     },
     persistSession(data: AuthSession) {
       this.user = data.user;

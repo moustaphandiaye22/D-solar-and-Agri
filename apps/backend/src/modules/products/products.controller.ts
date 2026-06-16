@@ -44,6 +44,23 @@ export class ProductsController {
     return this.productsService.createCategory(dto);
   }
 
+  @Patch('categories/:name')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  updateCategory(
+    @Param('name') name: string,
+    @Body() dto: CreateProductCategoryDto,
+  ) {
+    return this.productsService.updateCategory(name, dto);
+  }
+
+  @Delete('categories/:name')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  deleteCategory(@Param('name') name: string) {
+    return this.productsService.deleteCategory(name);
+  }
+
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)

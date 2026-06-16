@@ -112,6 +112,24 @@ export const createProductCategory = async (name: string): Promise<string> => {
   return String(data?.name ?? name).trim();
 };
 
+export const updateProductCategory = async (
+  currentName: string,
+  name: string,
+): Promise<string> => {
+  const { data } = await api.patch(
+    `/products/categories/${encodeURIComponent(currentName)}`,
+    { name },
+  );
+  return String(data?.name ?? name).trim();
+};
+
+export const deleteProductCategory = async (name: string) => {
+  const { data } = await api.delete(
+    `/products/categories/${encodeURIComponent(name)}`,
+  );
+  return { success: Boolean(data?.success) };
+};
+
 export const fetchLowStockAlerts = async (): Promise<
   Array<{ id: string; name: string; stock: number; level: string }>
 > => {
