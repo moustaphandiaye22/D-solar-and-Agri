@@ -246,6 +246,7 @@ import {
   PhoneIcon,
   TagIcon,
   InfoIcon,
+  ClapperboardIcon,
   MenuIcon,
   XIcon,
 } from 'lucide-vue-next';
@@ -273,6 +274,7 @@ const navLinks = computed(() => {
   const links: Array<{ to: string; label: string; icon: FunctionalComponent }> = [
     { to: '/preambule', label: 'Préambule', icon: InfoIcon },
     { to: '/products', label: 'Produits', icon: TagIcon },
+    { to: '/realisations', label: 'Réalisations', icon: ClapperboardIcon },
     { to: '/contact', label: 'Contact', icon: PhoneIcon },
   ];
   if (auth.user?.role === 'admin') {

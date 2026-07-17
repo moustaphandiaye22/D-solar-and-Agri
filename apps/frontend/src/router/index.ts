@@ -3,6 +3,7 @@ import HomePage from '../views/public/HomePage.vue';
 import ProductListPage from '../views/public/ProductListPage.vue';
 import PreamblePage from '../views/public/PreamblePage.vue';
 import ProductDetailPage from '../views/public/ProductDetailPage.vue';
+import RealisationsPage from '../views/public/RealisationsPage.vue';
 import LoginPage from '../views/public/LoginPage.vue';
 import ForgotPasswordPage from '../views/public/ForgotPasswordPage.vue';
 import RegisterPage from '../views/public/RegisterPage.vue';
@@ -21,6 +22,7 @@ import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
 import AdminPaymentsPage from '../views/admin/AdminPaymentsPage.vue';
 import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
 import AdminContactPage from '../views/admin/AdminContactPage.vue';
+import AdminRealisationsPage from '../views/admin/AdminRealisationsPage.vue';
 import AdminSettingsPage from '../views/admin/AdminSettingsPage.vue';
 import FavoritesPage from '../views/client/FavoritesPage.vue';
 import NotificationsPage from '../views/client/NotificationsPage.vue';
@@ -32,6 +34,7 @@ const routes = [
   { path: '/preambule', component: PreamblePage },
   { path: '/products', component: ProductListPage },
   { path: '/products/:id', component: ProductDetailPage },
+  { path: '/realisations', component: RealisationsPage },
   { path: '/contact', component: ContactPage },
   { path: '/privacy', component: LegalPrivacyPage },
   { path: '/terms', component: LegalTermsPage },
@@ -57,6 +60,7 @@ const routes = [
   { path: '/admin/payments', component: AdminPaymentsPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/users', component: AdminUsersPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/contact', component: AdminContactPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/admin/realisations', component: AdminRealisationsPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/settings', component: AdminSettingsPage, meta: { requiresAuth: true, roles: ['admin'] } },
 
   // 404 — must be last

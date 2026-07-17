@@ -73,6 +73,31 @@ export type ProductPayload = {
   specs?: ProductSpec[];
 };
 
+export type Realisation = {
+  id: string;
+  title: string;
+  description: string;
+  videoUrl: string;
+  publicId: string | null;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type RealisationPayload = {
+  title: string;
+  description: string;
+  videoUrl: string;
+  publicId?: string;
+  isPublished?: boolean;
+};
+
+export type RealisationQueryParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+};
+
 export type OrderStatus =
   | 'pending'
   | 'paid'

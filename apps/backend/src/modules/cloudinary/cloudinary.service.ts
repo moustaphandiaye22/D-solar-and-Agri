@@ -30,4 +30,14 @@ export class CloudinaryService {
       signature,
     };
   }
+
+  async deleteAsset(publicId: string, resourceType: 'image' | 'video' | 'raw' = 'image') {
+    if (!publicId.trim()) {
+      return;
+    }
+
+    await cloudinary.uploader.destroy(publicId, {
+      resource_type: resourceType,
+    });
+  }
 }

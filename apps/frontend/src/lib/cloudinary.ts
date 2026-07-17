@@ -2,19 +2,28 @@ import axios from 'axios';
 import { getUploadSignature } from '../services/cloudinary';
 import { extractApiErrorMessage } from '../utils/api';
 
+export type CloudinaryUploadResult = {
+  url: string;
+  publicId: string | null;
+};
+
 /**
- * Uploads a file (image or PDF) to Cloudinary using a signed request.
+ * Uploads a file (image, video or PDF) to Cloudinary using a signed request.
  * Chooses the matching Cloudinary endpoint based on the file MIME type.
  */
-export const uploadFile = async (file: File): Promise<string> => {
+export const uploadFileWithMetadata = async (
+  file: File,
+  folder = 'solar-marketplace/products',
+): Promise<CloudinaryUploadResult> => {
   try {
-    // 1. Upload PDFs as image assets so Cloudinary can generate previews.
     const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/');
     const isPdf = file.type === 'application/pdf';
-    const resourceType = isImage || isPdf ? 'image' : 'raw';
+    const resourceType = isVideo ? 'video' : isImage || isPdf ? 'image' : 'raw';
 
     // 2. Get security signature and config from our backend
-    const { timestamp, signature, apiKey, cloudName, folder, access_mode } = await getUploadSignature();
+    const signaturePayload = await getUploadSignature(folder);
+    const { timestamp, signature, apiKey, cloudName, access_mode } = signaturePayload;
 
     // 3. Build the FormData for Cloudinary
     const formData = new FormData();
@@ -22,7 +31,7 @@ export const uploadFile = async (file: File): Promise<string> => {
     formData.append('api_key', apiKey);
     formData.append('timestamp', timestamp.toString());
     formData.append('signature', signature);
-    formData.append('folder', folder);
+    formData.append('folder', signaturePayload.folder);
     formData.append('access_mode', access_mode);
     // Note: resource_type is not sent as a form field because it is part of the URL path
 
@@ -32,7 +41,10 @@ export const uploadFile = async (file: File): Promise<string> => {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
 
-    return response.data.secure_url;
+    return {
+      url: String(response.data.secure_url ?? ''),
+      publicId: typeof response.data.public_id === 'string' ? response.data.public_id : null,
+    };
   } catch (error: unknown) {
     const message = extractApiErrorMessage(
       error,
@@ -43,5 +55,16 @@ export const uploadFile = async (file: File): Promise<string> => {
   }
 };
 
+export const uploadFile = async (
+  file: File,
+  folder = 'solar-marketplace/products',
+): Promise<string> => {
+  const result = await uploadFileWithMetadata(file, folder);
+  return result.url;
+};
+
 /** @deprecated Use uploadFile instead */
 export const uploadImage = uploadFile;
+
+export const uploadVideo = (file: File) =>
+  uploadFileWithMetadata(file, 'solar-marketplace/realisations');

@@ -75,6 +75,17 @@ model ProductCategoryOption {
   createdAt DateTime @default(now())
 }
 
+model Realisation {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  videoUrl    String
+  publicId    String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model Order {
   id                  String               @id @default(uuid())
   customerId          String
