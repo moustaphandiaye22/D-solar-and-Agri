@@ -4,8 +4,7 @@
 
       <!-- Logo -->
       <RouterLink to="/" class="flex items-center gap-2 shrink-0" @click="mobileOpen = false">
-        <img src="/logos/logo.jpg" alt="Velox Energies" class="h-9 w-auto" />
-        <span class="font-display text-[1.05rem] font-extrabold tracking-tight text-brand-600">Velox Energies</span>
+        <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-16 w-auto" />
       </RouterLink>
 
       <!-- Nav desktop -->

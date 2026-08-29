@@ -116,11 +116,11 @@
       </div>
     </section>
 
-    <!-- ── Pourquoi Velox Energies ───────────────────────────── -->
+    <!-- ── Pourquoi D-Solar and Agri ─────────────────────────── -->
     <section class="rounded-4xl border border-slate-200 bg-white p-8 shadow-card sm:p-12">
       <SectionHeader
         eyebrow="Avantages"
-        title="Pourquoi choisir Velox Energies ?"
+        title="Pourquoi choisir D-Solar and Agri ?"
         description="Une plateforme pensée pour les réalités africaines — fiable, simple et sécurisée."
       />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

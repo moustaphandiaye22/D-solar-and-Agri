@@ -8,7 +8,7 @@ import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
 
 const rootHealthPayload = () => ({
   status: 'ok',
-  service: 'velox-energie-api',
+  service: 'd-solar-and-agri-api',
   timestamp: new Date().toISOString(),
 });
 

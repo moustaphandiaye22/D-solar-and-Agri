@@ -1,6 +1,6 @@
 export const COMPANY = {
-  legalName: 'VELOX ENERGIES SA',
-  displayName: 'Velox Energies',
+  legalName: 'D-SOLAR AND AGRI',
+  displayName: 'D-Solar and Agri',
   addressLine1: 'Ville de Passy, Département de Foundiougne',
   addressLine2: 'En face du grand Marché, BP 5008',
   locationLabel: 'Louma de Passy, en face du grand Marché',

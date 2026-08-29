@@ -174,7 +174,7 @@
               <iframe
                 :src="mapEmbedUrl"
                 class="h-56 w-full border-0"
-                title="Localisation Velox Energies — Passy, Sénégal"
+                title="Localisation D-Solar and Agri — Passy, Sénégal"
                 loading="lazy"
                 allowfullscreen
               ></iframe>

@@ -24,7 +24,7 @@ export type CheckoutPaymentOption = {
 };
 
 const PAYMENT_PROVIDER_ASSETS: Record<PaymentProviderCode, string> = {
-  'bank-transfer': '/logos/logo.jpg',
+  'bank-transfer': '/logos/d-solar-and-agri.svg',
   'orange-money': '/logos/orange.jpg',
   wave: '/logos/wave.jpg',
 };

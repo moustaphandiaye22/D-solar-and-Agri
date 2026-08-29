@@ -86,7 +86,7 @@
              <PackageSearchIcon class="h-10 w-10 text-slate-300" />
           </div>
           <h3 class="text-lg font-bold text-slate-800">Aucune commande trouvée</h3>
-          <p class="mt-2 text-sm text-slate-500 max-w-sm mx-auto">Vous n'avez pas encore passé de commande sur Velox Energies.</p>
+          <p class="mt-2 text-sm text-slate-500 max-w-sm mx-auto">Vous n'avez pas encore passé de commande sur D-Solar and Agri.</p>
           <RouterLink to="/products" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700">
             Commencer mes achats
           </RouterLink>

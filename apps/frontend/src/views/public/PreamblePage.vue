@@ -20,7 +20,7 @@
           <div class="overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-2 shadow-2xl shadow-black/30 backdrop-blur">
             <img
               :src="founderPortraitUrl"
-              alt="Portrait de Ibrahima Dia, fondateur de Velox Energies"
+              alt="Portrait de Ibrahima Dia, fondateur de D-Solar and Agri"
               class="aspect-square w-full rounded-[1.5rem] object-cover"
             />
           </div>
@@ -142,17 +142,17 @@
 
         <div class="h-px bg-slate-200"></div>
 
-        <!-- 4. Velox Énergies SA -->
+        <!-- 4. D-Solar and Agri -->
         <section class="grid gap-10 lg:grid-cols-[1fr_2fr]">
           <div class="flex flex-col gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-brand">
               <ZapIcon class="h-5 w-5" />
             </div>
-            <h3 class="font-display text-xl font-extrabold text-slate-900">Fondateur de Velox Énergies SA</h3>
+            <h3 class="font-display text-xl font-extrabold text-slate-900">Fondateur de D-Solar and Agri</h3>
           </div>
           <div class="space-y-6">
             <p class="text-base leading-relaxed text-slate-600">
-              En fondant Velox Énergies SA, Ibrahima Dia a opéré une synthèse de son parcours. L'entreprise se positionne aujourd'hui comme un acteur majeur qui combine :
+              En fondant D-Solar and Agri, Ibrahima Dia a opéré une synthèse de son parcours. L'entreprise se positionne aujourd'hui comme un acteur majeur qui combine :
             </p>
             <div class="grid gap-4 sm:grid-cols-3">
               <div class="rounded-2xl border border-brand-100 bg-white p-5 shadow-sm transition hover:shadow-md">

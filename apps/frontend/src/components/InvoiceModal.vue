@@ -14,7 +14,7 @@
           <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-8 border-b-2 border-slate-100">
             <div>
               <div class="flex items-center gap-3 mb-4">
-                <img src="/logos/logo.jpg" :alt="company.displayName" class="h-12 w-auto" />
+                <img src="/logos/d-solar-and-agri.svg" :alt="company.displayName" class="h-14 w-auto" />
                 <div>
                   <p class="text-xl font-black tracking-tight text-slate-900 uppercase">{{ company.displayName }}</p>
                   <p class="text-xs text-slate-400 font-medium">Énergies solaires</p>
@@ -215,7 +215,7 @@ const translateStatus = (status: string) => {
 const printInvoice = () => {
   const o = props.order;
   const business = company.value;
-  const logoUrl = `${window.location.origin}/logos/logo.jpg`;
+  const logoUrl = `${window.location.origin}/logos/d-solar-and-agri.svg`;
   const paymentStamp =
     o.paymentStatus === 'paid'
       ? `<div class="stamp paid">✓ PAYÉ</div>`
