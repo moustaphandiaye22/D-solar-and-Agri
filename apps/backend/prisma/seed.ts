@@ -3,7 +3,7 @@ import * as argon2 from 'argon2';
 
 const prisma = new PrismaClient();
 
-const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL ?? 'admin@velox-energies.com';
+const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL ?? 'admin@d-solarandagri.com';
 const SUPERADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD ?? 'Password123!';
 const SUPERADMIN_FIRST_NAME = process.env.SUPERADMIN_FIRST_NAME ?? 'Super';
 const SUPERADMIN_LAST_NAME = process.env.SUPERADMIN_LAST_NAME ?? 'Admin';

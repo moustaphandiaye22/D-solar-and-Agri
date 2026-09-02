@@ -74,7 +74,7 @@ apps/
 
 ```bash
 git clone <url-du-depot>
-cd velox_energie
+cd d_solarandagri
 npm install
 ```
 

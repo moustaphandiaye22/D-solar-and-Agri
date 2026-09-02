@@ -31,7 +31,7 @@ jobs:
         run: npm run build
 
       - name: Build backend Docker image
-        run: docker build -f apps/backend/Dockerfile -t velox-backend:ci apps/backend
+        run: docker build -f apps/backend/Dockerfile -t d-solarandagri-backend:ci apps/backend
 
   deploy-lws:
     name: Deploy backend to LWS
@@ -62,7 +62,7 @@ jobs:
           set -euo pipefail
 
           SSH_PORT="${LWS_SSH_PORT:-22}"
-          PM2_APP_NAME="${LWS_PM2_APP_NAME:-velox-energie}"
+          PM2_APP_NAME="${LWS_PM2_APP_NAME:-d-solarandagri}"
           KEY_FILE="$(mktemp)"
 
           printf '%s\n' "$LWS_SSH_PRIVATE_KEY" > "$KEY_FILE"

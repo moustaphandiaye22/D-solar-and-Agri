@@ -132,7 +132,7 @@ export class NotificationsService {
       this.notify({
         type: 'order.created.admin',
         channel: 'email',
-        recipient: 'admin@velox-energie.local',
+        recipient: 'admin@d-solarandagri.local',
         subject: 'Nouvelle commande reçue',
         message: `Une nouvelle commande ${params.orderId} vient d'être créée pour ${params.amount} FCFA.`,
         orderId: params.orderId,
@@ -199,7 +199,7 @@ export class NotificationsService {
       this.notify({
         type: 'payment.confirmed.admin',
         channel: 'email',
-        recipient: 'admin@velox-energie.local',
+        recipient: 'admin@d-solarandagri.local',
         subject: 'Paiement confirmé',
         message: `Le paiement ${params.reference} pour la commande ${params.orderId} a été confirmé.`,
         orderId: params.orderId,
@@ -217,7 +217,7 @@ export class NotificationsService {
     return this.notify({
       type: 'contact.received.admin',
       channel: 'email',
-      recipient: 'admin@velox-energie.local',
+      recipient: 'admin@d-solarandagri.local',
       subject: `Nouveau message contact: ${params.subject}`,
       message: `Le contact ${params.name} (${params.email}) a envoyé un nouveau message. Identifiant: ${params.contactId}.`,
       metadata: { contactId: params.contactId },

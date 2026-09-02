@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: process.env.PM2_APP_NAME || 'velox-energie',
+      name: process.env.PM2_APP_NAME || 'd-solarandagri',
       script: 'apps/backend/dist/main.js',
       cwd: __dirname,
       instances: 1,
