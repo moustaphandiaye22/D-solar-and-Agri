@@ -32,6 +32,12 @@ const routes = [
   // Public
   { path: '/', component: HomePage },
   { path: '/preambule', component: PreamblePage },
+  { path: '/product', redirect: '/products' },
+  {
+    path: '/product/:id',
+    redirect: (to: { params: Record<string, string | string[] | undefined> }) =>
+      `/products/${String(to.params.id ?? '')}`,
+  },
   { path: '/products', component: ProductListPage },
   { path: '/products/:id', component: ProductDetailPage },
   { path: '/realisations', component: RealisationsPage },
