@@ -76,9 +76,9 @@
       />
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <RouterLink
-          v-for="cat in categories"
-          :key="cat.slug"
-          :to="`/products?category=${cat.slug}`"
+          v-for="cat in categoryCards"
+          :key="cat.name"
+          :to="{ path: '/products', query: { category: cat.name } }"
           class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition hover:border-brand-200 hover:shadow-card-hover"
         >
           <div
@@ -165,18 +165,27 @@ import {
 import ProductCard from '../../components/ProductCard.vue';
 import SectionHeader from '../../components/SectionHeader.vue';
 import SolarCalculator from '../../components/SolarCalculator.vue';
-import { ref, onMounted } from 'vue';
-import { fetchProducts } from '../../services/products';
+import { computed, ref, onMounted } from 'vue';
+import { fetchProductCategories, fetchProducts } from '../../services/products';
 import type { Product } from '../../types/models';
 
 const featuredProducts = ref<Product[]>([]);
+const categories = ref<string[]>([]);
 
 onMounted(async () => {
-  try {
-    const response = await fetchProducts({ page: 1, limit: 3 });
-    featuredProducts.value = response.data;
-  } catch (error) {
-    console.error('Failed to load featured products', error);
+  const [productsResult, categoriesResult] = await Promise.allSettled([
+    fetchProducts({ page: 1, limit: 3 }),
+    fetchProductCategories(),
+  ]);
+  if (productsResult.status === 'fulfilled') {
+    featuredProducts.value = productsResult.value.data;
+  } else {
+    console.error('Failed to load featured products', productsResult.reason);
+  }
+  if (categoriesResult.status === 'fulfilled') {
+    categories.value = categoriesResult.value;
+  } else {
+    console.error('Failed to load product categories', categoriesResult.reason);
   }
 });
 
@@ -186,40 +195,54 @@ const trustBadges = [
   { label: 'Support 6j/7',      icon: HeadphonesIcon },
 ];
 
-const categories = [
-  {
-    name: 'Panneaux solaires',
-    slug: 'panel',
-    desc: 'Rendement > 20 %, résistants à la chaleur.',
-    icon: SunIcon,
-    bg: 'bg-amber-50',
-    color: 'text-amber-600',
-  },
-  {
-    name: 'Batteries',
-    slug: 'battery',
-    desc: 'Stockage lithium longue durée, cycle profond.',
-    icon: BatteryIcon,
-    bg: 'bg-emerald-50',
-    color: 'text-emerald-600',
-  },
-  {
-    name: 'Onduleurs',
-    slug: 'inverter',
-    desc: 'Hybrides et autonomes, tolérance haute température.',
-    icon: MonitorIcon,
-    bg: 'bg-blue-50',
-    color: 'text-blue-600',
-  },
-  {
-    name: 'Kits complets',
-    slug: 'kit',
-    desc: 'Clé en main, installation simplifiée, garantie.',
-    icon: PackageIcon,
-    bg: 'bg-purple-50',
-    color: 'text-purple-600',
-  },
-];
+const categoryCards = computed(() =>
+  categories.value.map((name) => {
+    const normalized = name.toLocaleLowerCase('fr');
+    if (normalized.includes('batter')) {
+      return {
+        name,
+        desc: 'Solutions de stockage adaptées à vos besoins.',
+        icon: BatteryIcon,
+        bg: 'bg-emerald-50',
+        color: 'text-emerald-600',
+      };
+    }
+    if (normalized.includes('onduleur')) {
+      return {
+        name,
+        desc: 'Onduleurs adaptés à votre installation solaire.',
+        icon: MonitorIcon,
+        bg: 'bg-blue-50',
+        color: 'text-blue-600',
+      };
+    }
+    if (normalized.includes('kit')) {
+      return {
+        name,
+        desc: 'Solutions complètes prêtes à installer.',
+        icon: PackageIcon,
+        bg: 'bg-purple-50',
+        color: 'text-purple-600',
+      };
+    }
+    if (normalized.includes('pompe')) {
+      return {
+        name,
+        desc: 'Solutions de pompage alimentées par le solaire.',
+        icon: ZapIcon,
+        bg: 'bg-cyan-50',
+        color: 'text-cyan-600',
+      };
+    }
+    return {
+      name,
+      desc: 'Équipements solaires pour produire votre énergie.',
+      icon: SunIcon,
+      bg: 'bg-amber-50',
+      color: 'text-amber-600',
+    };
+  }),
+);
 
 const features = [
   {

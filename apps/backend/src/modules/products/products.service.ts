@@ -27,6 +27,20 @@ export class ProductsService {
 
   async findAll(
     query: ProductQueryDto = {},
+  ): Promise<PaginatedResponse<Omit<Product, 'stock'>>> {
+    const result = await this.findAllWithStock(query);
+    return {
+      ...result,
+      data: result.data.map(({ stock: _stock, ...product }) => product),
+    };
+  }
+
+  findAllForAdmin(query: ProductQueryDto = {}): Promise<PaginatedResponse<Product>> {
+    return this.findAllWithStock(query);
+  }
+
+  private async findAllWithStock(
+    query: ProductQueryDto,
   ): Promise<PaginatedResponse<Product>> {
     const where = this.buildPublicProductsWhere(query);
     const page = query.page ?? 1;
@@ -54,10 +68,14 @@ export class ProductsService {
     };
   }
 
-  findOne(id: string) {
-    return this.prisma.product.findFirst({
+  async findOne(id: string): Promise<Omit<Product, 'stock'> | null> {
+    const product = await this.prisma.product.findFirst({
       where: { id, isApproved: true },
     });
+    if (!product) return null;
+
+    const { stock: _stock, ...publicProduct } = product;
+    return publicProduct;
   }
 
   async create(dto: CreateProductDto) {

@@ -27,15 +27,6 @@
               <component :is="categoryIcon" class="h-3.5 w-3.5" />
               {{ product.category }}
             </span>
-            <!-- Stock badge -->
-            <span v-if="product.stock > 0"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              En stock ({{ product.stock }})
-            </span>
-            <span v-else class="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700">
-              Rupture de stock
-            </span>
           </div>
 
           <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">{{ product.name }}</h1>
@@ -96,14 +87,15 @@
         </div>
 
         <div v-if="!isKit" class="mt-auto flex gap-4">
-          <button
-            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-            @click="addToCart"
-            :disabled="product.stock === 0"
+          <a
+            :href="productWhatsAppUrl"
+            target="_blank"
+            rel="noopener"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-emerald-700 shadow-lg shadow-emerald-100 active:scale-95"
           >
-            <ShoppingCartIcon class="h-5 w-5" />
-            {{ product.stock > 0 ? 'Ajouter au panier' : 'Rupture de stock' }}
-          </button>
+            <MessageCircleIcon class="h-5 w-5" />
+            Contacter sur WhatsApp
+          </a>
           <button
             @click="toggleFavorite"
             :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-400 hover:text-rose-500 hover:border-rose-200'"
@@ -345,13 +337,12 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import {
   ArrowLeftIcon, ZapIcon, BanknoteIcon, ShieldCheckIcon,
-  CheckIcon, ShoppingCartIcon, HeartIcon, StarIcon,
+  CheckIcon, HeartIcon, StarIcon,
   InfoIcon, SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
   Loader2Icon, FileTextIcon, DownloadIcon, MailIcon, MessageCircleIcon
 } from 'lucide-vue-next';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';
-import { useCartStore } from '../../stores/cart';
 import { useFavoritesStore } from '../../stores/favorites';
 import { useAuthStore } from '../../stores/auth';
 import { useSettingsStore } from '../../stores/settings';
@@ -366,12 +357,12 @@ import type { Product, Review } from '../../types/models';
 import {
   getKitQuoteMailUrl,
   getKitQuoteWhatsAppUrl,
+  getProductWhatsAppUrl,
   isKitProduct,
 } from '../../utils/product-quotes';
 
 const route = useRoute();
 const router = useRouter();
-const cart = useCartStore();
 const favorites = useFavoritesStore();
 const auth = useAuthStore();
 const settingsStore = useSettingsStore();
@@ -402,6 +393,9 @@ const isFav = computed(() => favorites.isFavorite(product.value.id));
 const isKit = computed(() => isKitProduct(product.value));
 const whatsAppQuoteUrl = computed(() =>
   getKitQuoteWhatsAppUrl(product.value.name, settingsStore.company.whatsapp),
+);
+const productWhatsAppUrl = computed(() =>
+  getProductWhatsAppUrl(product.value.name, settingsStore.company.whatsapp),
 );
 const mailQuoteUrl = computed(() =>
   getKitQuoteMailUrl(product.value.name, settingsStore.company.email),
@@ -454,22 +448,6 @@ const showPdfIframe = computed(() => !isCloudinaryRawPdf.value && !isCloudinaryI
 watch(documentationUrl, () => {
   pdfPreviewFailed.value = false;
 });
-
-const addToCart = () => {
-  if (isKit.value) {
-    toast.info('Les kits sont disponibles uniquement sur devis.');
-    return;
-  }
-
-  cart.add({
-    id: product.value.id,
-    name: product.value.name,
-    price: product.value.price,
-    image: product.value.image ?? undefined,
-    quantity: 1
-  });
-  toast.success(`${product.value.name} ajouté au panier !`);
-};
 
 const toggleFavorite = () => {
   favorites.toggle({

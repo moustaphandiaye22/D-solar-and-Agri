@@ -15,6 +15,13 @@ import { ProductsService } from './products.service';
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
+  @Get('admin')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  findAllForAdmin(@Query() query: ProductQueryDto) {
+    return this.productsService.findAllForAdmin(query);
+  }
+
   @Get()
   findAll(@Query() query: ProductQueryDto) {
     return this.productsService.findAll(query);

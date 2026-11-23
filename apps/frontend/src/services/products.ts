@@ -76,10 +76,11 @@ const normalizeMeta = (
   };
 };
 
-export const fetchProducts = async (
+const fetchProductsFrom = async (
+  endpoint: string,
   params: ProductQueryParams = {},
 ): Promise<PaginatedResult<Product>> => {
-  const { data } = await api.get('/products', { params });
+  const { data } = await api.get(endpoint, { params });
   const items = Array.isArray(data?.data) ? data.data.map(normalizeProduct) : [];
   const fallbackPage = params.page ?? 1;
   const fallbackPageSize = params.limit ?? (items.length || 12);
@@ -89,6 +90,12 @@ export const fetchProducts = async (
     meta: normalizeMeta(data?.meta, fallbackPage, fallbackPageSize, items.length),
   };
 };
+
+export const fetchProducts = (params: ProductQueryParams = {}) =>
+  fetchProductsFrom('/products', params);
+
+export const fetchAdminProducts = (params: ProductQueryParams = {}) =>
+  fetchProductsFrom('/products/admin', params);
 
 export const fetchProduct = async (id: string): Promise<Product | null> => {
   const { data } = await api.get(`/products/${id}`);

@@ -144,21 +144,15 @@
                   >
                     Voir détails
                   </RouterLink>
-                  <button
-                    v-if="!isKitProduct(product)"
-                    @click="addToCart(product)"
-                    class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:border-brand-200 hover:text-brand-600 transition"
-                  >
-                    + Panier
-                  </button>
                   <a
-                    v-else
-                    :href="getKitQuoteWhatsAppUrl(product.name, settingsStore.company.whatsapp)"
+                    :href="isKitProduct(product)
+                      ? getKitQuoteWhatsAppUrl(product.name, settingsStore.company.whatsapp)
+                      : getProductWhatsAppUrl(product.name, settingsStore.company.whatsapp)"
                     target="_blank"
                     rel="noopener"
                     class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
                   >
-                    Devis WhatsApp
+                    {{ isKitProduct(product) ? 'Devis WhatsApp' : 'WhatsApp' }}
                   </a>
                 </div>
               </div>
@@ -226,7 +220,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import {
   FilterIcon,
   Loader2Icon,
@@ -240,16 +234,17 @@ import {
 import ProductCard from '../../components/ProductCard.vue';
 import FilterPanel from '../../components/FilterPanel.vue';
 import { fetchProductCategories, fetchProducts } from '../../services/products';
-import { useCartStore } from '../../stores/cart';
 import { useSettingsStore } from '../../stores/settings';
-import { useToastStore } from '../../stores/toast';
 import type { Product, ProductQueryParams } from '../../types/models';
 import { formatNumber as formatPrice } from '../../utils/format';
-import { getKitQuoteWhatsAppUrl, isKitProduct } from '../../utils/product-quotes';
+import {
+  getKitQuoteWhatsAppUrl,
+  getProductWhatsAppUrl,
+  isKitProduct,
+} from '../../utils/product-quotes';
 
-const cart = useCartStore();
 const settingsStore = useSettingsStore();
-const toast = useToastStore();
+const route = useRoute();
 
 const loading = ref(false);
 const filterOpen = ref(false);
@@ -267,7 +262,9 @@ const meta = ref({
 
 const filters = reactive({
   query:      '',
-  category:   'all',
+  category:   typeof route.query.category === 'string' && route.query.category.trim()
+    ? route.query.category.trim()
+    : 'all',
   minWattage: 0,
   maxPrice:   3_000_000,
 });
@@ -344,23 +341,17 @@ const resetFilters = () => {
   loadProducts();
 };
 
-const addToCart = (product: Product) => {
-  if (isKitProduct(product)) {
-    toast.info('Les kits sont disponibles uniquement sur devis.');
-    return;
-  }
-
-  cart.add({
-    id: product.id,
-    name: product.name,
-    price: product.price,
-    image: product.image ?? undefined,
-    quantity: 1,
-  });
-  toast.success(`${product.name} ajouté au panier !`);
-};
-
 watch(currentPage, loadProducts);
+watch(() => route.query.category, (category) => {
+  const nextCategory =
+    typeof category === 'string' && category.trim() ? category.trim() : 'all';
+  if (filters.category === nextCategory) return;
+
+  const shouldLoadAfterReset = currentPage.value === 1;
+  filters.category = nextCategory;
+  currentPage.value = 1;
+  if (shouldLoadAfterReset) void loadProducts();
+});
 onMounted(async () => {
   await Promise.all([loadProducts(), loadCategories()]);
 });

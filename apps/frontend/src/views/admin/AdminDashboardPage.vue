@@ -504,7 +504,7 @@ import {
 import AdminNav from '../../components/AdminNav.vue';
 import { fetchAdminOrderSummary } from '../../services/orders';
 import {
-  fetchProducts,
+  fetchAdminProducts,
   fetchLowStockAlerts,
   createProduct,
   updateProduct,
@@ -613,7 +613,7 @@ const loadData = async () => {
   try {
     const [usersResult, productsResult, categoriesResult, summaryResult, lowStockResult] = await Promise.allSettled([
       fetchUsers({ page: 1, limit: 1 }),
-      fetchProducts(buildAdminProductParams()),
+      fetchAdminProducts(buildAdminProductParams()),
       fetchProductCategories(),
       fetchAdminOrderSummary(),
       fetchLowStockAlerts(),

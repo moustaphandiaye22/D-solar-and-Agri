@@ -78,23 +78,16 @@
 
             <!-- Actions -->
             <div class="mt-4 flex items-center gap-2">
-              <button
-                v-if="!isKitProduct(item)"
-                @click="addToCart(item)"
-                class="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700 active:scale-95"
-              >
-                <ShoppingCartIcon class="h-4 w-4" />
-                Ajouter au panier
-              </button>
               <a
-                v-else
-                :href="getKitQuoteWhatsAppUrl(item.name, settingsStore.company.whatsapp)"
+                :href="isKitProduct(item)
+                  ? getKitQuoteWhatsAppUrl(item.name, settingsStore.company.whatsapp)
+                  : getProductWhatsAppUrl(item.name, settingsStore.company.whatsapp)"
                 target="_blank"
                 rel="noopener"
                 class="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
               >
                 <MessageCircleIcon class="h-4 w-4" />
-                Devis WhatsApp
+                {{ isKitProduct(item) ? 'Devis WhatsApp' : 'WhatsApp' }}
               </a>
               <RouterLink
                 :to="`/products/${item.id}`"
@@ -122,40 +115,16 @@
 
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
-import { HeartIcon, ZapIcon, SunIcon, ShoppingCartIcon, ArrowRightIcon, MessageCircleIcon } from 'lucide-vue-next';
+import { HeartIcon, ZapIcon, SunIcon, ArrowRightIcon, MessageCircleIcon } from 'lucide-vue-next';
 import { useFavoritesStore } from '../../stores/favorites';
-import { useCartStore } from '../../stores/cart';
 import { useSettingsStore } from '../../stores/settings';
-import { useToastStore } from '../../stores/toast';
 import { formatNumber as formatPrice } from '../../utils/format';
-import { getKitQuoteWhatsAppUrl, isKitProduct } from '../../utils/product-quotes';
+import {
+  getKitQuoteWhatsAppUrl,
+  getProductWhatsAppUrl,
+  isKitProduct,
+} from '../../utils/product-quotes';
 
 const favorites = useFavoritesStore();
-const cart = useCartStore();
 const settingsStore = useSettingsStore();
-const toast = useToastStore();
-
-const addToCart = (
-  item: {
-    id: string;
-    name: string;
-    price: number;
-    image?: string;
-    category?: string;
-  },
-) => {
-  if (isKitProduct(item)) {
-    toast.info('Les kits sont disponibles uniquement sur devis.');
-    return;
-  }
-
-  cart.add({
-    id: item.id,
-    name: item.name,
-    price: item.price,
-    image: item.image ?? undefined,
-    quantity: 1,
-  });
-  toast.success(`${item.name} ajouté au panier !`);
-};
 </script>

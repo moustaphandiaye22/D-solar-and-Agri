@@ -35,7 +35,7 @@
           {{ product.name }}
         </h3>
         <p class="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-          Neuf · Garanti · En stock
+          Neuf · Garanti
         </p>
       </RouterLink>
 
@@ -55,19 +55,17 @@
           </p>
         </div>
 
-        <!-- Add to cart -->
-        <button
+        <a
           v-if="!isKit"
-          @click.prevent="handleAddToCart"
-          :disabled="added"
-          :title="added ? 'Ajouté !' : 'Ajouter au panier'"
-          class="flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white shadow-sm transition-all duration-200 active:scale-95 disabled:cursor-default"
-          :class="added ? 'bg-brand-500' : 'bg-slate-900 hover:bg-brand-600'"
+          :href="productWhatsAppUrl"
+          target="_blank"
+          rel="noopener"
+          title="Contacter par WhatsApp"
+          class="flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-emerald-700 active:scale-95"
         >
-          <CheckIcon v-if="added" class="h-4 w-4" />
-          <ShoppingCartIcon v-else class="h-4 w-4" />
-          <span class="text-[11px] font-extrabold">{{ added ? 'Ajouté !' : 'Panier' }}</span>
-        </button>
+          <MessageCircleIcon class="h-4 w-4" />
+          <span class="text-[11px] font-extrabold">WhatsApp</span>
+        </a>
         <div v-else class="flex gap-2">
           <a
             :href="whatsAppQuoteUrl"
@@ -94,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
   ZapIcon,
@@ -102,18 +100,16 @@ import {
   BatteryIcon,
   MonitorIcon,
   BoxIcon,
-  ShoppingCartIcon,
-  CheckIcon,
   MailIcon,
   MessageCircleIcon,
 } from 'lucide-vue-next';
-import { useCartStore } from '../stores/cart';
 import { useSettingsStore } from '../stores/settings';
 import type { Product } from '../types/models';
 import { formatNumber as formatPrice } from '../utils/format';
 import {
   getKitQuoteMailUrl,
   getKitQuoteWhatsAppUrl,
+  getProductWhatsAppUrl,
   isKitProduct,
 } from '../utils/product-quotes';
 
@@ -124,10 +120,11 @@ const props = defineProps<{
   >;
 }>();
 
-const cart = useCartStore();
 const settingsStore = useSettingsStore();
-const added = ref(false);
 const isKit = computed(() => isKitProduct(props.product));
+const productWhatsAppUrl = computed(() =>
+  getProductWhatsAppUrl(props.product.name, settingsStore.company.whatsapp),
+);
 const whatsAppQuoteUrl = computed(() =>
   getKitQuoteWhatsAppUrl(props.product.name, settingsStore.company.whatsapp),
 );
@@ -159,19 +156,6 @@ const categoryColor = computed(() => {
   if (cat === 'inverter') return 'text-blue-700';
   return 'text-slate-700';
 });
-
-const handleAddToCart = () => {
-  if (added.value) return;
-  cart.add({
-    id: props.product.id,
-    name: props.product.name,
-    price: props.product.price,
-    quantity: 1,
-    image: props.product.image ?? undefined,
-  });
-  added.value = true;
-  setTimeout(() => { added.value = false; }, 1800);
-};
 
 const onImgError = (e: Event) => {
   const img = e.target as HTMLImageElement;
