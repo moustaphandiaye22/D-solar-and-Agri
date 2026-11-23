@@ -30,7 +30,7 @@
     "@nestjs/testing": "^11.1.26"
   },
   "overrides": {
-    "body-parser": "2.3.0",
+    "body-parser": "2.4.0",
     "nanoid": "3.3.18"
   }
 }
