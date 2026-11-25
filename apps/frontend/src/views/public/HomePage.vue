@@ -2,7 +2,7 @@
   <div class="space-y-24">
 
     <!-- ── Hero ─────────────────────────────────────────────── -->
-    <section class="grid items-center gap-10 overflow-hidden rounded-4xl bg-ink px-8 py-14 text-white shadow-soft lg:grid-cols-[1.1fr_0.9fr] lg:px-14 lg:py-16">
+    <section class="grid items-center gap-10 overflow-hidden rounded-4xl bg-ink px-8 py-14 text-white shadow-soft lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-16">
       <div class="flex flex-col gap-6">
         <span class="section-label w-fit rounded-full border border-brand-700/40 bg-brand-900/60 px-3 py-1 text-brand-300">
           Marketplace solaire · Afrique de l'Ouest
@@ -48,9 +48,9 @@
       <div class="relative">
         <div class="overflow-hidden rounded-3xl border border-white/8">
           <img
-            src="https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?auto=format&fit=crop&w=900&q=80"
-            alt="Installation de panneaux solaires"
-            class="h-[380px] w-full object-cover lg:h-[420px]"
+            src="/logos/hero-accueil-solaire.jpg"
+            alt="Installation solaire en milieu rural"
+            class="h-[420px] w-full object-cover lg:h-[480px]"
             loading="eager"
           />
         </div>

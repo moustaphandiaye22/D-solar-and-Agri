@@ -16,12 +16,12 @@
           </p>
         </div>
 
-        <div class="mx-auto w-full max-w-xs sm:max-w-sm">
-          <div class="overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-2 shadow-2xl shadow-black/30 backdrop-blur">
+        <div class="mx-auto w-full max-w-sm sm:max-w-md">
+          <div class="overflow-hidden rounded-full border border-white/15 bg-white/10 p-2 shadow-2xl shadow-black/30 backdrop-blur">
             <img
               :src="founderPortraitUrl"
               alt="Portrait de Ibrahima Dia, fondateur de D-Solar and Agri"
-              class="aspect-square w-full rounded-[1.5rem] object-cover"
+              class="h-auto w-full rounded-full"
             />
           </div>
         </div>
@@ -203,8 +203,7 @@ import {
   QuoteIcon
 } from 'lucide-vue-next';
 
-const founderPortraitUrl =
-  'https://res.cloudinary.com/dcvplhk66/image/upload/v1777975735/solar-marketplace/logos/ibrahima-dia.jpg';
+const founderPortraitUrl = '/logos/ibrahima-dia-preambule.jpg';
 </script>
 
 <style scoped>
