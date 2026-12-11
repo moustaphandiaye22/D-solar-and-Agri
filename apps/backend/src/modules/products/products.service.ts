@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
@@ -28,7 +29,9 @@ export class ProductsService {
 
   async erpSyncHealth(): Promise<{ ready: true; version: 1 }> {
     await Promise.all([
-      this.prisma.product.findFirst({ select: { id: true, sku: true } }),
+      this.prisma.product.findFirst({
+        select: { id: true, sku: true },
+      }),
       this.prisma.productCategoryOption.findFirst({ select: { id: true } }),
     ]);
     return { ready: true, version: 1 };
@@ -36,8 +39,9 @@ export class ProductsService {
 
   async syncErpProduct(id: string, dto: SyncErpProductDto) {
     const category = this.normalizeCategory(dto.category);
+    const sku = dto.sku?.trim() || null;
     const data = {
-      ...(dto.sku === undefined ? {} : { sku: dto.sku || null }),
+      ...(dto.sku === undefined ? {} : { sku }),
       name: dto.name,
       description: dto.description,
       category,
@@ -52,32 +56,114 @@ export class ProductsService {
       isApproved: dto.isApproved,
     };
 
-    return this.prisma.$transaction(async (tx) => {
-      await tx.productCategoryOption.upsert({
-        where: { name: category },
-        update: {},
-        create: { name: category },
-      });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.productCategoryOption.upsert({
+          where: { name: category },
+          update: {},
+          create: { name: category },
+        });
 
-      return tx.product.upsert({
-        where: { id },
-        update: data,
-        create: {
-          id,
-          sku: dto.sku || null,
-          name: dto.name,
-          description: dto.description,
-          category,
-          price: new Prisma.Decimal(dto.price),
-          wattage: dto.wattage,
-          stock: dto.stock,
-          imageUrl: dto.imageUrl ?? null,
-          pdfUrl: dto.pdfUrl ?? null,
-          specs: (dto.specs ?? []) as unknown as Prisma.InputJsonValue,
-          isApproved: dto.isApproved,
-        },
+        const identityMatches = await tx.product.findMany({
+          where: {
+            OR: [{ id }, ...(sku ? [{ sku }] : [])],
+          },
+          select: { id: true },
+          take: 2,
+        });
+
+        if (identityMatches.length > 1) {
+          throw new ConflictException(
+            `Le produit ERP ${id} correspond à plusieurs produits du catalogue. Vérifiez les références avant la synchronisation.`,
+          );
+        }
+
+        let existing = identityMatches[0] ?? null;
+        if (!existing) {
+          const legacyMatches = await tx.product.findMany({
+            where: {
+              name: { equals: dto.name, mode: "insensitive" },
+              category,
+              wattage: dto.wattage,
+              sku: null,
+            },
+            select: { id: true },
+            take: 2,
+          });
+
+          if (legacyMatches.length > 1) {
+            throw new ConflictException(
+              `Plusieurs produits historiques correspondent à « ${dto.name} ». Aucun doublon n’a été créé; vérifiez le catalogue.`,
+            );
+          }
+          existing = legacyMatches[0] ?? null;
+        }
+
+        if (existing) {
+          const product = await tx.product.update({
+            where: { id: existing.id },
+            data,
+          });
+          return { id, productId: product.id, sku: product.sku };
+        }
+
+        const product = await tx.product.create({
+          data: {
+            id,
+            sku,
+            name: dto.name,
+            description: dto.description,
+            category,
+            price: new Prisma.Decimal(dto.price),
+            wattage: dto.wattage,
+            stock: dto.stock,
+            imageUrl: dto.imageUrl ?? null,
+            pdfUrl: dto.pdfUrl ?? null,
+            specs: (dto.specs ?? []) as unknown as Prisma.InputJsonValue,
+            isApproved: dto.isApproved,
+          },
+        });
+        return { id, productId: product.id, sku: product.sku };
       });
-    });
+    } catch (error) {
+      if (
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        error.code !== "P2002"
+      ) {
+        throw error;
+      }
+
+      // A concurrent ERP/manual save may claim the SKU after the transaction's
+      // lookup. Reuse that unique row instead of creating a duplicate or
+      // failing the whole catalog run.
+      const productWithId = await this.prisma.product.findUnique({
+        where: { id },
+        select: { id: true, sku: true },
+      });
+      if (productWithId) {
+        const product = await this.prisma.product.update({
+          where: { id: productWithId.id },
+          data,
+        });
+        return { id, productId: product.id, sku: product.sku };
+      }
+
+      if (sku) {
+        const productWithSku = await this.prisma.product.findUnique({
+          where: { sku },
+          select: { id: true },
+        });
+        if (productWithSku) {
+          const product = await this.prisma.product.update({
+            where: { id: productWithSku.id },
+            data,
+          });
+          return { id, productId: product.id, sku: product.sku };
+        }
+      }
+
+      throw error;
+    }
   }
 
   async findAll(
