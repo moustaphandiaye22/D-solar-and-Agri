@@ -1,4 +1,11 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { Roles } from '../../shared/decorators/roles.decorator';
 import { UserRole } from '../../shared/enums/user-role.enum';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
@@ -15,4 +22,11 @@ export class CloudinaryController {
    getSignature(@Query('folder') folder?: string) {
      return this.cloudinaryService.getUploadSignature(folder);
    }
+
+  @Get('signature/erp-product/:erpProductId')
+  getErpProductSignature(
+    @Param('erpProductId', ParseUUIDPipe) erpProductId: string,
+  ) {
+    return this.cloudinaryService.getErpProductUploadSignature(erpProductId);
+  }
 }

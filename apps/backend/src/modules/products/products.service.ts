@@ -14,6 +14,7 @@ import { CreateProductDto } from "./dto/create-product.dto";
 import { CreateProductCategoryDto } from "./dto/create-product-category.dto";
 import { ProductQueryDto } from "./dto/product-query.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
+import { SyncErpProductDto } from './dto/sync-erp-product.dto';
 import { DomainEventBus } from "../../domain/common/events/domain-event.bus";
 
 @Injectable()
@@ -24,6 +25,60 @@ export class ProductsService {
     private readonly productRepository: IProductRepository,
     private readonly eventBus: DomainEventBus,
   ) {}
+
+  async erpSyncHealth(): Promise<{ ready: true; version: 1 }> {
+    await Promise.all([
+      this.prisma.product.findFirst({ select: { id: true, sku: true } }),
+      this.prisma.productCategoryOption.findFirst({ select: { id: true } }),
+    ]);
+    return { ready: true, version: 1 };
+  }
+
+  async syncErpProduct(id: string, dto: SyncErpProductDto) {
+    const category = this.normalizeCategory(dto.category);
+    const data = {
+      ...(dto.sku === undefined ? {} : { sku: dto.sku || null }),
+      name: dto.name,
+      description: dto.description,
+      category,
+      price: new Prisma.Decimal(dto.price),
+      wattage: dto.wattage,
+      stock: dto.stock,
+      ...(dto.imageUrl === undefined ? {} : { imageUrl: dto.imageUrl }),
+      ...(dto.pdfUrl === undefined ? {} : { pdfUrl: dto.pdfUrl }),
+      ...(dto.specs === undefined
+        ? {}
+        : { specs: dto.specs as unknown as Prisma.InputJsonValue }),
+      isApproved: dto.isApproved,
+    };
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.productCategoryOption.upsert({
+        where: { name: category },
+        update: {},
+        create: { name: category },
+      });
+
+      return tx.product.upsert({
+        where: { id },
+        update: data,
+        create: {
+          id,
+          sku: dto.sku || null,
+          name: dto.name,
+          description: dto.description,
+          category,
+          price: new Prisma.Decimal(dto.price),
+          wattage: dto.wattage,
+          stock: dto.stock,
+          imageUrl: dto.imageUrl ?? null,
+          pdfUrl: dto.pdfUrl ?? null,
+          specs: (dto.specs ?? []) as unknown as Prisma.InputJsonValue,
+          isApproved: dto.isApproved,
+        },
+      });
+    });
+  }
 
   async findAll(
     query: ProductQueryDto = {},
