@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
 
@@ -27,6 +27,37 @@ export class CloudinaryService {
       access_mode,
       cloudName: this.configService.get<string>('CLOUDINARY_CLOUD_NAME'),
       apiKey: this.configService.get<string>('CLOUDINARY_API_KEY'),
+      signature,
+    };
+  }
+
+  getErpProductUploadSignature(erpProductId: string) {
+    const timestamp = Math.round(Date.now() / 1000);
+    const publicId = `erp-products/erp-product-${erpProductId}`;
+    const access_mode = 'public';
+    const overwrite = true;
+    const cloudName = this.configService.get<string>('CLOUDINARY_CLOUD_NAME');
+    const apiKey = this.configService.get<string>('CLOUDINARY_API_KEY');
+    const apiSecret = this.configService.get<string>('CLOUDINARY_API_SECRET');
+
+    if (!cloudName || !apiKey || !apiSecret) {
+      throw new InternalServerErrorException(
+        'La configuration du stockage des images est incomplète.',
+      );
+    }
+
+    const signature = cloudinary.utils.api_sign_request(
+      { timestamp, public_id: publicId, overwrite, access_mode },
+      apiSecret,
+    );
+
+    return {
+      timestamp,
+      publicId,
+      overwrite,
+      access_mode,
+      cloudName,
+      apiKey,
       signature,
     };
   }

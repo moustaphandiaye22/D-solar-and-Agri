@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { Roles } from '../../shared/decorators/roles.decorator';
 import { UserRole } from '../../shared/enums/user-role.enum';
@@ -9,6 +21,7 @@ import { CreateProductCategoryDto } from './dto/create-product-category.dto';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { SyncErpProductDto } from './dto/sync-erp-product.dto';
 import { ProductsService } from './products.service';
 
 @Controller('products')
@@ -37,6 +50,23 @@ export class ProductsController {
   @Roles(UserRole.ADMIN)
   getLowStockAlerts() {
     return this.productsService.getLowStockAlerts();
+  }
+
+  @Get('integrations/erp/health')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  erpSyncHealth() {
+    return this.productsService.erpSyncHealth();
+  }
+
+  @Put('integrations/erp/:erpProductId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  syncErpProduct(
+    @Param('erpProductId', ParseUUIDPipe) erpProductId: string,
+    @Body() dto: SyncErpProductDto,
+  ) {
+    return this.productsService.syncErpProduct(erpProductId, dto);
   }
 
   @Get(':id')

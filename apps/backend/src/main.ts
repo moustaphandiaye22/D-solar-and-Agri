@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { PrismaService } from './prisma/prisma.service';
@@ -13,7 +14,10 @@ const rootHealthPayload = () => ({
 });
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  const expressApp = app as unknown as NestExpressApplication;
+  expressApp.useBodyParser('json', { limit: '2mb' });
+  expressApp.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
