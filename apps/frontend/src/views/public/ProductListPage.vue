@@ -5,10 +5,10 @@
       <div>
         <p class="section-label mb-2">Catalogue</p>
         <h1 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          Solutions solaires
+          Tous nos produits
         </h1>
         <p class="mt-2 text-sm text-slate-500">
-          Retrouvez le meilleur du matériel énergétique au Sénégal, certifié et garanti.
+          Matériel solaire, agricole, de plomberie et d’électricité pour vos projets au Sénégal.
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-3">
@@ -49,6 +49,22 @@
         </span>
       </div>
     </div>
+
+    <nav class="mb-6 flex gap-2 overflow-x-auto pb-2" aria-label="Sections du catalogue" role="group">
+      <button
+        v-for="section in familySections"
+        :key="section.value"
+        type="button"
+        :aria-pressed="filters.family === section.value"
+        @click="selectFamily(section.value)"
+        class="shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold transition"
+        :class="filters.family === section.value
+          ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+          : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-700'"
+      >
+        {{ section.label }}
+      </button>
+    </nav>
 
     <!-- Mobile filter drawer -->
     <Transition name="dropdown">
@@ -235,7 +251,7 @@ import ProductCard from '../../components/ProductCard.vue';
 import FilterPanel from '../../components/FilterPanel.vue';
 import { fetchProductCategories, fetchProducts } from '../../services/products';
 import { useSettingsStore } from '../../stores/settings';
-import type { Product, ProductQueryParams } from '../../types/models';
+import type { Product, ProductFamily, ProductQueryParams } from '../../types/models';
 import { formatNumber as formatPrice } from '../../utils/format';
 import {
   getKitQuoteWhatsAppUrl,
@@ -260,6 +276,17 @@ const meta = ref({
   totalPages: 1,
 });
 
+const productFamilies: readonly ProductFamily[] = [
+  'solar',
+  'agricultural',
+  'plumbing',
+  'electricity',
+];
+const familyFromQuery = (value: unknown): ProductFamily | 'all' =>
+  typeof value === 'string' && productFamilies.includes(value as ProductFamily)
+    ? (value as ProductFamily)
+    : 'all';
+
 const filters = reactive({
   query:      '',
   category:   typeof route.query.category === 'string' && route.query.category.trim()
@@ -267,12 +294,22 @@ const filters = reactive({
     : 'all',
   minWattage: 0,
   maxPrice:   3_000_000,
+  family: familyFromQuery(route.query.family),
 });
+
+const familySections: Array<{ value: ProductFamily | 'all'; label: string }> = [
+  { value: 'all', label: 'Tous les produits' },
+  { value: 'solar', label: 'Solaire' },
+  { value: 'agricultural', label: 'Agricole' },
+  { value: 'plumbing', label: 'Plomberie' },
+  { value: 'electricity', label: 'Électricité' },
+];
 
 const activeFilterCount = computed(() => {
   let count = 0;
   if (filters.query)                count++;
   if (filters.category !== 'all')   count++;
+  if (filters.family !== 'all')     count++;
   if (filters.minWattage > 0)       count++;
   if (filters.maxPrice < 3_000_000) count++;
   return count;
@@ -306,6 +343,7 @@ const loadProducts = async () => {
     };
     if (filters.query)                    params.search = filters.query;
     if (filters.category !== 'all')       params.category = filters.category as Product['category'];
+    if (filters.family !== 'all')         params.family = filters.family;
     if (filters.minWattage > 0)           params.minWattage = filters.minWattage;
     if (filters.maxPrice < 3_000_000)     params.maxPrice = filters.maxPrice;
 
@@ -335,13 +373,30 @@ const goToPage = (page: number) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+const selectFamily = (family: ProductFamily | 'all') => {
+  if (filters.family === family && filters.category === 'all') return;
+  filters.family = family;
+  filters.category = 'all';
+  const shouldLoadAfterReset = currentPage.value === 1;
+  currentPage.value = 1;
+  if (shouldLoadAfterReset) void loadProducts();
+};
+
 const resetFilters = () => {
-  Object.assign(filters, { query: '', category: 'all', minWattage: 0, maxPrice: 3_000_000 });
+  Object.assign(filters, { query: '', category: 'all', minWattage: 0, maxPrice: 3_000_000, family: 'all' });
   currentPage.value = 1;
   loadProducts();
 };
 
 watch(currentPage, loadProducts);
+watch(() => route.query.family, (family) => {
+  const nextFamily = familyFromQuery(family);
+  if (filters.family === nextFamily) return;
+  filters.family = nextFamily;
+  const shouldLoadAfterReset = currentPage.value === 1;
+  currentPage.value = 1;
+  if (shouldLoadAfterReset) void loadProducts();
+});
 watch(() => route.query.category, (category) => {
   const nextCategory =
     typeof category === 'string' && category.trim() ? category.trim() : 'all';

@@ -1,10 +1,14 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 export class ProductQueryDto {
   @IsOptional()
   @IsString()
   category?: string;
+
+  @IsOptional()
+  @IsIn(['solar', 'agricultural', 'plumbing', 'electricity'])
+  family?: 'solar' | 'agricultural' | 'plumbing' | 'electricity';
 
   @IsOptional()
   @IsString()

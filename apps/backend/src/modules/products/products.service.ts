@@ -45,6 +45,7 @@ export class ProductsService {
       name: dto.name,
       description: dto.description,
       category,
+      ...(dto.family === undefined ? {} : { family: dto.family }),
       price: new Prisma.Decimal(dto.price),
       wattage: dto.wattage,
       stock: dto.stock,
@@ -114,6 +115,7 @@ export class ProductsService {
             name: dto.name,
             description: dto.description,
             category,
+            family: dto.family ?? 'solar',
             price: new Prisma.Decimal(dto.price),
             wattage: dto.wattage,
             stock: dto.stock,
@@ -415,6 +417,7 @@ export class ProductsService {
         name: { contains: query.search, mode: Prisma.QueryMode.insensitive }
       } : {}),
       category: query.category ? this.normalizeCategory(query.category) : undefined,
+      family: query.family,
       wattage:
         typeof query.minWattage === "number"
           ? { gte: query.minWattage }

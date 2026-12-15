@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -36,6 +37,10 @@ export class SyncErpProductDto {
   @MinLength(1, { message: "La catégorie est obligatoire." })
   @MaxLength(200, { message: "La catégorie est trop longue." })
   category!: string;
+
+  @IsOptional()
+  @IsIn(['solar', 'agricultural', 'plumbing', 'electricity'])
+  family?: 'solar' | 'agricultural' | 'plumbing' | 'electricity';
 
   @IsNumber(
     { maxDecimalPlaces: 2 },

@@ -30,6 +30,7 @@ export type PaginatedResult<T> = {
 };
 
 export type ProductCategory = string;
+export type ProductFamily = 'solar' | 'agricultural' | 'plumbing' | 'electricity';
 
 export type ProductSpec = {
   label: string;
@@ -41,6 +42,7 @@ export type Product = {
   name: string;
   description: string;
   category: ProductCategory;
+  family: ProductFamily;
   price: number;
   wattage: number;
   stock: number;
@@ -57,6 +59,7 @@ export type ProductQueryParams = {
   limit?: number;
   search?: string;
   category?: ProductCategory;
+  family?: ProductFamily;
   minWattage?: number;
   maxPrice?: number;
 };
