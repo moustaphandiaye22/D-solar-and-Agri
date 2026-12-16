@@ -214,15 +214,24 @@
               @input="handleAdminProductSearch"
             />
          </div>
-         <button
-           @click="openAddModal"
-           class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-100 transition hover:bg-brand-700 sm:w-auto"
-         >
-            <PlusIcon class="h-4 w-4" />
-            Nouveau produit
-         </button>
          </div>
       </div>
+
+      <nav class="mb-6 flex gap-2 overflow-x-auto pb-2" aria-label="Familles de produits">
+        <button
+          v-for="section in productFamilySections"
+          :key="section.value"
+          type="button"
+          :aria-pressed="selectedProductFamily === section.value"
+          @click="selectProductFamily(section.value)"
+          class="shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold transition"
+          :class="selectedProductFamily === section.value
+            ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+            : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:text-brand-700'"
+        >
+          {{ section.label }}
+        </button>
+      </nav>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left">
@@ -303,12 +312,12 @@
       </div>
     </section>
 
-    <!-- Product Modal (Add / Edit) -->
+    <!-- Product editing modal -->
     <Transition name="fade">
       <div v-if="showModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
           <div class="flex items-center justify-between mb-8">
-            <h2 class="text-2xl font-bold text-slate-900">{{ isEditing ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+            <h2 class="text-2xl font-bold text-slate-900">Modifier le produit</h2>
             <button @click="showModal = false" class="text-slate-400 hover:text-slate-600">
               <XIcon class="h-6 w-6" />
             </button>
@@ -440,7 +449,7 @@
             <div class="flex justify-end gap-3 pt-4">
               <button type="button" @click="showModal = false" class="rounded-xl px-6 py-3 font-bold text-slate-500 hover:bg-slate-50 transition">Annuler</button>
               <button type="submit" :disabled="submitting" class="rounded-xl bg-brand-600 px-8 py-3 font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 disabled:opacity-50">
-                {{ submitting ? 'Enregistrement...' : 'Enregistrer le produit' }}
+                {{ submitting ? 'Enregistrement...' : 'Enregistrer les modifications' }}
               </button>
             </div>
           </form>
@@ -496,7 +505,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { 
   ShieldIcon, BoxIcon, UsersIcon, TrendingUpIcon, 
-  PlusIcon, XIcon, SearchIcon, PencilIcon,
+  XIcon, SearchIcon, PencilIcon,
   Trash2Icon, TrashIcon, Loader2Icon, UploadCloudIcon,
   PackageOpenIcon, ChevronLeftIcon, ChevronRightIcon,
   FileTextIcon, CheckIcon, TagsIcon
@@ -506,7 +515,6 @@ import { fetchAdminOrderSummary } from '../../services/orders';
 import {
   fetchAdminProducts,
   fetchLowStockAlerts,
-  createProduct,
   updateProduct,
   deleteProduct,
   fetchProductCategories,
@@ -517,7 +525,7 @@ import {
 import { fetchUsers } from '../../services/users';
 import { uploadFile, uploadImage } from '../../lib/cloudinary';
 import { useToastStore } from '../../stores/toast';
-import type { Product, ProductPayload } from '../../types/models';
+import type { Product, ProductFamily, ProductPayload, ProductQueryParams } from '../../types/models';
 import { extractApiErrorMessage } from '../../utils/api';
 import { formatCurrency as formatPrice } from '../../utils/format';
 
@@ -531,11 +539,18 @@ const products = ref<Product[]>([]);
 const lowStockAlerts = ref<Array<{ id: string; name: string; stock: number; level: string }>>([]);
 const availableCategories = ref<string[]>([]);
 const activeInventoryTab = ref<'products' | 'categories'>('products');
+const selectedProductFamily = ref<ProductFamily | 'all'>('all');
+const productFamilySections: Array<{ value: ProductFamily | 'all'; label: string }> = [
+  { value: 'all', label: 'Tous les produits' },
+  { value: 'solar', label: 'Solaire' },
+  { value: 'agricultural', label: 'Agricole' },
+  { value: 'plumbing', label: 'Plomberie' },
+  { value: 'electricity', label: 'Électricité' },
+];
 const searchQuery = ref('');
 const categorySearchQuery = ref('');
 const loading = ref(false);
 const showModal = ref(false);
-const isEditing = ref(false);
 const editingId = ref<string | null>(null);
 const submitting = ref(false);
 const uploadingImage = ref(false);
@@ -570,7 +585,7 @@ const form = reactive<ProductPayload>({
 // Computed
 const statCards = computed(() => [
   { label: 'Utilisateurs', value: String(stats.users), icon: UsersIcon, bgColor: 'bg-blue-50', color: 'text-blue-600' },
-  { label: 'Total Produits', value: String(stats.productsCount), icon: BoxIcon, bgColor: 'bg-amber-50', color: 'text-amber-600' },
+  { label: 'Produits correspondants', value: String(stats.productsCount), icon: BoxIcon, bgColor: 'bg-amber-50', color: 'text-amber-600' },
   { label: 'Chiffre d\'Affaires', value: formatPrice(stats.revenue), icon: TrendingUpIcon, bgColor: 'bg-emerald-50', color: 'text-emerald-600' },
 ]);
 
@@ -599,13 +614,24 @@ const getInitialCategory = () => availableCategories.value[0] ?? 'panel';
 const getCategoryProductCount = (category: string) =>
   products.value.filter((product) => product.category === category).length;
 
-const buildAdminProductParams = () => {
-  const params = { page: adminCurrentPage.value, limit: ADMIN_PAGE_SIZE, search: undefined as string | undefined };
+const buildAdminProductParams = (): ProductQueryParams => {
+  const params: ProductQueryParams = {
+    page: adminCurrentPage.value,
+    limit: ADMIN_PAGE_SIZE,
+  };
   const search = searchQuery.value.trim();
-  if (search) {
-    params.search = search;
+  if (search) params.search = search;
+  if (selectedProductFamily.value !== 'all') {
+    params.family = selectedProductFamily.value;
   }
   return params;
+};
+
+const selectProductFamily = (family: ProductFamily | 'all') => {
+  if (selectedProductFamily.value === family) return;
+  selectedProductFamily.value = family;
+  adminCurrentPage.value = 1;
+  void loadData();
 };
 
 const loadData = async () => {
@@ -669,15 +695,7 @@ const handleAdminProductSearch = () => {
   }, 300);
 };
 
-const openAddModal = () => {
-  isEditing.value = false;
-  editingId.value = null;
-  Object.assign(form, { name: '', description: '', category: getInitialCategory(), price: 0, wattage: 0, stock: 0, imageUrl: '', pdfUrl: '' });
-  showModal.value = true;
-};
-
 const openEditModal = (product: Product) => {
-  isEditing.value = true;
   editingId.value = product.id;
   Object.assign(form, {
     name: product.name,
@@ -733,6 +751,9 @@ const handlePdfUpload = async (e: Event) => {
 };
 
 const handleSubmit = async () => {
+  const productId = editingId.value;
+  if (!productId) return;
+
   submitting.value = true;
   try {
     form.category = form.category.trim();
@@ -740,13 +761,8 @@ const handleSubmit = async () => {
       toast.error('Veuillez choisir une catégorie.');
       return;
     }
-    if (isEditing.value && editingId.value) {
-      await updateProduct(editingId.value, form);
-      toast.success('Produit mis à jour !');
-    } else {
-      await createProduct(form);
-      toast.success('Produit créé !');
-    }
+    await updateProduct(productId, form);
+    toast.success('Produit mis à jour !');
     showModal.value = false;
     await loadData();
   } catch (err: unknown) {
