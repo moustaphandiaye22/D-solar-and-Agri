@@ -5,6 +5,7 @@ Plateforme e-commerce dédiée aux solutions solaires et agricoles. Elle permet 
 ## Sommaire
 
 - [Fonctionnalités](#fonctionnalités)
+- [Installer sur un ordinateur](#installer-sur-un-ordinateur)
 - [Architecture](#architecture)
 - [Prérequis](#prérequis)
 - [Installation locale](#installation-locale)
@@ -59,6 +60,16 @@ apps/
 | Médias | Cloudinary |
 | Notifications | Journalisation interne et intégration Twilio optionnelle |
 | Déploiement | GitHub Actions, LWS/PM2 pour l'API et FTP LWS pour le frontend |
+
+## Installer sur un ordinateur
+
+D-Solar and Agri peut être installée comme une application de bureau depuis son site sécurisé, sans installer Node.js ni PostgreSQL sur l'ordinateur. L'application installée utilise le même compte et les mêmes données que le site. Une connexion Internet reste nécessaire pour le catalogue, les commandes, les paiements et les autres fonctions reliées à l'API.
+
+- **Google Chrome ou Microsoft Edge (Windows, macOS, Linux)** : ouvrez [www.d-solarandagri.com](https://www.d-solarandagri.com), puis choisissez **Installer l’application** dans la navigation du site. Si le bouton n'apparaît pas, utilisez l'icône d'installation de la barre d'adresse ou le menu du navigateur.
+- **Microsoft Edge** : le menu **Applications → Installer ce site en tant qu’application** propose également l'installation.
+- **Après installation** : ouvrez D-Solar and Agri depuis le menu Démarrer, le Dock ou le lanceur d'applications. Pour supprimer l'application, utilisez le menu de l'application ou celui du navigateur.
+
+La version installée s'ouvre dans sa propre fenêtre. Hors connexion, elle affiche une page qui indique clairement qu'Internet est nécessaire ; le catalogue, les commandes et les données ne sont pas disponibles hors connexion.
 
 ## Prérequis
 

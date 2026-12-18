@@ -19,6 +19,15 @@
           <component :is="link.icon" class="h-4 w-4" />
           {{ link.label }}
         </RouterLink>
+        <button
+          v-if="canInstall"
+          type="button"
+          class="ml-2 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-300 focus:ring-offset-2"
+          @click="installApp"
+        >
+          <DownloadIcon class="h-4 w-4" />
+          Installer l’application
+        </button>
       </nav>
 
       <!-- Right actions -->
@@ -175,6 +184,15 @@
             <component :is="link.icon" class="h-4 w-4" />
             {{ link.label }}
           </RouterLink>
+          <button
+            v-if="canInstall"
+            type="button"
+            class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-700"
+            @click="installFromMobile"
+          >
+            <DownloadIcon class="h-4 w-4" />
+            Installer D-Solar and Agri
+          </button>
         </div>
 
         <!-- Mobile auth -->
@@ -248,11 +266,13 @@ import {
   ClapperboardIcon,
   MenuIcon,
   XIcon,
+  DownloadIcon,
 } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
 import { useCartStore } from '../stores/cart';
 import { useFavoritesStore } from '../stores/favorites';
 import { useNotificationsStore } from '../stores/notifications';
+import { usePwaInstall } from '../composables/usePwaInstall';
 
 const auth = useAuthStore();
 const cart = useCartStore();
@@ -262,6 +282,12 @@ const router = useRouter();
 const dropdownOpen = ref(false);
 const mobileOpen = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
+const { canInstall, installApp } = usePwaInstall();
+
+const installFromMobile = async () => {
+  mobileOpen.value = false;
+  await installApp();
+};
 
 const cartCount = computed(() =>
   cart.items.reduce((sum, item) => sum + item.quantity, 0),
